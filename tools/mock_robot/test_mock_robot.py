@@ -79,6 +79,7 @@ def test_ping_gets_pong_with_same_timestamp():
         return None
 
     pong = run(go())
+    assert set(pong) == {"type", "t_ms", "robot_t_ms"}
     assert pong["type"] == "pong" and pong["t_ms"] == 123456
     assert isinstance(pong["robot_t_ms"], int) and pong["robot_t_ms"] >= 0
 

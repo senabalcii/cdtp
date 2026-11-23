@@ -18,6 +18,10 @@ Telefon bilgisayarla aynı Wi-Fi ağındaysa uygulamada robot adresi olarak bilg
 ## Davranış
 Tek bir sanal robot vardır: `seq`, `t_ms`, pil ve senaryo saati ilk bağlantıyla başlar ve istemci kopup yeniden bağlansa da devam eder (gerçek robot gibi). Birden çok istemci aynı veriyi alır.
 
+## Olaylar
+- Şarj olayları geçiş anında bir kez gönderilir, yeniden bağlanan istemciye **tekrar gönderilmez** (gerçek robot gibi). Geç bağlanan istemci şarj durumunu telemetrideki `battery.charging` alanından öğrenir.
+- Telemetri, bir geçişi ancak o geçişin olayı gönderildikten sonra gösterir (olay → telemetri sırası belirlenimli).
+
 ## Senaryolar
 | Ad | Ne yapar |
 |---|---|
@@ -25,9 +29,9 @@ Tek bir sanal robot vardır: `seq`, `t_ms`, pil ve senaryo saati ilk bağlantıy
 | `dropout` | Her 15 s'de iki mesaj atlanır: mesajlar arasında 3 s boşluk (2 s kopma kuralını test eder) |
 | `malformed` | Her 5. mesaj bozuk JSON, her 7. mesaj eksik alanlı |
 | `charging` | 6. s'de istasyona yanaşır; şarj tam 8,0 s'de başlar, aynı anda `charging_started` olayı |
-| `charge_cycle` | Şarj 8 s'de başlar, 14 s'de durur, 18 s'de yeniden başlar (başla/dur olayları) |
+| `charge_cycle` | Şarj 8 s'de başlar, 14 s'de durur (14–18 s `state=docking`), 18 s'de yeniden başlar (başla/dur olayları) |
 | `fall` | Eğim 10 s'de 60°'ye çıkar, sonra `state=fallen` |
-| `turn` | 3–6 s arasında yerinde 0° → 90° döner (`yaw_deg`) |
+| `turn` | 3–6 s arasında yerinde 0° → +90° döner (`yaw_deg`; + = sola, saat yönünün tersi) |
 | `drive` | 3–13 s arasında ileri gider (`state=moving`), sonra durur |
 
 ## Test

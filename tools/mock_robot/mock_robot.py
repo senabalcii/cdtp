@@ -179,6 +179,9 @@ class MockRobot:
         self.clients: set[ServerConnection] = set()
         self._producer: asyncio.Task | None = None
         self._events: asyncio.Task | None = None
+        # Charging state as announced by events. Telemetry follows this flag, so a
+        # telemetry message never reports a transition before its event was sent.
+        self._announced_charging = False
 
     def ensure_running(self) -> None:
         if self._producer is None:
@@ -196,6 +199,7 @@ class MockRobot:
             delay = at - self.state.elapsed()
             if delay > 0:
                 await asyncio.sleep(delay)
+            self._announced_charging = name == "charging_started"
             if self.clients:
                 websockets.broadcast(self.clients, json.dumps({"type": "event", "name": name, "t_ms": int(at * 1000)}))
 
@@ -205,6 +209,11 @@ class MockRobot:
         while True:
             t = self.state.elapsed()
             self.state.tick(t)
+            if self.scenario in CHARGE_EVENTS and self.state.charging != self._announced_charging:
+                # The time-based transition is due but its event has not gone out yet
+                # (both are scheduled for the same instant): keep the announced state.
+                self.state.charging = self._announced_charging
+                self.state.state = "charging" if self._announced_charging else "docking"
             if not is_silent(self.scenario, t) and self.clients:
                 websockets.broadcast(self.clients, encode(self.state, self.scenario))
             # schedule against an absolute clock so the period does not drift
