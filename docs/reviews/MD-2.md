@@ -1,0 +1,46 @@
+# İnceleme: MD-2 Sahte robot sunucusu (PR #1)
+
+- **İnceleyen:** Reviewer rolü (Developer'dan ayrı alt ajan)
+- **İncelenen commit:** `c0d2556`
+- **Kapsam:** `tools/mock_robot/` (mock_robot.py, test_mock_robot.py, README.md, requirements.txt), `.github/workflows/mock-robot.yml`, `.gitignore`, `docs/backlog.md` (yalnız durum satırı)
+- **Karar:** **Onay** — zorunlu bulgu yok. Öneriler aşağıda; Ö1'in MD-3 başlamadan düzeltilmesi tavsiye edilir.
+
+## Kontrol listesi
+
+| # | Madde | Sonuç |
+|---|---|---|
+| 1 | Kapsam | PR yalnız MD-2'yi içeriyor. Üç kabul kriterinin üçü de koda karşılık geliyor (`hello`/telemetri/`pong`; `--scenario` ile 5 senaryo; `0.0.0.0:8765` varsayılanı). |
+| 2 | Şartname sadakati | Mesaj biçimleri `docs/protocol.md` v0.1 ile birebir (alan adları, tipler, `state` enum'u, yol `/telemetry`, port 8765). `spec_config.dart` kuralı uygulama kodu içindir; mock bir geliştirme aracı olduğundan buradaki 1 s / 3 s / 15 s değerleri bulgu sayılmadı. Ancak 3 s kopma fiilen 4 s oluyor (Ö1). |
+| 3 | Değiştirilemez kayıt | İlgisiz (kayıt tutulmuyor). |
+| 4 | Hata durumları | İstemci çöp/ikili/bozuk JSON gönderdiğinde sunucu ayakta kalıyor; yanlış yol 1008 ile kapatılıyor; istemci kopunca döngü temiz bitiyor. |
+| 5 | Mimari | Durum (`RobotState`), kodlama (`encode`), zamanlama (`is_silent`) ve ağ (`make_handler`) ayrık; saf fonksiyonlar test edilebilir. |
+| 6 | Testler | 8 test; protokol biçimi, 1 Hz, ping/pong, yol reddi ve senaryo mantığı doğrulanıyor. Senaryoların çoğu yalnız birim düzeyinde test edilmiş; gerçek soket üzerinden kopma süresi ölçülmemiş (Tester bu açığı kapattı, bkz. `docs/test-reports/MD-2.md`). |
+| 7 | Okunabilirlik | İyi; docstring'ler ve README açık. |
+| 8 | Güvenlik | Gömülü IP/şifre yok. `0.0.0.0`'a bağlanma telefonun erişimi için gerekli ve README'de belirtilmiş. Gelen veri yalnız `ping` için okunuyor; hareket komutu kabul edilmiyor (şartname 5.1 ile uyumlu). |
+
+## Zorunlu bulgular
+
+Yok.
+
+## Öneriler
+
+**Ö1 — `dropout` senaryosunda gerçek boşluk 3 s değil 4 s** (`tools/mock_robot/mock_robot.py:29`, `:92`, `:128-132`; `README.md` senaryo tablosu)
+Sessizlik penceresi `t % 15 ∈ [12, 15)` ama telemetri 1 s'de bir örneklendiği için t≈12, 13, 14'teki üç mesaj düşüyor; son mesaj t≈11'de, sonraki t≈15'te geliyor. Tester ölçümü: 1 Hz'de en uzun boşluk **4,00 s** (seq 12 → 16). Kabul kriteri ve README "3 s kopma" diyor. 2 s kopma kuralını sınamak için hâlâ yeterli olduğundan zorunlu yapılmadı, ama MD-3'te "Koptu → Bağlı" süreleri ölçülürken yanıltıcı olur. Öneri: pencereyi `[12, 14)` yapmak (iki mesaj düşer → ~3 s boşluk) ya da sessizliği "N mesaj atla" olarak tanımlamak; README'yi gerçek boşlukla eşleştirmek.
+
+**Ö2 — Robot durumu bağlantı başına sıfırlanıyor** (`mock_robot.py:123`, `:79`)
+Her yeni bağlantıda `seq` 1'den, `t_ms` 0'dan, pil %82'den, senaryo saati baştan başlıyor. Protokolde `t_ms` "robotun açılıştan beri" süresi; gerçek robotta uygulama yeniden bağlandığında `seq`/`t_ms` devam eder. MD-3'teki "kayıp `seq` sayısı" ve otomatik yeniden bağlanma bu farktan etkilenir (yeniden bağlanınca `seq` geri gider). Öneri: `RobotState`'i sunucu düzeyinde tutmak (veya `--reset-on-connect` gibi bir seçenekle iki davranışı da sunmak).
+
+**Ö3 — Kopma sırasında `pong` gelmeye devam ediyor** (`mock_robot.py:107-115`, `:130`)
+`dropout` yalnız telemetriyi susturuyor; okuyucu görev ping'lere cevap vermeyi sürdürüyor. Protokolün kopma kuralı "son telemetriden itibaren" tanımlı olduğundan doğru, ama Wi-Fi kaybını taklit etmek isteyen bir senaryo için `pong`'un da susması daha gerçekçi olur. README'de bu davranışın belirtilmesi yeterli.
+
+**Ö4 — Periyot kayması** (`mock_robot.py:127-132`)
+`sleep(period)` gönderimden sonra çağrıldığı için gerçek periyot `period + işlem süresi`; uzun koşularda faz kayar. Mutlak zamanlamayla (`next_t += period`) düzeltilebilir. Etkisi çok küçük (ölçülen ortalama 1,00 s).
+
+**Ö5 — Okuyucu görevin istisnası alınmıyor** (`mock_robot.py:125`, `:136`)
+`pong` gönderilirken bağlantı koparsa `handle_incoming` içindeki `ConnectionClosed` hiç beklenmediği için "Task exception was never retrieved" uyarısı basılabilir. `try/except websockets.ConnectionClosed` ile sarmak yeterli.
+
+**Ö6 — Yanlış yol el sıkışmadan sonra reddediliyor** (`mock_robot.py:120-122`)
+İşlevsel olarak sorun değil; `serve(..., process_request=...)` ile HTTP 404 dönmek, uygulamada "yanlış adres" hatasını ayırt etmeyi kolaylaştırır.
+
+**Ö7 — Zamana bağlı test** (`test_mock_robot.py:54-64`)
+0,9–1,1 s aralığı yoğun CI makinesinde nadiren titreyebilir; şimdilik kabul edilebilir.
