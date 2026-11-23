@@ -22,7 +22,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
-| MD-16 | Sahte robot: protokol v0.2 (yön açısı, şarj olayı, saat eşlemesi) | P0 | Ö4-1, G3 | Onaylı |
+| MD-16 | Sahte robot: protokol v0.2 (yön açısı, şarj olayı, saat eşlemesi) | P0 | Ö4-1, G3 | Bitti |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -223,7 +223,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-1
 
 ### MD-16 Sahte robot: protokol v0.2
-- **Durum:** Onaylı
+- **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Ö4-1, G3 (Ö3-3 ölçümü)
 - **Hikâye:** Geliştirici ve tester olarak sahte robotun protokol v0.2'yi (yön açısı, anında şarj olayı, saat eşlemesi) uygulamasını istiyorum, böylece kriterler v2'yi robot olmadan test edebilelim.
