@@ -132,6 +132,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Ölçümler zaman damgasıyla test kaydına yazılır.
   - [ ] Kutu işaretçisi (ID 2) robot işaretçisine göre izlenir; T9 (> 0,20 m ayrılma = düştü, 0,10–0,20 m = uyarı) uygulanır.
   - [ ] Hareketsizlik (T1, yalnız kamera, t'de biten 1 s pencere), hareket başladı (T2) ve işaretçi kaybı (T12) olayları üretilir.
+  - [ ] Gerçek robotla ölçüm: robot dengede dururken 2–3 m'den işaretçi konum oynaması (denge salınımı + ArUco gürültüsü) ölçülür ve rapora yazılır; 1 s'de 0,03 m'yi (T1) aşıyorsa eşik Sena onayıyla güncellenir (inceleme W1).
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
@@ -152,9 +153,9 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.1**'deki tanımlar (T1–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.2**'deki tanımlar (T1–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
   - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / ölçülemedi / bilgi).
-  - [ ] Telemetri kopması bir [Ş] kriterinin ölçümünü engellediyse o kriter "ölçülemedi" olur (O4).
+  - [ ] O4 ölçülebilirlik: bağlantı kopması (T11) ya da işaretçi kaybı (T12) bir [Ş] veya [U] kriterinin dayandığı aralıkta olduysa ve kriter başka kaynaktan belirlenemiyorsa o kriter "ölçülemedi" olur, karar Kaldı, neden rapora yazılır.
   - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
   - [ ] G4'te T2 → A4 → A5 sırası denetlenir; A1–A3 bilgi olarak raporlanır; her adımın zamanı rapora yazılır.
   - [ ] Yük durumu **otomatik** (kutu işaretçisi, T9). Kutu işaretçisi 2 s'den uzun görünmediyse durum "belirsiz" olur; test sonunda kullanıcı "Kutu robotta / Kutu düştü" seçer, seçim raporda **kullanıcı beyanı** olarak etiketlenir, mühürden sonra değiştirilemez.
@@ -175,6 +176,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Uygulamada sonucu düzenleme yolu yoktur; dosya dışarıdan değiştirilirse rapor "Bütünlük bozuk" gösterir.
   - [ ] Arka arkaya 4 test sorunsuz kaydedilir.
 - **Bağımlılık:** MD-5, MD-6, MD-10
+- **Tasarım notu (inceleme W3):** S6'nın Kaldı, G4 ve "ölçülemedi" / "yaklaşık şarj anı" varyantları geliştirmeden önce çizilecek.
 
 ### MD-12 Geçmiş testler ve dışa aktarma
 - **Durum:** Tasarlandı
@@ -192,7 +194,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
 - **Kabul kriterleri:**
-  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.1'deki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 varış + şarj başlangıcı, 60 s; G4 A5, 300 s.
+  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.2'deki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 şarj başladıktan sonra istasyonda 1 s hareketsiz, 60 s; G4 A5, 300 s.
   - [ ] Zaman aşımında sonuç Kaldı, neden "zaman aşımı" olarak rapora yazılır.
   - [ ] G2'de robot hareket etmeden ya da ara duraklarda (mesafe < 0,80 m) otomatik bitiş olmaz.
   - [ ] Elle "Testi Bitir" her zaman mümkün.

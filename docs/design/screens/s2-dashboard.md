@@ -9,7 +9,7 @@
    - Eğim: `-1,8°` + yarım daire ibre (−30°…+30°); |eğim| > 10° turuncu.
    - Bayat veri (>2 s): değerler gri, "Bağlantı yok" etiketi.
 3. **Kalibrasyon satırı:** "Kalibrasyon: ✓ Hazır (bugün 21:40)" veya "⚠ Kalibre edilmedi" + **Kalibre et** → S3.
-4. **Görev kartları** (tek seçim, radio kart); alt satırda ölçülebilir geçti koşulu, başlıkta "Tüm kriterler ›" bağlantısı (kriter panosu):
+4. **Görev kartları** (tek seçim, radio kart); alt satırda ölçülebilir geçti koşulu, başlıkta "Geçme kriterleri ›" bağlantısı (kriter panosu):
    - Statik Denge — "≥ 30 s düşmeden dengede"
    - Robot Yönlendirmesi — "Yön doğru · 0,80–1,20 m · sonra ≥ 3 s dur" (seçilince beklenen yön: İleri / Geri)
    - Şarj Etme — "İstasyona varıştan sonra şarj ≤ 5 s"

@@ -9,8 +9,8 @@
 4. **Görev kriterleri · canlı** kartı: seçili görevin `docs/task-criteria.md`'deki her [Ş]/[U] kriteri bir satır: durum ikonu (✓ sağlandı / … bekleniyor / ✕ ihlal), ad, kaynak + eşik, canlı ölçülen değer. Mesafe gibi aralıklı kriterlerde hedef bandı gösteren ilerleme çubuğu. Başlıkta "x / n sağlandı".
    - G1: Düşmeden geçen süre (ilerleme 0→30 s).
    - G2: Yön, Mesafe (düz uzaklık), Hareketten sonra durma.
-   - G3: Varış, Şarj başladı, Δ, Şarj istasyonda.
-   - G4: A2…A5 adım listesi; aktif adım vurgulu.
+   - G3: Robot istasyonda (≤ 0,20 m), Şarj başladı, Δ, Şarj istasyonda.
+   - G4: Hareket başladı → A4 (varıştan önce 5 s bekleme) → A5 (şarj) adımları; aktif adım vurgulu. A1–A3 yalnız S6'da bilgi.
    - Yalnız [Ş]/[U] kriterleri; [B] değerler S6'da. Durum satırında kutu (✓ / belirsiz).
 5. **Durum satırı:** Pil · Eğim · Bağlantı (Hz).
 6. **Testi Bitir:** 1 s basılı tutulunca dolan çubuk.

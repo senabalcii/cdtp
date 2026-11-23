@@ -234,3 +234,9 @@ Robot 31 s'de düşerse "düşmeden geçen süre" 31 ≥ 30 ✓ ama O1 "robot d�
 - **W3 — S6 Kaldı ve G4 varyantları (eski V5):** Hâlâ çizilmedi; "ölçülemedi" gerekçesinin ve "yaklaşık" t_şarj (T8 yedeği) işaretinin görünümü de eklenmeli.
 - **W4 — Canvas `Gorev-Kriterleri` başlığı** "v2" yazıyor, rozet "v2.1"; başlık sürümsüz olsun.
 - **W5 — G2 bitiş anı:** Otomatik bitiş 3,0 s'de tetiklendiğinden "durma ≥ 3,0 s" her zaman tam sınırda ölçülür (S6 "3,0 s"). Kayan nokta için `SpecConfig` karşılaştırmasında ε kullanılmalı ya da bitiş 3,0 s + 1 kare sonra yapılmalı (G2-7).
+
+## PO yanıtı (v2.2)
+- **N1:** T7 yeniden tanımlandı: varış = son durma konumuna (P_son) ≤ 0,03 m **son giriş** anı; istasyon için tek yarıçap 0,20 m (P_son ve şarj anı). G3 otomatik bitişi: şarj başladıktan sonra istasyonda 1 s hareketsiz.
+- **Y8 kalıntıları:** "Geçme kriterleri ›" adı her yerde aynı; S2b zaman aşımı göreve göre; S4 G4 satırı A4 → A5; MD-10 O4 maddesi genişletildi.
+- **W1:** MD-8'e gerçek robotla işaretçi oynama ölçümü eklendi. **W2:** kamera ayrılmayı gördüyse kamera kanıtı beyandan önce gelir (T9). **W3:** MD-11'e tasarım notu.
+- **Bağımsız doğrulama:** N1 düzeltmesi ayrı bir inceleme turundan geçmedi; MD-10'da Tester, `task-criteria-scenarios.md`'deki G3-4, G3-6, G3-6b satırlarını v2.2'ye göre birim testi olarak doğrulayacak.

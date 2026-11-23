@@ -7,7 +7,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 - Backlog MD-1…MD-15 onaylandı.
 - **MD-1 Bitti:** Flutter iskeleti (`app/`), `spec_config.dart`, açık/koyu tema, Türkçe, CI (PR #2). Reviewer bulgusu (pycache) giderildi.
 - **MD-2 Bitti:** Sahte robot sunucusu, 5 senaryo, 17 test (PR #1). Reviewer bulguları Ö1, Ö2, Ö4, Ö5 giderildi.
-- Görev bazlı ölçülebilir kriterler **v2.1** (`docs/task-criteria.md`): iki bağımsız incelemenin bulguları (Z1–Z9, Y1–Y8) ve Sena'nın 4 kararı işlendi (kutu otomatik, yön açısı telemetriden, şarj olayı anında, sıkı eşikler yalnız bilgi). Protokol v0.2. Yeni madde MD-16.
+- Görev bazlı ölçülebilir kriterler **v2.2** (`docs/task-criteria.md`): iki bağımsız incelemenin bulguları (Z1–Z9, Y1–Y8, N1) ve Sena'nın 4 kararı işlendi (kutu otomatik, yön açısı telemetriden, şarj olayı anında, sıkı eşikler yalnız bilgi). Protokol v0.2. Yeni madde MD-16.
 - **Tasarım onaylandı** (Rev 3): S4 dikey, canlı kriterler (S4), uygulama içi kriter ekranı (S2b), gruplu rapor (S6), istasyon işaretçisi (S3), kriter panosu.
 
 ## Sırada
