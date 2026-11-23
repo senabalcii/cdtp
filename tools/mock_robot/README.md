@@ -1,6 +1,6 @@
 # Sahte Robot (Mock Robot)
 
-`docs/protocol.md` v0.1'i birebir uygulayan WebSocket sunucusu. Robot donanımı olmadan uygulamayı geliştirmek ve test etmek için.
+`docs/protocol.md` **v0.2**'yi birebir uygulayan WebSocket sunucusu: 1 Hz telemetri (`yaw_deg` dahil), anında şarj olayları (`charging_started` / `charging_stopped`), saat eşlemesi için `pong.robot_t_ms`. Robot donanımı olmadan uygulamayı geliştirmek ve test etmek için.
 
 ## Kurulum
 ```bash
@@ -24,8 +24,11 @@ Tek bir sanal robot vardır: `seq`, `t_ms`, pil ve senaryo saati ilk bağlantıy
 | `normal` | 1 Hz telemetri, robot dengede, küçük eğim gürültüsü |
 | `dropout` | Her 15 s'de iki mesaj atlanır: mesajlar arasında 3 s boşluk (2 s kopma kuralını test eder) |
 | `malformed` | Her 5. mesaj bozuk JSON, her 7. mesaj eksik alanlı |
-| `charging` | 6. s'de istasyona yanaşır, 8. s'den itibaren `charging=true` |
+| `charging` | 6. s'de istasyona yanaşır; şarj tam 8,0 s'de başlar, aynı anda `charging_started` olayı |
+| `charge_cycle` | Şarj 8 s'de başlar, 14 s'de durur, 18 s'de yeniden başlar (başla/dur olayları) |
 | `fall` | Eğim 10 s'de 60°'ye çıkar, sonra `state=fallen` |
+| `turn` | 3–6 s arasında yerinde 0° → 90° döner (`yaw_deg`) |
+| `drive` | 3–13 s arasında ileri gider (`state=moving`), sonra durur |
 
 ## Test
 ```bash
