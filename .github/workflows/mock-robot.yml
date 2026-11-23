@@ -1,0 +1,22 @@
+name: mock-robot
+
+on:
+  pull_request:
+    paths: ["tools/mock_robot/**", ".github/workflows/mock-robot.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/mock_robot/**", ".github/workflows/mock-robot.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/mock_robot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
