@@ -303,3 +303,60 @@ D1 danışmana "istasyona varış ≤ 10 cm" tanımını onaylatmak istiyor; v2.
 - **R4:** T0: 0,2 s medyan filtre, 0,3 s'den kısa sıçramalar yok sayılır.
 - **R5:** S4'te Δ, varış ve G4 A4/A5 "geçici"; S6'da son konumun istasyona uzaklığı ve varış anı; canvas S6 olay zamanı (Durdu 00:09.4) düzeltildi.
 - Test planındaki ⚠ R satırları MD-10 Tester'ı tarafından v2.3 beklentisiyle birim testine çevrilecek.
+
+---
+
+# v2.3 kontrol
+
+- **İnceleyen:** Reviewer (yazarlardan ayrı alt ajan), 24.11.2026
+- **İncelenen:** `main` @ `568364f`: `docs/task-criteria.md` v2.3, `docs/ekip-talepleri.md`, `docs/backlog.md` (MD-6, MD-10, MD-13), `docs/design/screens/s2b-task-criteria.md`, `s4-live-test.md`, `s6-result.md`, canvas `Gorev-Kriterleri`, `S2b-GorevDetay`, `S6-Sonuc` `.dc.html` (salt okunur). Kapsam: yalnız N2, R1–R5 ve v2.3'ün açtığı değişiklikler.
+- **Karar:** **Düzeltme gerekli.** N2 ve R1–R5 kapandı; ⚠ R test satırlarının hepsi v2.3'te jüriyle aynı sonucu veriyor (G3-13 ve G3-14 de artık jüriyle aynı). Bir zorunlu bulgu (N3: yavaş son yanaşmada varış erken, jüri Geçti → uygulama Kaldı) ve üç küçük metin kalıntısı (K1–K3) var. N3 v2.3'ün getirdiği bir hata değil; v2.2'deki T7 tanımında vardı, önceki turda yalnız 2 cm/s örneğiyle bakıldığı için kaçtı.
+- **Geliştirmeye hazır mı:** **Evet, bir koşulla.** MD-10'un G1, G2, T0–T6, T8–T12, O1–O6 kısmı ve MD-13 bugünkü metinle başlayabilir. G3/G4 varış hesabı (T7) N3 düzeltmesinden sonra kodlanmalı; düzeltme tek satırlık bir tanım + bir `SpecConfig` alanı.
+
+## Durum tablosu
+
+| # | Durum | Kanıt (v2.3) | Kalan |
+|---|---|---|---|
+| N2 D1 varış tanımı | **Kapandı** | `ekip-talepleri.md:48` "robot istasyonda = son durma konumu istasyon noktasına ≤ 20 cm"; 10 cm kalktı | Varış tanımı D1 örneğinde yok (bilgi; N3 düzeltilince eklenebilir) |
+| R1 A4 istasyon bölgesi dışında | **Kapandı** | `task-criteria.md:110` "> 0,20 m … İstasyon bölgesindeki bekleme sayılmaz"; canvas `Gorev-Kriterleri` A4; `s4-live-test.md:13` | G4-8b, G4-8c ✕ (jüri ✕). Hedef noktası istasyona ≤ 0,20 m ise A4 sayılmaz → Öneri V3 |
+| R2 Bitiş anı, zaman aşımı | **Kapandı** | `task-criteria.md:85–86` "ilk an; şarj anında zaten hareketsizse bitiş t_şarj"; zaman aşımı t_şarj'a; tablo satır 123–124; `backlog.md:197` (MD-13); canvas "60 s / 300 s içinde şarj başlamazsa Kaldı" | `s2b-task-criteria.md:14` → K1; "+5 s" kapsamı → V1 |
+| R3 P_son tanımı, neden önceliği | **Kapandı** | `task-criteria.md:30` P_son = son hareketsiz 1 s penceresinin medyanı; durmadıysa son 1 s medyanı + "robot durmadı"; satır 86 neden önceliği | `backlog.md:198` → K3 |
+| R4 Gürültü | **Kapandı** | `task-criteria.md:23` T0 (0,2 s medyan, < 0,3 s sıçrama yok sayılır); T1 "T0 sonrası"; canvas tanımlar | T7-3: t_varış = 10,0 (jüri ✕, uygulama ✕). Canlı/son filtre farkı → V2 |
+| R5 S4/S6 geriye dönük varış | **Kapandı** | `s4-live-test.md:12–13` "geçici"; `s6-result.md:7` P_son uzaklığı, varış anı, "yaklaşık"; canvas S6 "Durdu 00:09.4 → Bitir 00:12.4" (3,0 s) | `s6-result.md:8` hâlâ 00:09.8 → K2 |
+
+### ⚠ R satırları ve v2.3'ün dokunduğu satırlar (T0, bitiş anı)
+
+| Satır | Girdi (özet) | Jüri | v2.3 | Not |
+|---|---|---|---|---|
+| T7-3 | t=10'dan beri P_son'da, t=15'te tek kare 4 cm | ✕ (Δ = 6) | ✕, t_varış = 10,0 | T0 sıçramayı siler |
+| G3-4 | 0,11 / 0,21 m'de durur, şarj başlar | ✓ / ? | ✓ / ✕ "istasyonda değil (0,21 m)" | 0,21'de test t_şarj + 5 s'de biter (V1) |
+| G3-6 | 2 cm/s hizalanma, durur 15,5, şarj 16,0 | ✓ (0,5) | ✓ Δ = 2,0, bitiş 16,0 | – |
+| G3-13 | 10–12 durur, şarj 12,0, sonra 5 cm geri kayar | ✓ (2,0) | ✓ Δ = 2,0 (bitiş 12,0, kayma ölçüme girmez) | v2.2'deki Δ = −0,2 farkı kalktı |
+| G3-14 | şarjdan sonra 1 s'de 4 cm salınım | ✓ | ✓ (bitiş t_şarj + 5 s, P_son = son 1 s medyanı, "robot durmadı", Δ ≈ 2) | v2.2'de zaman aşımı ✕ idi; +5 s'nin genel kural olduğu okumasıyla (V1) |
+| G3-16 | t=50'den beri istasyonda, şarj 59,5 | ✕ (Δ = 9,5) | ✕ gerekçe Δ, zaman aşımı değil; bitiş 59,5 | Varyant: t=56'dan beri → Δ = 3,5 ✓ (jüri ✓) |
+| G4-8 | bekleme yok; istasyonda 50–56, şarj 54 | ✕ | ✕ (bitiş 54,0) | – |
+| G4-8b | bekleme yok; 50–55,2 istasyonda, şarj 55,0, geri kayma | ✕ | ✕ (A4 ≤ 0,20 m'de, bitiş 55,0) | – |
+| G4-8c | 50–57 istasyona 2 cm/s sürünme, şarj 57,5 | ✕ | ✕ (sürünme 0,14 m içinde) | – |
+| G4-11 | istasyonda hareketsiz, şarj 299,9 / 300,1 | ✓ / – | ✓ (bitiş 299,9) / ✕ "şarj başlamadı" | [U] zaman aşımı |
+
+T0 ile T1/T12 arasında çelişki yok: medyan filtre ve kısa sıçrama kuralı hareketsizliği yalnız **uzatır**, varışı yalnız **geciktirir** (Δ küçülür, jüri lehine); T12 işaretçinin hiç görünmemesine bakar, filtreden etkilenmez. P_son elle bitişte tanımlı (son hareketsiz pencere ya da son 1 s medyanı); elle bitişte Kaldı'ya yol açan bir durum bulunmadı.
+
+## Yeni zorunlu bulgu
+
+**N3 — Yavaş son yanaşmada varış erken: jüri Geçti, uygulama Kaldı** — `docs/task-criteria.md:30` (T7), `:24` (T1)
+T1'e göre ≤ 3 cm/s ilerleyen robot "hareketsiz"dir ve T7 varışı "P_son'a ≤ 0,03 m son giriş" olarak alır. Robot son 3 cm'yi v hızla yanaşırsa varış, robotun gerçekten durduğu andan **0,03 / v** saniye önce sayılır: 2 cm/s'de 1,5 s (G3-6, eşik altında kaldığı için önceki turda geçti), **1 cm/s'de 3 s, 0,5 cm/s'de 6 s**.
+- **Örnek (G3-17):** Robot istasyona 10 cm/s ile gelir, son 5 cm'yi hassas yanaşma için 1 cm/s ile yapar, t=20,0'da durur; şarj t=23,0'da başlar. Jüri (4.3: "doğru konuma geldikten sonra 5 s içinde"): Δ = 3,0 → **Geçti**. v2.3: bitiş 23,0, P_son = durduğu konum, P_son'a 3 cm içine son giriş t=17,0 → Δ = 6,0 → **Kaldı**. Aynısı G4 A5'te.
+- Δ < 0 kuralı kurtarmaz (Δ pozitif); T0 filtre kurtarmaz (gürültü yok).
+**Gerekli:** Varış yarıçapı T1 eşiğinden ayrılsın ve küçültülsün: T7 "Varış = robotun P_son'a ≤ **r_varış** mesafeye son kez girdiği an", `SpecConfig.arrivalRadius` [U], öneri **0,01 m** (T0 sonrası). Hata 1 cm/s'de 1 s'ye iner; ölçüm gürültüsü son girişi yalnız geciktirdiğinden (Δ küçülür) küçük yarıçap jüri aleyhine sapma getirmez. Değer W1/MD-8 oynama ölçümüyle doğrulansın. Test: G3-17 (aşağıdaki test planında), G3-6 beklentisi Δ = 1,0 olur.
+
+## Metin kalıntıları (küçük, doğrudan çelişki)
+
+- **K1** `docs/design/screens/s2b-task-criteria.md:14` "G3 60 s, G4 300 s; '… içinde bitmezse Kaldı'" ↔ `task-criteria.md:86, 103` ve canvas `Gorev-Kriterleri` ("60 s / 300 s içinde **şarj başlamazsa** Kaldı"). Şarjı 59,5 s'de başlayıp 60,5 s'de biten deneme Geçti olabilir; S2b metni kullanıcıya bunun tersini söylüyor. G3/G4 için metin "… içinde şarj başlamazsa Kaldı" olmalı.
+- **K2** `docs/design/screens/s6-result.md:8` "Durdu 00:09.8 · Bitir 00:12.4" (2,6 s) ↔ canvas S6 "00:09.4" ve "Durma 3,0 s ≥ 3 s ✓". R5'in küçük maddesi canvas'ta düzeldi, md'de kaldı.
+- **K3** `docs/backlog.md:198` (MD-13) "neden 'zaman aşımı'" ↔ `task-criteria.md:86` neden önceliği (istasyonda değil → şarj başlamadı → zaman aşımı). Ayrıca `backlog.md:105` (MD-6) ve `task-criteria.md:126` "en az 5 dakika" ↔ G4 şarj 300 s'de başlarsa test 305 s'ye kadar sürer; "≥ 305 s" (ya da "5 dk + P_son payı") yazılmalı.
+
+## Öneriler (en çok 3)
+
+- **V1 — "+5 s" kuralı genel olsun:** `task-criteria.md:86` "+5 s"ı zaman aşımı cümlesinin içinde veriyor. Robot şarjdan sonra istasyonda hiç hareketsiz olmazsa (G3-14) ya da 0,20 m dışında durursa (G3-4) bitişin **her zaman** en geç t_şarj + 5 s olduğu G3 otomatik bitiş satırına yazılsın; aksi halde biri testi 60 s'ye kadar sürdürüp zaman aşımı Kaldı'sı yazabilir (G3-14 jüri ✓).
+- **V2 — T0 canlı ve son değerlendirmede aynı sonuç:** Kısa sıçramanın < 0,3 s olduğu ancak 0,3 s sonra bilinir. MD-13 otomatik bitişi, MD-10'un sonradan filtreyle vereceği koşul sağlanmadan tetiklenmemeli (bitiş ≥ 0,3 s gecikmeli ya da bitişte son değerlendirme yeniden yapılır); medyan penceresi kare cinsinden tek sayı olsun (15 fps'te 3 kare). W5 (G2 3,0 s sınırında ε) ile birlikte MD-10/MD-13 kabul kriterine eklenebilir.
+- **V3 — A4 istasyon bölgesi raporu:** İstasyon bölgesinde (≤ 0,20 m) ≥ 5 s bekleme olduysa S6'da "bekleme istasyon bölgesinde, sayılmadı (x m)" [B] satırı çıksın; G4 ön koşuluna "hedef nokta istasyona > 0,20 m" eklensin (S2b G4 sekmesi). Hedefi istasyona çok yakın kuran bir denemede Kaldı'nın nedeni görünür olur.
