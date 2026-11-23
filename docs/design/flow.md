@@ -1,6 +1,6 @@
 # Ekran Akışı
 
-Durum: **Onaylandı (Sena, 23.11.2026)** – Revizyon 3: S4 dikey, görev kriterleri S2b / S4 / S6'da
+Durum: **Revizyon 4** – kriterler v2'ye uyarlandı (inceleme bulguları + Sena kararları), dokunma alanları ≥ 48 dp. Rev 3 Sena tarafından onaylandı (23.11.2026).
 
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 
@@ -13,7 +13,7 @@ Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNH
                                    │                     Testi Bitir (basılı tut)
                                    │                     veya otomatik bitiş
                                    │                                   ▼
-                                   │                           [S5 Yük Durumu]
+                                   │              [S5 Kutu Durumu – yalnız kutu etiketi görünmediyse]
                                    │                                   │ seçim (zorunlu)
                                    │                                   ▼
                                    │                            [S6 Sonuç Raporu] ──Yeni test──▶ S2
@@ -23,7 +23,7 @@ Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNH
 
 - Bağlantı koparsa hangi ekranda olursa olsun üstte kırmızı **bağlantı şeridi** çıkar; S1'e otomatik dönülmez (test sürüyorsa kayıt devam eder, kopma kayda yazılır).
 - S4'te geri tuşu ve sistem geri hareketi devre dışı; çıkmanın tek yolu "Testi Bitir".
-- S5 atlanamaz; seçim yapılmadan rapor üretilmez.
+- S5 yalnız kutu etiketi 2 s'den uzun görünmediyse açılır; açıldıysa atlanamaz.
 - S6'da düzenleme düğmesi yoktur.
 
 ## Ekranlar ve backlog bağlantısı

@@ -1,9 +1,9 @@
-# S5 Yük Durumu
+# S5 Kutu Durumu (yalnız belirsizlikte)
 
-**Amaç:** Taşınan ilaç kutusunun durumunu kullanıcı beyanı olarak almak (Sena'nın kararı, 23.11.2026). **Backlog:** MD-10
+**Amaç:** Kutu durumu normalde kutu işaretçisiyle (ID 2) **otomatik** belirlenir (Sena kararı, 23.11.2026, kriterler v2). Bu ekran yalnız kutu işaretçisi test sırasında 2 s'den uzun görünmediyse açılır ve kullanıcı onayını **kullanıcı beyanı** olarak alır. **Backlog:** MD-10
 
 ## Bileşenler
-- Başlık: "İlaç kutusu robotun üzerinde mi?"
+- Başlık: "Kutu etiketi görünmedi. İlaç kutusu robotun üzerinde mi?"
 - Alt metin: "Bu seçim raporda **kullanıcı beyanı** olarak yer alır ve sonradan değiştirilemez."
 - İki büyük kart buton (her biri 120 dp):
   - ✓ **Kutu robotta** (yeşil kenarlık)
@@ -13,4 +13,4 @@
 
 ## Notlar
 - Geri tuşu yok; seçim zorunlu.
-- Tüm görevlerde sorulur (robot her testte kutuyu taşır, şartname 7).
+- Kutu işaretçisi göründüyse bu ekran atlanır, S4'ten doğrudan S6'ya geçilir.

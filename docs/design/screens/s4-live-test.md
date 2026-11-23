@@ -5,12 +5,13 @@
 ## Yerleşim (yukarıdan aşağı)
 1. **Kayıt satırı:** kırmızı ● KAYIT + görev adı (+ beklenen yön).
 2. **Kamera önizlemesi** (~236 dp): işaretçi çerçevesi, başlangıç noktası, iz çizgisi, hedef bölge (G2'de 0,80–1,20 m yayı; G3'te istasyon).
-3. **Sayaç** (`mm:ss.d`, 52 sp) + sağda iki rozet: **Hareket** (Statik denge / Hareket ediyor / Dönüyor / Toparlanıyor) ve **Yön** (İleri / Geri / Sağa / Sola).
+3. **Sayaç** (`mm:ss.d`, 56 sp) + sağda iki rozet: **Hareket** (Statik denge / Hareket ediyor / Dönüyor / Toparlanıyor) ve **Yön** (İleri / Geri / Sağa / Sola).
 4. **Görev kriterleri · canlı** kartı: seçili görevin `docs/task-criteria.md`'deki her [Ş]/[U] kriteri bir satır: durum ikonu (✓ sağlandı / … bekleniyor / ✕ ihlal), ad, kaynak + eşik, canlı ölçülen değer. Mesafe gibi aralıklı kriterlerde hedef bandı gösteren ilerleme çubuğu. Başlıkta "x / n sağlandı".
-   - G1: Denge süresi (ilerleme 0→30 s), Uzaklaşma.
-   - G2: Yön, Net mesafe, Yanal sapma, Durma.
-   - G3: Yerleşme, Şarj başladı, Δ, Eğim.
-   - G4: A1…A6 adım listesi; aktif adım vurgulu.
+   - G1: Düşmeden geçen süre (ilerleme 0→30 s).
+   - G2: Yön, Mesafe (düz uzaklık), Hareketten sonra durma.
+   - G3: Varış, Şarj başladı, Δ, Şarj istasyonda.
+   - G4: A2…A5 adım listesi; aktif adım vurgulu.
+   - Yalnız [Ş]/[U] kriterleri; [B] değerler S6'da. Durum satırında kutu (✓ / belirsiz).
 5. **Durum satırı:** Pil · Eğim · Bağlantı (Hz).
 6. **Testi Bitir:** 1 s basılı tutulunca dolan çubuk.
 
