@@ -37,3 +37,12 @@
 
 ## Platform klasörleri (hafif bakış)
 `applicationId`/`namespace` `edu.yildiz.cdtp.cdtp_app`, iOS bundle id `edu.yildiz.cdtp.cdtpApp`; standart `flutter create` çıktısı, şüpheli bir şey yok.
+
+## Developer yanıtı (düzeltmeler)
+- **Zorunlu bulgu giderildi:** `tools/mock_robot/__pycache__/*.pyc` repodan çıkarıldı; kökteki `.gitignore` (MD-2 ile `main`'e geldi) bunları dışarıda tutuyor. Branch `main` üzerine rebase edildi.
+- **Ö1:** `app.yml`'ye üst düzeyde `permissions: contents: read` eklendi.
+- **Ö2:** Platform klasörleri oluştuğu için `bootstrap-platforms` işi (yazma yetkili) kaldırıldı.
+- **Ö3:** `push` tetikleyicisi yalnız `main`; PR'larda CI bir kez çalışır.
+- **Ö5:** `bodyMedium` 16 sp yapıldı (varsayılan `Text` artık token'a uygun).
+- **Ö4 (Flutter sürümünü sabitleme):** Final öncesi dondurma maddesi olarak backlog'a not edildi (MD-15 ile birlikte); şimdilik `stable` takip ediliyor.
+- **Ö6, Ö8:** Uygulama adı MD-15'te, bütünleşik görev 5 s sabiti MD-10'da ele alınacak.
