@@ -7,21 +7,21 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 
 | ID | Başlık | Öncelik | Şartname | Durum |
 |---|---|---|---|---|
-| MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Taslak |
-| MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Taslak |
-| MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Taslak |
-| MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Taslak |
-| MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Taslak |
-| MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Taslak |
-| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Taslak |
-| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Taslak |
-| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Taslak |
-| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Taslak |
-| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Taslak |
-| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Taslak |
-| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Taslak |
-| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Taslak |
-| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Taslak |
+| MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Onaylı |
+| MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Onaylı |
+| MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Onaylı |
+| MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Onaylı |
+| MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Onaylı |
+| MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Onaylı |
+| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Onaylı |
+| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Onaylı |
+| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Onaylı |
+| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Onaylı |
+| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Onaylı |
+| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Onaylı |
+| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Onaylı |
+| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Onaylı |
+| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -29,7 +29,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 ---
 
 ### MD-1 Proje iskeleti ve şartname yapılandırması
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Altyapı
 - **Hikâye:** Geliştirici olarak çalışan bir Flutter iskeleti ve tek yerde toplanmış şartname eşikleri istiyorum, böylece tüm özellikler aynı temelde ve aynı sayılarla geliştirilsin.
@@ -41,7 +41,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** –
 
 ### MD-2 Sahte robot sunucusu
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-1 (dolaylı)
 - **Hikâye:** Geliştirici ve tester olarak robot donanımı olmadan protokolü birebir taklit eden bir sunucu istiyorum, böylece uygulamayı robot hazır olmadan geliştirip test edebilelim.
@@ -52,7 +52,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** –
 
 ### MD-3 Robota bağlanma ve bağlantı takibi
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-1, 5.2 (bağlantı doğrulama, 2 s kopmama)
 - **Hikâye:** Test yapan kullanıcı olarak robota Wi-Fi üzerinden bağlanıp bağlantının sağlıklı olduğunu görmek istiyorum, böylece teste güvenle başlayabileyim.
@@ -65,7 +65,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-1, MD-2. Gerçek robot için elektronik ekibinin protokolü uygulaması.
 
 ### MD-4 Canlı şarj ve eğim paneli
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-1
 - **Hikâye:** Test yapan kullanıcı olarak robotun pil düzeyini, şarj olup olmadığını ve eğim açısını canlı görmek istiyorum, böylece jüriye robotun durumunu gösterebileyim.
@@ -77,7 +77,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-3
 
 ### MD-5 Görev seçimi ve test akışı
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** 5.2 (görev seçimi, Başlat/Bitir, sayaç)
 - **Hikâye:** Test yapan kullanıcı olarak dört görevden birini seçip "Testi Başlat" ve "Testi Bitir" ile testi yönetmek istiyorum, böylece her görev şartnamedeki akışla kaydedilsin.
@@ -90,7 +90,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-3, MD-4, MD-6
 
 ### MD-6 Kamera kaydı ve kare akışı
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-2, Ö4-4 (video kaydı)
 - **Hikâye:** Test yapan kullanıcı olarak test boyunca videonun kaydedilmesini ve aynı anda görüntünün analiz edilmesini istiyorum, böylece hem kanıt hem ölçüm elde edileyim.
@@ -103,7 +103,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Notlar:** Teknik risk: Flutter'da kayıt ve kare akışının aynı anda çalışması platforma göre farklılık gösterebilir; Developer ilk iş bunu doğrular.
 
 ### MD-7 Kalibrasyon: alan ve ölçek ayarı
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-2 (mesafe ölçümü için ön koşul)
 - **Hikâye:** Test yapan kullanıcı olarak telefonu yerleştirdikten sonra hızlı bir kalibrasyon yapmak istiyorum, böylece mesafe ölçümleri doğru olsun.
@@ -115,7 +115,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6, MD-8
 
 ### MD-8 ArUco ile konum, mesafe ve yön takibi
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-2
 - **Hikâye:** Değerlendirici olarak robotun konumunun ve kat ettiği mesafenin kameradan ölçülmesini istiyorum, böylece 0,8–1,2 m şartı otomatik doğrulansın.
@@ -127,7 +127,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-2, 5.2 (hareket: hareket ediyor / dönüyor / statik denge / toparlanma; yön: ileri / geri / sağ / sol)
 - **Hikâye:** Test yapan kullanıcı olarak robotun ne yaptığını ekranda anlık görmek istiyorum, böylece jüri hareketin doğru algılandığını görsün.
@@ -139,7 +139,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-8
 
 ### MD-10 Görev değerlendirme motoru
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
@@ -148,13 +148,14 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Robot Yönlendirmesi: beklenen yönde, 0,8–1,2 m → Geçti.
   - [ ] Şarj Etme: robot istasyon bölgesine geldikten sonra `charging=true` 5 s içinde → Geçti.
   - [ ] Bütünleşik Görev: hareket + istasyona varış + şarj başlangıcı + yük durumu → Geçti.
+  - [ ] Yük durumu: "Testi Bitir"den sonra, karar verilmeden önce kullanıcı "Kutu robotta / Kutu düştü" seçer. Seçim zorunludur, raporda **"kullanıcı beyanı"** olarak etiketlenir ve kayıt mühürlendikten sonra değiştirilemez. "Kutu düştü" seçilirse karar Kaldı olur.
   - [ ] Kararla birlikte her metriğin ölçülen değeri ve eşiği gösterilir.
   - [ ] Sınır değerleri kapsayan birim testleri.
 - **Bağımlılık:** MD-4, MD-8, MD-9
-- **Açık soru (Sena):** "Taşınan eşyanın durumu" nasıl ölçülecek? Seçenekler: kameradan kutu tespiti, robotta bir sensör, test sonunda kullanıcının işaretlemesi (kayıtta "kullanıcı beyanı" olarak).
+- **Karar (Sena, 23.11.2026):** Taşınan eşyanın durumu test sonunda kullanıcı tarafından işaretlenir.
 
 ### MD-11 Değiştirilemez test kaydı ve rapor
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P0
 - **Şartname:** Ö4-4, Ö5
 - **Hikâye:** Değerlendirici olarak her testin video, ölçümler ve kararla birlikte sonradan değiştirilemeyecek şekilde saklanmasını istiyorum, böylece sonuçlara güvenebileyim.
@@ -166,7 +167,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-5, MD-6, MD-10
 
 ### MD-12 Geçmiş testler ve dışa aktarma
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P1
 - **Şartname:** Ö4-4 (dolaylı)
 - **Hikâye:** Ekip üyesi olarak geçmiş testleri listeleyip raporu PDF ve JSON olarak paylaşmak istiyorum, böylece proje raporunda kullanabileyim.
@@ -176,7 +177,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-13 Otomatik bitiş koşulu tespiti
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P1
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
@@ -186,7 +187,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-10
 
 ### MD-14 Final provası modu
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P1
 - **Şartname:** Ö5 (4 bağımsız tekrar)
 - **Hikâye:** Ekip olarak bütünleşik görevi 4 kez arka arkaya kaydedip özetini görmek istiyorum, böylece final gününe hazır olalım.
@@ -195,7 +196,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-15 Test cihazına kurulum
-- **Durum:** Taslak
+- **Durum:** Onaylı
 - **Öncelik:** P1
 - **Şartname:** –
 - **Hikâye:** Ekip üyesi olarak uygulamayı kendi telefonuma kolayca kurmak istiyorum, böylece her sürümü deneyebileyim.

@@ -53,6 +53,6 @@ Kendi işini kendi onaylamak yok: Reviewer ve Tester adımları, Developer adım
 ## Kurallar
 
 - Dokümanlar Türkçe; kod, değişken adları ve commit mesajları İngilizce.
-- `main`'e doğrudan commit yok (ilk kurulum hariç); her iş branch + PR.
+- Kod değişiklikleri için `main`'e doğrudan commit yok; her iş branch + PR. Yalnız `docs/backlog.md`, `docs/status.md` ve onaylanmış karar notları gibi doküman güncellemeleri doğrudan `main`'e yazılabilir.
 - Her özellik testle gelir; `flutter analyze` ve `flutter test` temiz olmadan PR açılmaz.
 - Şartnamedeki sayısal eşikler (1 Hz, 2 s kopma, ±2 s, 0,8–1,2 m, 30 s, 5 s) koda sabit olarak gömülmez, tek bir yapılandırma dosyasında tutulur.
