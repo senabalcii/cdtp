@@ -31,8 +31,23 @@ jobs:
             flutter create --platforms=android,ios --org edu.yildiz.cdtp --project-name cdtp_app .
           fi
       - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
+      - name: flutter analyze
+        run: flutter analyze 2>&1 | tee ../analyze.log; exit ${PIPESTATUS[0]}
+      - name: flutter test
+        run: flutter test --reporter expanded 2>&1 | tee ../test.log; exit ${PIPESTATUS[0]}
+      # The cloud workspace cannot read Actions logs, only check-run
+      # annotations, so surface the failing output as annotations.
+      - name: Report failures as annotations
+        if: failure()
+        working-directory: .
+        run: |
+          for f in analyze.log test.log; do
+            [ -f "$f" ] || continue
+            grep -E "error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" \
+              | head -40 | while IFS= read -r line; do
+                echo "::error title=$f::${line//%/%25}"
+              done
+          done
 
   # One-time bootstrap: commits the android/ and ios/ folders that
   # `flutter create` generates, because the cloud workspace that writes this
