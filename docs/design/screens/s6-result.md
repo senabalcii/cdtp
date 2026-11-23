@@ -4,11 +4,7 @@
 
 ## Bileşenler
 1. **Karar bandı** (tam genişlik): büyük ✓ **GEÇTİ** (yeşil) ya da ✕ **KALDI** (kırmızı); altında görev adı ve tarih-saat.
-2. **Metrik tablosu:** her satır `Metrik | Ölçülen | Eşik | ✓/✕`
-   - ör. Mesafe `1,04 m` | `0,8–1,2 m` | ✓
-   - Yön `İleri` | `İleri` | ✓
-   - Süre `12,4 s` | — | bilgi
-   - Yük `Kutu robotta (kullanıcı beyanı)` | `Robotta` | ✓
+2. **Kriter tablosu** üç bölüm: **Görev kriterleri**, **Ortak kurallar**, **Bilgi (kararı etkilemez)**. Her satır: `Kriter · kaynak [Ş/U/B] | Ölçülen | Eşik | ✓/✕`. İçerik `docs/task-criteria.md` ile birebir; Kaldı durumunda ihlal edilen satır kırmızı ve en üstte.
 3. **Olaylar zaman çizelgesi:** Başlat 00:00.0 · Hareket başladı 00:01.2 · Durdu 00:09.8 · Bitir 00:12.4 · bağlantı kopmaları.
 4. **Video:** küçük oynatıcı (zaman damgası katmanıyla).
 5. **Bütünlük:** "🔒 Kayıt mühürlü · SHA-256 3f9a…c21e · Doğrulandı ✓". Bozulmuşsa kırmızı "⚠ Bütünlük bozuk".

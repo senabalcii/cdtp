@@ -2,10 +2,11 @@
 
 **Amaç:** Telefon sabitlendikten sonra işaretçiyi bulmak ve mesafe ölçeğini doğrulamak. **Backlog:** MD-7
 
-## Adımlar (üstte 1-2-3 ilerleme göstergesi)
+## Adımlar (üstte 1-2-3-4 ilerleme göstergesi)
 1. **Telefonu yerleştir:** Tam ekran kamera önizlemesi. İpucu: "Telefonu sabitleyin; robotun tüm hareket alanı görünsün." İşaretçi bulununca çevresinde yeşil çerçeve, "İşaretçi bulundu ✓". Bulunamazsa: "Robot üzerindeki işaretçiyi göremiyorum".
 2. **İşaretçi boyutu:** Sayısal alan, varsayılan `10,0 cm`. "Etiketin bir kenarını cetvelle ölçün."
-3. **Doğrula (isteğe bağlı ama önerilir):** "Robotu 1 m ileri itin ya da sürün." → Ölçülen: `0,98 m` (yeşil: 0,95–1,05; değilse turuncu + "Tekrar dene").
+3. **İstasyon:** İstasyon üzerindeki ikinci işaretçi bulunur, konumu kaydedilir (G3, G4 için zorunlu).
+4. **Doğrula (isteğe bağlı ama önerilir):** "Robotu 1 m ileri itin ya da sürün." → Ölçülen: `0,98 m` (yeşil: 0,95–1,05; değilse turuncu + "Tekrar dene").
 - **Kaydet** → S2'ye döner, kalibrasyon zamanı kaydedilir.
 
 ## Durumlar
