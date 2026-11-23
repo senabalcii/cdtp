@@ -1,6 +1,6 @@
-# Görev Değerlendirme Kriterleri (v2.3)
+# Görev Değerlendirme Kriterleri (v2.4)
 
-Sahibi: PO. Durum: **v2.3, 24.11.2026.** Dört bağımsız incelemenin bulguları (`docs/reviews/task-criteria-and-design.md`: Z1–Z9, Y1–Y8, N1, N2, R1–R5) ve Sena'nın kararları işlendi.
+Sahibi: PO. Durum: **v2.4, 24.11.2026.** Beş bağımsız incelemenin bulguları (`docs/reviews/task-criteria-and-design.md`: Z1–Z9, Y1–Y8, N1–N3, R1–R5, K1–K3, V1–V3) ve Sena'nın kararları işlendi.
 
 Her görev için uygulamanın **neyi, hangi kaynaktan, hangi eşikle** ölçtüğü ve **geçti** kararını nasıl verdiği.
 Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle birebir aynı olmalıdır.
@@ -20,14 +20,14 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 
 | Ad | Tanım | Değer |
 |---|---|---|
-| T0 Konum filtresi | Tüm kamera konumları önce 0,2 s'lik **medyan filtreden** geçirilir; 0,3 s'den kısa sıçramalar yok sayılır (tek karelik gürültü varışı ya da hareketsizliği değiştirmez) | 0,2 s · 0,3 s |
+| T0 Konum filtresi | Tüm kamera konumları önce 0,2 s'lik **medyan filtreden** (tek sayıda kare; 15 fps'te 3 kare) geçirilir; 0,3 s'den kısa sıçramalar yok sayılır (tek karelik gürültü varışı ya da hareketsizliği değiştirmez) | 0,2 s · 0,3 s |
 | T1 Hareketsiz | Bir t anında, **t'de biten** 1,0 s'lik pencerede robot işaretçisinin (kamera, T0 sonrası) konum aralığı ≤ 0,03 m. Hareketsiz aralığın **başlangıcı**, bu koşulu sağlayan ilk pencerenin başıdır. Yalnız kamera kullanılır (≥ 15 fps); telemetri gerekmez | 1,0 s · 0,03 m |
 | T2 Hareket başladı | Robot, test başlangıç konumundan ilk kez ≥ 0,10 m uzaklaştığı an | 0,10 m |
 | T3 Mesafe | Başlangıç konumu ile son konum arasındaki **düz (Öklid) uzaklık**, zemin düzleminde | – |
 | T4 Yön | Yer değiştirme vektörünün, robotun test başındaki ileri yönü üzerindeki izdüşümünün işareti: + = İleri, − = Geri. Başlangıç ileri yönü robot işaretçisinin pozundan (M5), yedek olarak `yaw_deg`'den | – |
 | T5 Yön açısı | Robotun telemetride gönderdiği `yaw_deg` (Sena kararı). Yalnız **dönüş miktarı** için kullanılır ([B] ölçüler) | – |
 | T6 İstasyon noktası | Kalibrasyonda robot **istasyona yerleşmiş haldeyken** kaydedilen robot işaretçisi konumu. İstasyon işaretçisi (ID 1) yalnız istasyonun ya da kameranın kaymadığını doğrular | – |
-| T7 İstasyona varış | Önce robotun **son durma konumu** P_son belirlenir: görev bitişinden önceki son hareketsiz (T1) 1 s penceresinin **medyan** konumu. Bitişte robot hareketsiz değilse P_son = son 1 s'nin medyanı ve raporda "robot durmadı" notu. Varış = robotun P_son'a ≤ 0,03 m mesafeye **son kez** girdiği an. Yavaş hizalanma ve yaklaşırken verilen molalar böylece varışı erkene çekmez. Robot istasyonda sayılır: P_son, İstasyon noktasına ≤ 0,20 m | 0,03 m · 0,20 m |
+| T7 İstasyona varış | Önce robotun **son durma konumu** P_son belirlenir: görev bitişinden önceki son hareketsiz (T1) 1 s penceresinin **medyan** konumu. Bitişte robot hareketsiz değilse P_son = son 1 s'nin medyanı ve raporda "robot durmadı" notu. Varış = robotun P_son'a ≤ **0,01 m** (varış yarıçapı, T1'den ayrı) mesafeye **son kez** girdiği an. Küçük yarıçap, son santimleri yavaş yanaşan robotta varışı erkene çekmez; gürültü varışı yalnız geciktirir (jüri lehine). Yavaş hizalanma ve yaklaşırken verilen molalar böylece varışı erkene çekmez. Robot istasyonda sayılır: P_son, İstasyon noktasına ≤ 0,20 m | 0,01 m · 0,20 m |
 | T8 Şarj başlangıç anı | `charging_started` olayının robot saati (`t_ms`), telefon saatine çevrilmiş hali (saat eşlemesi: ping/pong). **Yedek:** olay gelmezse, telemetride `charging` false → true geçişi; an, iki örnek arasının **başı** alınır (robot lehine) ve raporda "yaklaşık" işaretlenir | – |
 | T9 Kutu düştü | Kutu işaretçisinin (ID 2) robot işaretçisine uzaklığı test başındakinden **> 0,20 m** farklı (kutu robottan ayrıldı). 0,10–0,20 m kayma yalnız uyarı [B]. Kamera ayrılmayı gördüyse sonuç kesindir; kullanıcı onayı istenmez ve kamera kanıtı kullanıcı beyanından önce gelir | 0,20 m |
 | T10 Robot düştü | Telemetri: \|eğim\| ≥ 45° **ya da** `state = fallen`. Telemetri o anda kopuksa yedek: robot işaretçisinin kamerada ≥ 0,15 m aşağı inmesi | 45° · 0,15 m |
@@ -82,7 +82,7 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 ## G3 Şarj Etme (Modül C · Ö3-3)
 **Amaç:** Robot istasyona yerleştikten sonra şarj en geç 5 s içinde kendiliğinden başlar.
 **Ön koşul:** Kalibrasyon, İstasyon noktası kayıtlı (T6).
-**Otomatik bitiş:** şarj başlangıcından (T8) sonra robotun istasyonda (İstasyon noktasına ≤ 0,20 m) hareketsiz (T1) olduğu **ilk an**; robot şarj anında zaten hareketsizse bitiş t_şarj'dır. Ayrıca "Testi Bitir".
+**Otomatik bitiş:** şarj başlangıcından (T8) sonra robotun istasyonda (İstasyon noktasına ≤ 0,20 m) hareketsiz (T1) olduğu **ilk an**; robot şarj anında zaten hareketsizse bitiş t_şarj'dır. Bu koşul sağlanmasa da test **en geç t_şarj + 5 s**'de biter ve P_son T7'ye göre belirlenir. Ayrıca "Testi Bitir". Canlı otomatik bitiş, değerlendirmede kullanılan filtrelenmiş (T0) konumlarla aynı veriyle hesaplanır.
 **Zaman aşımı (60 s) [U] şarj başlangıcına uygulanır:** t_şarj ≤ 60 s ise test, P_son belirlenene kadar (en çok +5 s) sürer; 60 s'de şarj yoksa Kaldı. Zaman aşımında da tüm kriter satırları doldurulur; neden önceliği: robot istasyonda değil (P_son > 0,20 m) → şarj başlamadı → zaman aşımı.
 
 | Ölçüm | Kaynak | Eşik |
@@ -99,7 +99,7 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 
 ## G4 Bütünleşik Görev (Modül E · Ö5)
 **Amaç:** Puanlanan bütünleşik görevin (Ö5) adımları tamamlanır: hedefe git → kutuyu düşürmeden 5 s bekle → istasyona yerleş → şarj başlar.
-**Ön koşul:** Kalibrasyon, İstasyon noktası kayıtlı.
+**Ön koşul:** Kalibrasyon, İstasyon noktası kayıtlı. Hedef nokta istasyona > 0,20 m uzakta olmalı (operatöre S2b'de hatırlatılır).
 **Otomatik bitiş:** A5 tamamlanınca (G3 bitiş kuralı). Ayrıca "Testi Bitir". Zaman aşımı (300 s) [U] G3'teki gibi şarj başlangıcına uygulanır.
 
 | Adım | Ölçüm | Kaynak | Eşik |
@@ -123,7 +123,7 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 | G3 | Şarj sonrası istasyonda hareketsiz olunan ilk an | 60 s (şarj başlangıcına) |
 | G4 | A5 (G3 kuralı) | 300 s (şarj başlangıcına) |
 
-Zaman aşımında sonuç **Kaldı**, neden "zaman aşımı". Video kaydı en az 5 dakikayı (G4 zaman aşımı) kesintisiz desteklemelidir.
+Zaman aşımında sonuç **Kaldı**, neden "zaman aşımı". Video kaydı en az 6 dakikayı (G4: 300 s zaman aşımı + en çok 5 s bitiş + pay) kesintisiz desteklemelidir.
 
 ## Diğer ekiplerden gerekenler
 Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1) ve kutu (ID 2) işaretçileri, robot işaretçisinin yönü. Elektronik ekip: telemetriye `yaw_deg`, anında gönderilen `charging_started` / `charging_stopped` olayları, `pong.robot_t_ms` (protokol v0.2).
@@ -139,3 +139,4 @@ Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1)
 | 23.11.2026 | Hareketsizlik yalnız kameradan; G2 otomatik bitişi ≥ 0,80 m'de; kutu düşmesi > 0,20 m ayrılma; G1 düşme kontrolü 0–30 s | PO (inceleme Y2–Y7) |
 | 23.11.2026 | Varış = son durma konumuna ≤ 3 cm son giriş; istasyon için tek yarıçap 0,20 m; kutu ayrılmasını kamera gördüyse kamera kanıtı beyandan önce gelir | PO (inceleme N1, W2) |
 | 24.11.2026 | Konum medyan filtresi; P_son = son hareketsiz pencerenin medyanı; A4 istasyon bölgesi dışında; G3/G4 zaman aşımı şarj başlangıcına; ara değerler S4'te "geçici" | PO (inceleme R1–R5) |
+| 24.11.2026 | Varış yarıçapı 0,01 m (T1'den ayrı); G3 bitişi en geç t_şarj + 5 s; istasyon bölgesindeki bekleme S6'da "sayılmadı" bilgisi; G4 hedefi istasyona > 0,20 m | PO (inceleme N3, V1–V3) |

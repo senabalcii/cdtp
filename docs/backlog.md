@@ -102,7 +102,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Kamera izni istenir; reddedilirse açıklama ve ayarlara yönlendirme gösterilir.
   - [ ] Test boyunca video kaydı (en az 720p) ve eşzamanlı olarak analiz için ≥15 fps kare akışı.
   - [ ] Her video karesi test başlangıcına göre zaman damgasıyla eşlenebilir.
-  - [ ] 5 dakikalık test (G4 zaman aşımı) kesintisiz kaydedilir; depolama yetersizse test başlamadan uyarılır.
+  - [ ] 6 dakikalık test (G4 zaman aşımı + bitiş payı) kesintisiz kaydedilir; depolama yetersizse test başlamadan uyarılır.
 - **Bağımlılık:** MD-1
 - **Notlar:** Teknik risk: Flutter'da kayıt ve kare akışının aynı anda çalışması platforma göre farklılık gösterebilir; Developer ilk iş bunu doğrular.
 
@@ -153,13 +153,13 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.3**'teki tanımlar (T0–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.4**'teki tanımlar (T0–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
   - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / ölçülemedi / bilgi).
   - [ ] O4 ölçülebilirlik: bağlantı kopması (T11) ya da işaretçi kaybı (T12) bir [Ş] veya [U] kriterinin dayandığı aralıkta olduysa ve kriter başka kaynaktan belirlenemiyorsa o kriter "ölçülemedi" olur, karar Kaldı, neden rapora yazılır.
   - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
   - [ ] G4'te T2 → A4 → A5 sırası denetlenir; A1–A3 bilgi olarak raporlanır; her adımın zamanı rapora yazılır.
   - [ ] Yük durumu **otomatik** (kutu işaretçisi, T9). Kutu işaretçisi 2 s'den uzun görünmediyse durum "belirsiz" olur; test sonunda kullanıcı "Kutu robotta / Kutu düştü" seçer, seçim raporda **kullanıcı beyanı** olarak etiketlenir, mühürden sonra değiştirilemez.
-  - [ ] Her eşik `spec_config.dart`'ta; [U] eşikleri tek yerden değiştirilebilir.
+  - [ ] Her eşik `spec_config.dart`'ta (varış yarıçapı `arrivalRadius` = 0,01 m dahil); [U] eşikleri tek yerden değiştirilebilir.
   - [ ] `docs/test-plans/task-criteria-scenarios.md`'deki senaryoların tamamı birim testi olarak geçer (sınır değerler dahil: G2 0,79 / 0,80 / 1,20 / 1,21 m; G3 Δ 5,0 / 5,1 s; G1 29,9 / 30,0 s; T10 44,9 / 45,0°).
 - **Bağımlılık:** MD-4, MD-8, MD-9
 - **Kararlar (Sena, 23.11.2026):** Kutu durumu kutu işaretçisiyle otomatik (önceki "kullanıcı işaretler" kararının yerine); yön açısı telemetriden; şarj başlangıcı olay mesajından; şartnameden sıkı eşikler yalnız bilgi.
@@ -194,8 +194,9 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
 - **Kabul kriterleri:**
-  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.3'teki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 şarj sonrası istasyonda hareketsiz olunan ilk an, zaman aşımı 60 s şarj başlangıcına; G4 A5, 300 s şarj başlangıcına.
-  - [ ] Zaman aşımında sonuç Kaldı, neden "zaman aşımı" olarak rapora yazılır.
+  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.4'teki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 şarj sonrası istasyonda hareketsiz olunan ilk an, zaman aşımı 60 s şarj başlangıcına; G4 A5, 300 s şarj başlangıcına.
+  - [ ] Zaman aşımında sonuç Kaldı; tüm kriter satırları doldurulur; neden önceliği `task-criteria.md` G3'teki gibi (istasyonda değil → şarj başlamadı → zaman aşımı).
+  - [ ] Canlı otomatik bitiş, değerlendirmeyle aynı filtrelenmiş (T0) konumları kullanır; G3/G4 en geç t_şarj + 5 s'de biter.
   - [ ] G2'de robot hareket etmeden ya da ara duraklarda (mesafe < 0,80 m) otomatik bitiş olmaz.
   - [ ] Elle "Testi Bitir" her zaman mümkün.
 - **Bağımlılık:** MD-10

@@ -11,7 +11,7 @@
 3. Amaç, başlangıç ve bitiş koşulu (1–2 satır).
 4. **"Geçmek için hepsi sağlanmalı"** listesi: yalnız [Ş] ve [U] kriterleri; her biri için ad, eşik (büyük), kaynak + açıklama, etiket **ŞARTNAME** / **UYGULAMA**. G4'te A4 → A5 sırası.
 5. **Ortak şartlar** kutusu: robot düşmez, kutu robotta (kutu etiketiyle otomatik), kayıt mühürlenir. Ölçüm kesilirse kriter "ölçülemedi" olur.
-6. **Zaman aşımı** satırı ayrı, göreve göre (`spec_config.dart`): G1 yok (32 s'de biter), G2 60 s, G3 60 s, G4 300 s; "… içinde bitmezse Kaldı".
+6. **Zaman aşımı** satırı ayrı, göreve göre (`spec_config.dart`): G1 yok (32 s'de biter); G2: "60 s içinde bitmezse Kaldı"; G3: "60 s içinde şarj başlamazsa Kaldı"; G4: "300 s içinde şarj başlamazsa Kaldı". G4'te ayrıca "Hedef noktayı istasyondan en az 20 cm uzakta seçin" uyarısı.
 7. "Bilgi olarak raporlanır, kararı etkilemez" satırı ([B] değerler, bağlantı kopmaları).
 8. **Bu görevle testi başlat** → S4.
 
