@@ -41,6 +41,7 @@ Kendi işini kendi onaylamak yok: Reviewer ve Tester adımları, Developer adım
 
 - `docs/status.md`: her çalışma oturumunun sonunda güncellenir (ne bitti, ne sırada, açık sorular, bloklayıcılar).
 - `docs/decisions.md`: teknik kararlar.
+- `docs/ekip-talepleri.md`: diğer ekiplerden gerekenler; yeni bir ihtiyaç çıkınca buraya eklenir.
 - Oturum içinde ilerleme görev listesiyle gösterilir.
 
 ## Teknik temel (bkz. `docs/decisions.md`)

@@ -14,8 +14,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 1. Developer: MD-3 Robota bağlanma (mock ile), ardından MD-4 canlı şarj/eğim paneli.
 
 ## Açık sorular / ekiplerle konuşulacaklar
-- **Mekanik:** robot üzerinde 10 cm ArUco işaretçisi + **şarj istasyonunda ikinci işaretçi**.
-- **Elektronik:** `docs/protocol.md` taslağı; `charging` bilgisi CHG/STAT'tan.
+- Diğer ekiplere iletilecekler ve cevap beklenen sorular: **`docs/ekip-talepleri.md`**.
 
 ## Notlar
 - Bulut çalışma alanı Flutter SDK indiremiyor; analyze/test GitHub Actions'ta çalışıyor, hatalar check annotation'ı olarak okunuyor.
