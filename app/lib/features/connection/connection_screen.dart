@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// S1 Bağlantı – placeholder until MD-3 implements the WebSocket link.
 ///
