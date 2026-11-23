@@ -1,36 +1,18 @@
-# S4 Canlı Test (yatay)
+# S4 Canlı Test (dikey, koyu tema)
 
-**Amaç:** Test sırasında jüriye ve kullanıcıya her şeyi uzaktan okunur şekilde göstermek. **Backlog:** MD-5, MD-6, MD-8, MD-9, MD-13
+**Amaç:** Test sırasında jüriye ve kullanıcıya her şeyi uzaktan okunur şekilde göstermek. **Backlog:** MD-5, MD-6, MD-8, MD-9, MD-10, MD-13
 
-## Yerleşim (yatay)
-```
-┌───────────────────────────────┬────────────────────┐
-│ ● KAYIT  Robot Yönlendirmesi  │      00:12.4       │  ← sayaç (display 56 sp)
-│                               ├────────────────────┤
-│                               │ HAREKET            │
-│     KAMERA ÖNİZLEMESİ         │ ➜ Hareket ediyor   │
-│  (işaretçi çerçevesi,         │ YÖN                │
-│   başlangıç noktası ●,        │ ↑ İleri            │
-│   iz çizgisi)                 │ MESAFE             │
-│                               │ 0,64 m             │
-│                               ├────────────────────┤
-│                               │ 🔋 82 %  ⚡   ∠ -1,8° │
-│                               │ ● Bağlı 1,0 Hz     │
-│                               ├────────────────────┤
-│                               │ [■ Testi Bitir   ] │ ← basılı tut 1 s
-└───────────────────────────────┴────────────────────┘
-```
-
-## Bileşenler
-- **Kayıt rozeti:** kırmızı ● KAYIT + görev adı.
-- **Kamera önizlemesi:** işaretçi etrafında çerçeve, başlangıç noktası, robotun izi (ince çizgi).
-- **Sayaç:** `mm:ss.d`, testin başlangıç zaman damgasından.
-- **Hareket:** Statik denge / Hareket ediyor / Dönüyor / Toparlanıyor (ikon + metin).
-- **Yön:** İleri / Geri / Sağa / Sola (ok ikonu + metin), statikken "—".
-- **Mesafe:** başlangıçtan net yer değiştirme, yalnız mesafe ölçen görevlerde.
-- **Görev ilerlemesi (göreve göre):** Statik Denge'de `30 s` hedefe doğru ilerleme çubuğu; Şarj Etme'de "Şarj bekleniyor… / ⚡ Şarj başladı (3,2 s)".
-- **Canlı pil/eğim/bağlantı** satırı.
-- **Testi Bitir:** 1 s basılı tutulunca dolan çubuk; kısa basışta "Bitirmek için basılı tutun" ipucu.
+## Yerleşim (yukarıdan aşağı)
+1. **Kayıt satırı:** kırmızı ● KAYIT + görev adı (+ beklenen yön).
+2. **Kamera önizlemesi** (~236 dp): işaretçi çerçevesi, başlangıç noktası, iz çizgisi, hedef bölge (G2'de 0,80–1,20 m yayı; G3'te istasyon).
+3. **Sayaç** (`mm:ss.d`, 52 sp) + sağda iki rozet: **Hareket** (Statik denge / Hareket ediyor / Dönüyor / Toparlanıyor) ve **Yön** (İleri / Geri / Sağa / Sola).
+4. **Görev kriterleri · canlı** kartı: seçili görevin `docs/task-criteria.md`'deki her [Ş]/[U] kriteri bir satır: durum ikonu (✓ sağlandı / … bekleniyor / ✕ ihlal), ad, kaynak + eşik, canlı ölçülen değer. Mesafe gibi aralıklı kriterlerde hedef bandı gösteren ilerleme çubuğu. Başlıkta "x / n sağlandı".
+   - G1: Denge süresi (ilerleme 0→30 s), Uzaklaşma.
+   - G2: Yön, Net mesafe, Yanal sapma, Durma.
+   - G3: Yerleşme, Şarj başladı, Δ, Eğim.
+   - G4: A1…A6 adım listesi; aktif adım vurgulu.
+5. **Durum satırı:** Pil · Eğim · Bağlantı (Hz).
+6. **Testi Bitir:** 1 s basılı tutulunca dolan çubuk.
 
 ## Durumlar
 - İşaretçi kayıp (>1 s): önizleme üstünde turuncu şerit "İşaretçi görünmüyor".

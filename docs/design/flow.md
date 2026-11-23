@@ -1,6 +1,6 @@
 # Ekran Akışı
 
-Durum: **Taslak – Sena onayı bekliyor**
+Durum: **Revizyon 2 – Sena onayı bekliyor** (S4 dikey, görev kriterleri ekranlarda)
 
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 
@@ -35,8 +35,9 @@ Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNH
 | S4 Canlı Test | `screens/s4-live-test.md` | MD-5, MD-6, MD-8, MD-9, MD-13 |
 | S5 Yük Durumu | `screens/s5-payload.md` | MD-10 |
 | S6 Sonuç Raporu | `screens/s6-result.md` | MD-10, MD-11, MD-12 |
+| Görev kriterleri panosu | `../task-criteria.md` | MD-10 |
 | S7 Geçmiş | `screens/s7-history.md` | MD-12, MD-14 |
 
 ## Yönlendirme
-- S1, S2, S3, S5, S6, S7: **dikey**.
-- S4: **yatay** (telefon tripodda yatay durur, kamera alanı geniş olur). Yatayda kamera önizlemesi solda (~%65), canlı panel sağda.
+- Tüm ekranlar **dikey**.
+- S4: **dikey**, koyu tema (Sena'nın kararı, 23.11.2026). Kamera önizlemesi üstte, sayaç ve canlı görev kriterleri altta.

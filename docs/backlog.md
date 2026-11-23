@@ -112,6 +112,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] İşaretçi kenar uzunluğu ayarlanabilir (varsayılan 10 cm).
   - [ ] Bilinen 1,00 m'lik bir hareketle doğrulama adımı: ölçülen değer ekranda gösterilir.
   - [ ] Kalibrasyon yapılmadan test başlatılırsa uyarı verilir.
+  - [ ] Şarj istasyonu üzerindeki ikinci işaretçi bulunur ve istasyon konumu kaydedilir (G3, G4 için; `docs/task-criteria.md`).
 - **Bağımlılık:** MD-6, MD-8
 
 ### MD-8 ArUco ile konum, mesafe ve yön takibi
@@ -144,13 +145,13 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Statik Denge: ≥30 s (±2 s tolerans) dengede, düşme yok → Geçti.
-  - [ ] Robot Yönlendirmesi: beklenen yönde, 0,8–1,2 m → Geçti.
-  - [ ] Şarj Etme: robot istasyon bölgesine geldikten sonra `charging=true` 5 s içinde → Geçti.
-  - [ ] Bütünleşik Görev: hareket + istasyona varış + şarj başlangıcı + yük durumu → Geçti.
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md`'deki ölçüm, kaynak ve eşiklerle **birebir** uygulanır (G1 Statik Denge, G2 Robot Yönlendirmesi, G3 Şarj Etme, G4 Bütünleşik Görev) ve ortak kurallar (O1–O6) her görevde kontrol edilir.
+  - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / bilgi).
+  - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
+  - [ ] G4'te adımlar sırayla değerlendirilir; her adımın zamanı rapora yazılır.
   - [ ] Yük durumu: "Testi Bitir"den sonra, karar verilmeden önce kullanıcı "Kutu robotta / Kutu düştü" seçer. Seçim zorunludur, raporda **"kullanıcı beyanı"** olarak etiketlenir ve kayıt mühürlendikten sonra değiştirilemez. "Kutu düştü" seçilirse karar Kaldı olur.
-  - [ ] Kararla birlikte her metriğin ölçülen değeri ve eşiği gösterilir.
-  - [ ] Sınır değerleri kapsayan birim testleri.
+  - [ ] Her eşik `spec_config.dart`'ta; [U] eşikleri tek yerden değiştirilebilir.
+  - [ ] Her görev için geçti/kaldı sınır değerlerini kapsayan birim testleri (ör. G2: 0,79 / 0,80 / 1,20 / 1,21 m; G3: Δ = 5,0 / 5,1 s; G1: 29,9 / 30,0 s).
 - **Bağımlılık:** MD-4, MD-8, MD-9
 - **Karar (Sena, 23.11.2026):** Taşınan eşyanın durumu test sonunda kullanıcı tarafından işaretlenir.
 
