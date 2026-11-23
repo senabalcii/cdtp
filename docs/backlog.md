@@ -153,7 +153,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.2**'deki tanımlar (T1–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.3**'teki tanımlar (T0–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
   - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / ölçülemedi / bilgi).
   - [ ] O4 ölçülebilirlik: bağlantı kopması (T11) ya da işaretçi kaybı (T12) bir [Ş] veya [U] kriterinin dayandığı aralıkta olduysa ve kriter başka kaynaktan belirlenemiyorsa o kriter "ölçülemedi" olur, karar Kaldı, neden rapora yazılır.
   - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
@@ -194,7 +194,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
 - **Kabul kriterleri:**
-  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.2'deki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 şarj başladıktan sonra istasyonda 1 s hareketsiz, 60 s; G4 A5, 300 s.
+  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.3'teki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 şarj sonrası istasyonda hareketsiz olunan ilk an, zaman aşımı 60 s şarj başlangıcına; G4 A5, 300 s şarj başlangıcına.
   - [ ] Zaman aşımında sonuç Kaldı, neden "zaman aşımı" olarak rapora yazılır.
   - [ ] G2'de robot hareket etmeden ya da ara duraklarda (mesafe < 0,80 m) otomatik bitiş olmaz.
   - [ ] Elle "Testi Bitir" her zaman mümkün.

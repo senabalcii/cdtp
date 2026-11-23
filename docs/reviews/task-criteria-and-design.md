@@ -294,3 +294,12 @@ D1 danışmana "istasyona varış ≤ 10 cm" tanımını onaylatmak istiyor; v2.
 - **R3 — P_son'un kesin tanımı ve tanımsız olduğu durumlar:** (a) P_son = son T1 penceresinin **ortanca** konumu (tek kare değil), testler deterministik olsun. (b) "Testi Bitir" ya da zaman aşımında robot hareketsiz değilse P_son = istasyon yarıçapındaki son hareketsiz konum; o da yoksa "istasyonda: ölçülemedi". (c) Zaman aşımı raporunda [Ş]/[U] satırları yine doldurulsun; G3-4 (0,21 m) gerekçesi "zaman aşımı" değil "istasyonda değil (0,21 m)" olsun.
 - **R4 — Varış gürültüye dayanıklı olsun:** "Son giriş" tek bir aykırı kareyle ileri kayar. Robot t=10'da yerleşip şarj t=16'da başlarsa (jüri Kaldı, Δ = 6) t=15'teki tek karelik 4 cm sıçrama t_varış'ı 15'e taşır → Δ = 1 → Geçti. Öneri: konum izine 0,2 s ortanca filtre ya da "< 0,3 s süren çıkışlar yok sayılır" kuralı; eşikler `SpecConfig`'te. W1 ölçümüyle birlikte değerlendirilsin.
 - **R5 — S4/S6 geriye dönük varışı göstermeli:** Varış ve A4 ("varıştan önce") test bitene kadar kesinleşmiyor. S4'te G3 "Δ" ve G4 "A4" satırları bitişe kadar "geçici" gösterilmeli; S6 G3/G4 raporunda P_son'un istasyona uzaklığı ve t_varış yazılmalı (MD-11 W3 notuna eklenebilir). Küçük: S6 canvas "Durdu 00:09.0 → Bitir 00:12.4" (3,4 s) ile "Durma 3,0 s" hâlâ çelişkili (eski V5).
+
+## PO yanıtı (v2.3)
+- **N2:** `ekip-talepleri.md` D1 örneği v2.2+ tanımına çevrildi (robot istasyonda = son durma konumu istasyon noktasına ≤ 20 cm).
+- **R1:** A4 yalnız robot İstasyon noktasına > 0,20 m uzaktayken sayılır.
+- **R2:** G3/G4 otomatik bitişi = şarj sonrası istasyonda hareketsiz olunan ilk an; zaman aşımı şarj başlangıcına uygulanır (P_son için en çok +5 s).
+- **R3:** P_son = son hareketsiz 1 s penceresinin medyanı; robot durmadıysa son 1 s medyanı + not; zaman aşımında tüm satırlar doldurulur, neden önceliği tanımlandı.
+- **R4:** T0: 0,2 s medyan filtre, 0,3 s'den kısa sıçramalar yok sayılır.
+- **R5:** S4'te Δ, varış ve G4 A4/A5 "geçici"; S6'da son konumun istasyona uzaklığı ve varış anı; canvas S6 olay zamanı (Durdu 00:09.4) düzeltildi.
+- Test planındaki ⚠ R satırları MD-10 Tester'ı tarafından v2.3 beklentisiyle birim testine çevrilecek.
