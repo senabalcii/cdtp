@@ -1,0 +1,42 @@
+# Ekran Akışı
+
+Durum: **Taslak – Sena onayı bekliyor**
+
+Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
+
+```
+[S1 Bağlantı] ──bağlandı──▶ [S2 Ana Panel / Görev Seçimi] ──Kalibre et──▶ [S3 Kalibrasyon] ──▶ S2
+                                   │
+                                   ├──Görev seç + Testi Başlat──▶ [S4 Canlı Test]
+                                   │                                   │
+                                   │                     Testi Bitir (basılı tut)
+                                   │                     veya otomatik bitiş
+                                   │                                   ▼
+                                   │                           [S5 Yük Durumu]
+                                   │                                   │ seçim (zorunlu)
+                                   │                                   ▼
+                                   │                            [S6 Sonuç Raporu] ──Yeni test──▶ S2
+                                   │
+                                   └──Geçmiş──▶ [S7 Geçmiş] ──▶ S6 (salt okunur)
+```
+
+- Bağlantı koparsa hangi ekranda olursa olsun üstte kırmızı **bağlantı şeridi** çıkar; S1'e otomatik dönülmez (test sürüyorsa kayıt devam eder, kopma kayda yazılır).
+- S4'te geri tuşu ve sistem geri hareketi devre dışı; çıkmanın tek yolu "Testi Bitir".
+- S5 atlanamaz; seçim yapılmadan rapor üretilmez.
+- S6'da düzenleme düğmesi yoktur.
+
+## Ekranlar ve backlog bağlantısı
+
+| Ekran | Dosya | Backlog |
+|---|---|---|
+| S1 Bağlantı | `screens/s1-connection.md` | MD-3 |
+| S2 Ana Panel / Görev Seçimi | `screens/s2-dashboard.md` | MD-4, MD-5 |
+| S3 Kalibrasyon | `screens/s3-calibration.md` | MD-7 |
+| S4 Canlı Test | `screens/s4-live-test.md` | MD-5, MD-6, MD-8, MD-9, MD-13 |
+| S5 Yük Durumu | `screens/s5-payload.md` | MD-10 |
+| S6 Sonuç Raporu | `screens/s6-result.md` | MD-10, MD-11, MD-12 |
+| S7 Geçmiş | `screens/s7-history.md` | MD-12, MD-14 |
+
+## Yönlendirme
+- S1, S2, S3, S5, S6, S7: **dikey**.
+- S4: **yatay** (telefon tripodda yatay durur, kamera alanı geniş olur). Yatayda kamera önizlemesi solda (~%65), canlı panel sağda.

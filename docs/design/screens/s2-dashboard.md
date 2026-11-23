@@ -1,0 +1,20 @@
+# S2 Ana Panel / Görev Seçimi
+
+**Amaç:** Robotun canlı durumunu görmek, kalibrasyonu kontrol etmek, görev seçip testi başlatmak. **Backlog:** MD-4, MD-5
+
+## Bileşenler (yukarıdan aşağı)
+1. **Üst çubuk:** bağlantı rozeti (● Bağlı · 1,0 Hz), sağda Geçmiş ikonu.
+2. **Canlı durum kartı** (iki sütun, büyük rakam):
+   - Pil: `82 %` + pil ikonu; altında `⚡ Şarj oluyor` (yalnız `charging=true` iken, yeşil).
+   - Eğim: `-1,8°` + yarım daire ibre (−30°…+30°); |eğim| > 10° turuncu.
+   - Bayat veri (>2 s): değerler gri, "Bağlantı yok" etiketi.
+3. **Kalibrasyon satırı:** "Kalibrasyon: ✓ Hazır (bugün 21:40)" veya "⚠ Kalibre edilmedi" + **Kalibre et** → S3.
+4. **Görev kartları** (tek seçim, radio kart):
+   - Statik Denge — "30 s dengede kalma"
+   - Robot Yönlendirmesi — "Doğru yön, 0,8–1,2 m" (seçilince beklenen yön seçimi: İleri / Geri)
+   - Şarj Etme — "Şarj 5 s içinde başlamalı"
+   - Bütünleşik Görev — "İlaç kutusu taşıma + şarj"
+5. **Testi Başlat** (alt sabit, 64 dp, primary). Pasifse altında neden: "Robot bağlı değil" / "Görev seçin" / "Kalibrasyon gerekli".
+
+## Durumlar
+- Kalibrasyon yokken Başlat'a basılırsa uyarı diyalogu: "Kalibrasyon yapılmadı, mesafe ölçülemez. Yine de başlat?" (yalnız Statik Denge ve Şarj Etme için izin verilir).
