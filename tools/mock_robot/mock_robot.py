@@ -26,7 +26,7 @@ PATH = "/telemetry"
 
 SCENARIOS = {
     "normal": "Steady 1 Hz telemetry, robot balancing, small tilt noise.",
-    "dropout": "Normal, but telemetry stops for 3 s every 15 s (tests the 2 s disconnect rule).",
+    "dropout": "Normal, but every 15 s two messages are skipped: a 3 s gap (tests the 2 s disconnect rule).",
     "malformed": "Every 5th message is invalid JSON; every 7th is valid JSON missing fields.",
     "charging": "Robot is idle, then 'docks' and reports charging=true from t=8 s on.",
     "fall": "Tilt grows from 0 to 60 degrees over 10 s, then state becomes 'fallen'.",
@@ -88,8 +88,12 @@ class RobotState:
 
 
 def is_silent(scenario: str, t: float) -> bool:
-    """True when the scenario wants telemetry to pause at time t."""
-    return scenario == "dropout" and (t % 15.0) >= 12.0
+    """True when the scenario wants telemetry to pause at time t.
+
+    The dropout window is [12, 14) s of every 15 s cycle. At 1 Hz that skips
+    the messages at t=12 and t=13, so the app sees a 3 s gap (11 -> 14).
+    """
+    return scenario == "dropout" and 12.0 <= (t % 15.0) < 14.0
 
 
 def encode(state: RobotState, scenario: str) -> str:
@@ -112,30 +116,63 @@ async def handle_incoming(ws: ServerConnection) -> None:
         except (TypeError, ValueError):
             continue
         if isinstance(msg, dict) and msg.get("type") == "ping":
-            await ws.send(json.dumps({"type": "pong", "t_ms": msg.get("t_ms")}))
+            try:
+                await ws.send(json.dumps({"type": "pong", "t_ms": msg.get("t_ms")}))
+            except websockets.ConnectionClosed:
+                return
 
 
-def make_handler(scenario: str, period_s: float):
-    async def handler(ws: ServerConnection) -> None:
+class MockRobot:
+    """One simulated robot shared by every connection to the server.
+
+    Like real hardware, the robot has a single clock: seq, t_ms, battery and
+    the scenario timeline keep running when a client disconnects and
+    reconnects, so the app can detect lost messages across reconnects.
+    The clock starts with the first client connection.
+    """
+
+    def __init__(self, scenario: str, period_s: float) -> None:
+        self.scenario = scenario
+        self.period_s = period_s
+        self.state = RobotState(scenario=scenario)
+        self.clients: set[ServerConnection] = set()
+        self._producer: asyncio.Task | None = None
+
+    def ensure_running(self) -> None:
+        if self._producer is None:
+            self.state.started_at = time.monotonic()
+            self._producer = asyncio.create_task(self._produce())
+
+    async def _produce(self) -> None:
+        loop = asyncio.get_running_loop()
+        next_at = loop.time()
+        while True:
+            t = self.state.elapsed()
+            self.state.tick(t)
+            if not is_silent(self.scenario, t) and self.clients:
+                websockets.broadcast(self.clients, encode(self.state, self.scenario))
+            # schedule against an absolute clock so the period does not drift
+            next_at += self.period_s
+            await asyncio.sleep(max(0.0, next_at - loop.time()))
+
+    async def handler(self, ws: ServerConnection) -> None:
         if ws.request is not None and ws.request.path != PATH:
             await ws.close(code=1008, reason=f"use path {PATH}")
             return
-        state = RobotState(scenario=scenario)
-        await ws.send(json.dumps(state.hello()))
-        reader = asyncio.create_task(handle_incoming(ws))
+        await ws.send(json.dumps(self.state.hello()))
+        self.clients.add(ws)
+        self.ensure_running()
         try:
-            while True:
-                t = state.elapsed()
-                state.tick(t)
-                if not is_silent(scenario, t):
-                    await ws.send(encode(state, scenario))
-                await asyncio.sleep(period_s)
+            await handle_incoming(ws)
         except websockets.ConnectionClosed:
             pass
         finally:
-            reader.cancel()
+            self.clients.discard(ws)
 
-    return handler
+
+def make_handler(scenario: str, period_s: float):
+    """Return a connection handler backed by one shared MockRobot."""
+    return MockRobot(scenario, period_s).handler
 
 
 async def run(host: str, port: int, scenario: str, period_s: float, ready: asyncio.Event | None = None) -> None:

@@ -109,11 +109,11 @@ def test_fall_scenario_reaches_fallen():
     assert s.tilt_deg == 60.0 and s.state == "fallen"
 
 
-def test_dropout_silence_window_is_three_seconds_every_fifteen():
-    silent = [t / 10 for t in range(0, 300) if mr.is_silent("dropout", t / 10)]
-    assert silent[0] == 12.0 and silent[-1] == 29.9
-    assert not mr.is_silent("dropout", 11.9)
-    assert not mr.is_silent("dropout", 15.0)
+def test_dropout_skips_two_messages_per_cycle_for_a_three_second_gap():
+    sent = [t for t in range(0, 30) if not mr.is_silent("dropout", float(t))]
+    gaps = [b - a for a, b in zip(sent, sent[1:])]
+    assert max(gaps) == 3
+    assert gaps.count(3) == 2  # once per 15 s cycle
     assert not mr.is_silent("normal", 13.0)
 
 
@@ -128,3 +128,17 @@ def test_malformed_scenario_emits_bad_and_partial_messages():
     partial = json.loads(outputs[6])  # seq 7
     assert "battery" not in partial and "tilt_deg" not in partial
     assert json.loads(outputs[0])["seq"] == 1
+
+
+def test_robot_clock_and_seq_continue_across_reconnects():
+    async def go():
+        async with running("normal", period=0.05) as url:
+            first = [json.loads(m) for m in await collect(url, 3)]
+            await asyncio.sleep(0.3)
+            second = [json.loads(m) for m in await collect(url, 3)]
+        return first, second
+
+    first, second = run(go())
+    assert second[0]["type"] == "hello"
+    assert second[1]["seq"] > first[-1]["seq"] + 1
+    assert second[1]["t_ms"] > first[-1]["t_ms"]

@@ -44,3 +44,11 @@ Her yeni bağlantıda `seq` 1'den, `t_ms` 0'dan, pil %82'den, senaryo saati baş
 
 **Ö7 — Zamana bağlı test** (`test_mock_robot.py:54-64`)
 0,9–1,1 s aralığı yoğun CI makinesinde nadiren titreyebilir; şimdilik kabul edilebilir.
+
+## Developer yanıtı (düzeltmeler)
+- **Ö1 giderildi:** Kopma penceresi `[12, 14)` s yapıldı; 1 Hz'de iki mesaj atlanır, mesajlar arası boşluk tam 3 s. Birim testi ve kabul testi (`2.5 < boşluk < 3.5`) buna göre güncellendi.
+- **Ö2 giderildi:** Sunucu başına tek bir `MockRobot`; `seq`, `t_ms`, pil ve senaryo saati yeniden bağlanmada sürer. Yeni test: `test_robot_clock_and_seq_continue_across_reconnects`.
+- **Ö4 giderildi:** Telemetri mutlak saate göre zamanlanıyor, periyot kaymıyor.
+- **Ö5 giderildi:** `pong` gönderirken bağlantı kapanırsa hata yakalanıyor.
+- Ö3, Ö6, Ö7: bilinçli olarak bırakıldı (etkisi düşük).
+- Sonuç: 17/17 test geçti.

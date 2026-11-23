@@ -61,7 +61,7 @@ def test_dropout_over_socket_has_gap_over_two_seconds_at_1hz():
     longest, seq_before, seq_after = max(gaps)
     print(f"longest telemetry gap at 1 Hz: {longest:.2f} s, seq {seq_before} -> {seq_after}")
     assert longest > 2.0
-    assert longest < 5.0
+    assert 2.5 < longest < 3.5  # criterion: a 3 s outage
     # seq keeps counting during the silence so the app can count lost messages
     assert seq_after - seq_before > 1
     # all other gaps are ~1 s
