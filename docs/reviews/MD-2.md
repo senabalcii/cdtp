@@ -52,3 +52,22 @@ Her yeni bağlantıda `seq` 1'den, `t_ms` 0'dan, pil %82'den, senaryo saati baş
 - **Ö5 giderildi:** `pong` gönderirken bağlantı kapanırsa hata yakalanıyor.
 - Ö3, Ö6, Ö7: bilinçli olarak bırakıldı (etkisi düşük).
 - Sonuç: 17/17 test geçti.
+
+## Yeniden doğrulama (23.11.2026, bağımsız Reviewer/Tester, `main` @ `12eed32`)
+
+| Düzeltme | Kanıt | Sonuç |
+|---|---|---|
+| Ö1 kopma penceresi `[12, 14)` | `mock_robot.py:90-96` `12.0 <= (t % 15.0) < 14.0`; tick'ler t ≈ k + δ (δ > 0, üretici `started_at`'tan sonra başlıyor) → t=12, 13 susar, boşluk 11 → 14 = 3 s. Birim testi `test_dropout_skips_two_messages_per_cycle_for_a_three_second_gap` (max boşluk 3, döngü başına 1), soket testi `test_dropout_over_socket_has_gap_over_two_seconds_at_1hz` (`2.5 < boşluk < 3.5`, 1 Hz). README ve `SCENARIOS` metni güncel. | ✓ |
+| Ö2 durum yeniden bağlanmada sürer | `MockRobot` sınıfı (`:125-170`), `make_handler` sunucu başına tek örnek; üretici görev istemci yokken de tick atıyor → yeniden bağlanınca `seq` atlaması görünür (gerçek robot gibi). Test `test_robot_clock_and_seq_continue_across_reconnects` (`seq` ve `t_ms` artıyor). | ✓ |
+| Ö4 mutlak zamanlama | `_produce` `next_at += period_s`, `sleep(max(0, next_at − now))` (`:146-156`). | ✓ |
+| Ö5 `pong` gönderiminde `ConnectionClosed` | `handle_incoming` içinde `try/except websockets.ConnectionClosed` (`:119-122`); handler da ayrıca yakalıyor. | ✓ |
+| Ö3, Ö6, Ö7 bilinçli bırakıldı | Etkisi düşük, kabul. | — |
+
+**Test koşusu:** `cd tools/mock_robot && timeout 300 python3 -m pytest -q` → **17 passed in 41.5 s**. `python3 -X dev` ile birim testleri tekrar koşuldu: "Task was destroyed" / "never retrieved" uyarısı yok. CI (`mock-robot` işi) MD-2 birleşme commit'i `6542038`'de **success**.
+
+**Yeni küçük notlar (engellemez):**
+- `test_acceptance.py:148` adı/yorumu "served independently" diyor; artık iki istemci **aynı** robotu paylaşıyor. Ad `test_two_clients_share_one_robot` yapılıp iki istemcinin aynı `seq`'i gördüğü doğrulanabilir.
+- Üretici görev (`_produce`) sunucu kapanınca iptal edilmiyor; CLI'de sorun değil, testlerde `asyncio.run` kapanışı görevi iptal ediyor. Uzun ömürlü gömülü kullanımda `serve` kapanışında `task.cancel()` eklenebilir.
+- Bir tick bir periyottan fazla gecikirse `max(0, …)` ile kaçırılan mesajlar art arda gönderilir (patlama). Mock için kabul edilebilir.
+
+**Sonuç:** Developer yanıtındaki dört düzeltmenin dördü de kodda ve testte doğrulandı. MD-2 `Bitti` durumu geçerli.

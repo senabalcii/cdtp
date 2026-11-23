@@ -46,3 +46,23 @@
 - **Ö5:** `bodyMedium` 16 sp yapıldı (varsayılan `Text` artık token'a uygun).
 - **Ö4 (Flutter sürümünü sabitleme):** Final öncesi dondurma maddesi olarak backlog'a not edildi (MD-15 ile birlikte); şimdilik `stable` takip ediliyor.
 - **Ö6, Ö8:** Uygulama adı MD-15'te, bütünleşik görev 5 s sabiti MD-10'da ele alınacak.
+
+## Yeniden doğrulama (23.11.2026, bağımsız Reviewer/Tester, `main` @ `12eed32`)
+
+| İddia | Kanıt | Sonuç |
+|---|---|---|
+| Zorunlu: `__pycache__` repodan çıktı | `git ls-tree -r origin/main` içinde `.pyc`/`__pycache__`/`.pytest_cache` = 0 dosya. `.pyc` yalnız feature branch commit'lerinde (`d24920c`) vardı; squash birleşme `9297f42` bunları içermiyor. Kök `.gitignore`: `__pycache__/`, `.pytest_cache/`, `*.pyc`. | ✓ |
+| Ö1 workflow izinleri | `.github/workflows/app.yml:10-11` üst düzey `permissions: contents: read`. | ✓ |
+| Ö2 bootstrap işi kaldırıldı | `app.yml`'de tek iş (`analyze-and-test`), `contents: write` yok, `bootstrap` geçmiyor. | ✓ (not aşağıda) |
+| Ö3 push yalnız `main` | `on.push.branches: [main]`, `pull_request` ayrı; `paths` filtresi ikisinde de var. | ✓ |
+| Ö5 `bodyMedium` 16 sp | `app/lib/core/theme/app_theme.dart:41` `bodyMedium: TextStyle(fontSize: 16, …)`. | ✓ (testi yok, aşağıda) |
+| Ö4, Ö6, Ö8 ertelendi | MD-15 kabul kriterlerinde Flutter sürüm sabitleme ve uygulama adı var; Ö8 (5 s sabiti) MD-10'a bırakıldı — `docs/reviews/task-criteria-and-design.md` Ö12'de listelendi. | ✓ |
+
+**CI:** `app/`'ye dokunan son `main` commit'i `9297f42` (MD-1 squash). Check-run `analyze + test` (id 137958833566): **completed / success**. Tek annotation: uyarı düzeyinde "Node.js 20 is deprecated … actions/checkout@v4" (GitHub'ın kendi uyarısı, kod hatası değil). Sonraki `main` commit'leri yalnız `docs/` değiştirdiği için `app` iş akışı tetiklenmedi (beklenen).
+
+**Yeni küçük notlar (engellemez):**
+- `app.yml` hâlâ "Generate platform folders if missing" adımını içeriyor (yazma yetkisi yok, push yok → güvenli). Ancak `android/`/`ios/` yanlışlıkla silinirse CI sessizce yeniden üretip yeşil kalır; artık klasörler depoda olduğu için adımın kaldırılması, eksikliğin CI'da görünmesini sağlar.
+- `actions/checkout@v4` → `@v5` (Node 24) güncellemesi uyarıyı kaldırır.
+- `bodyMedium` 16 sp için test yok (`app/test/acceptance/md1_theme_tokens_test.dart:120` yalnız `bodyLarge`'ı kontrol ediyor). Bir satırlık `expect(text.bodyMedium!.fontSize, 16)` eklenmesi gerilemeyi önler (MD-3/MD-4 PR'ında yapılabilir).
+
+**Sonuç:** Developer yanıtındaki tüm iddialar doğrulandı; `main` yeşil. MD-1 `Bitti` durumu geçerli.
