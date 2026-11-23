@@ -1,6 +1,6 @@
 # Ekran Akışı
 
-Durum: **Revizyon 4** – kriterler v2'ye uyarlandı (inceleme bulguları + Sena kararları), dokunma alanları ≥ 48 dp. Rev 3 Sena tarafından onaylandı (23.11.2026).
+Durum: **Revizyon 5** – kriterler v2.1 (inceleme bulguları + Sena kararları), dokunma alanları ≥ 48 dp. Rev 3 Sena tarafından onaylandı (23.11.2026).
 
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 

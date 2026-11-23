@@ -12,7 +12,7 @@
 
 ### hello
 ```json
-{"type": "hello", "robot_id": "team-07", "fw": "0.3.1", "proto": "0.1"}
+{"type": "hello", "robot_id": "team-07", "fw": "0.3.1", "proto": "0.2"}
 ```
 
 ### telemetry (1 Hz)
@@ -39,9 +39,9 @@
 | `state` | enum | `idle`, `balancing`, `moving`, `docking`, `charging`, `fallen` (isteğe bağlı, kamera tespitini doğrulamak için) |
 
 ### event (anında, v0.2)
-Şarj durumu değiştiği **anda**, 1 Hz periyodu beklemeden gönderilir. `t_ms`, değişikliğin robot saatindeki anıdır.
+Şarj durumu değiştiği **anda**, 1 Hz periyodu beklemeden gönderilir. `t_ms`, değişikliğin robot saatindeki anıdır. Olaylar telemetri `seq` sayacını **artırmaz**. Olay kaybolursa uygulama telemetrideki `charging` geçişini yedek olarak kullanır (`docs/task-criteria.md` T8).
 ```json
-{"type": "event", "name": "charging_started", "t_ms": 5236480, "seq": 1236}
+{"type": "event", "name": "charging_started", "t_ms": 5236480}
 ```
 | `name` | Ne zaman |
 |---|---|

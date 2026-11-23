@@ -10,10 +10,10 @@
    - Bayat veri (>2 s): değerler gri, "Bağlantı yok" etiketi.
 3. **Kalibrasyon satırı:** "Kalibrasyon: ✓ Hazır (bugün 21:40)" veya "⚠ Kalibre edilmedi" + **Kalibre et** → S3.
 4. **Görev kartları** (tek seçim, radio kart); alt satırda ölçülebilir geçti koşulu, başlıkta "Tüm kriterler ›" bağlantısı (kriter panosu):
-   - Statik Denge — "≥ 30 s düşmeden · ≤ 0,15 m yerinde"
-   - Robot Yönlendirmesi — "Yön doğru · 0,80–1,20 m · sapma ≤ 0,25 m · ≥ 3 s dur" (seçilince beklenen yön: İleri / Geri)
-   - Şarj Etme — "Yerleşmeden sonra şarj ≤ 5 s içinde"
-   - Bütünleşik Görev — "5 s denge → ≥ 0,8 m → ≥ 45° dönüş → yerleşme → şarj ≤ 5 s"
+   - Statik Denge — "≥ 30 s düşmeden dengede"
+   - Robot Yönlendirmesi — "Yön doğru · 0,80–1,20 m · sonra ≥ 3 s dur" (seçilince beklenen yön: İleri / Geri)
+   - Şarj Etme — "İstasyona varıştan sonra şarj ≤ 5 s"
+   - Bütünleşik Görev — "Hedefte 5 s bekle · istasyona yerleş · şarj ≤ 5 s"
 5. **Testi Başlat** (alt sabit, 64 dp, primary). Pasifse altında neden: "Robot bağlı değil" / "Görev seçin" / "Kalibrasyon gerekli".
 
 ## Durumlar

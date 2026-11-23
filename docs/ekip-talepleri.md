@@ -12,7 +12,7 @@ _Son güncelleme: 23.11.2026_
 | M2 | Şarj istasyonuna **ikinci ArUco işaretçisi** | Şarj görevinde (G3) ve bütünleşik görevde (G4) robotun istasyona yerleştiğini tespit | 10 × 10 cm, `DICT_4X4_50`, **ID 1**. İstasyonun kameraya bakan yüzünde, robotun yerleştiği noktanın hemen üstünde. | Bekliyor |
 | M4 | İlaç kutusuna **üçüncü ArUco işaretçisi** | Kutunun düşüp düşmediğini otomatik tespit (Sena kararı; şartname 5.2 metrik) | 6 × 6 cm, `DICT_4X4_50`, **ID 2**. Kutunun kameraya bakan yüzünde; kutu robot üzerindeyken görünür olmalı. | Bekliyor |
 | M5 | Robot işaretçisinin **yönü** sabit ve bildirilmiş olmalı | Yön ve mesafe hesabının eksen tanımı | İşaretçinin üst kenarı yukarıyı göstermeli; işaretçinin bulunduğu yüzün robotun ön/arka/yan yüzü mü olduğu bize yazılmalı. | Bekliyor |
-| M3 | İşaretçiler robotun ve kutunun hareketini engellememeli | İlaç kutusu gövdeye monte edilemiyor (şartname 4.1) | İşaretçi kutunun üstüne değil, gövdeye yapıştırılmalı. | Bekliyor |
+| M3 | Robot ve istasyon işaretçileri kutuyu taşımaya engel olmamalı | İlaç kutusu gövdeye monte edilemiyor (şartname 4.1) | Robot işaretçisi (ID 0) gövdeye yapıştırılır; kutunun kendi işaretçisi ayrı (M4). | Bekliyor |
 
 ## Elektronik ve Haberleşme ekibi
 
@@ -31,6 +31,8 @@ _Son güncelleme: 23.11.2026_
 2. Robot kendi Wi-Fi erişim noktasını (SoftAP) mı açacak, ortak bir modeme mi bağlanacak? Öneri: SoftAP, SSID `CDTP-ROBOT-<takım>`, IP `192.168.4.1`.
 3. `charging` bilgisi CHG/STAT pininden okunabiliyor mu?
 4. Eğim işareti: robot **ileri** eğildiğinde `tilt_deg` pozitif mi?
+5. `yaw_deg` IMU'dan sürekli (360'ta sıfırlanmadan) gönderilebilir mi? 5 dakikadaki kayma (drift) ne kadar?
+6. CHG/STAT değişimi kesmeyle yakalanıp hemen `event` mesajı gönderilebilir mi?
 
 ## Kontrol ve Otomasyon ekibi
 
@@ -43,7 +45,7 @@ _Son güncelleme: 23.11.2026_
 
 | # | Soru | Neden | Durum |
 |---|---|---|---|
-| D1 | Uygulamanın kendi koyduğu ölçüm kuralları ([U] eşikleri, `docs/task-criteria.md`) kabul edilir mi? | Şartnamede sayı olmayan yerlerde (ör. yanal sapma ≤ 0,25 m) jüriyle aynı yorumu yapmak | Bekliyor |
+| D1 | Uygulamanın ölçüm tanımları ([U], `docs/task-criteria.md`) kabul edilir mi? | Şartnamede sayı olmayan yerlerde jüriyle aynı yorumu yapmak (ör. "hareketsiz" = 1 s'de ≤ 3 cm oynama; istasyona varış ≤ 10 cm) | Bekliyor |
 | D2 | Kutu işaretçisi görünmediğinde test sonunda alınan kullanıcı onayı kabul edilir mi? | Kutu durumu artık otomatik (M4); beyan yalnız belirsiz durumda yedek | Bekliyor |
 | D3 | Ö1-3 "1 m geri dönüp 3 s durma": robot geri geri mi gidecek, yoksa dönüp başlangıca mı gelecek? | G2'de "Geri" yönünün yorumu | Bekliyor |
 | D4 | Bütünleşik görevde puanlanan sıra Ö5 mi (hedefte 5 s bekleme), yoksa 5.3 mü (başta 5 s denge)? | Uygulama Ö5'i esas aldı | Bekliyor |

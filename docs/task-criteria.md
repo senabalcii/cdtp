@@ -1,35 +1,37 @@
-# Görev Değerlendirme Kriterleri (v2)
+# Görev Değerlendirme Kriterleri (v2.1)
 
-Sahibi: PO. Durum: **v2 – bağımsız inceleme bulguları (`docs/reviews/task-criteria-and-design.md`) ve Sena kararlarıyla güncellendi, 23.11.2026.**
+Sahibi: PO. Durum: **v2.1, 23.11.2026.** İki bağımsız incelemenin bulguları (`docs/reviews/task-criteria-and-design.md`: Z1–Z9, Y1–Y8) ve Sena'nın kararları işlendi.
 
 Her görev için uygulamanın **neyi, hangi kaynaktan, hangi eşikle** ölçtüğü ve **geçti** kararını nasıl verdiği.
 Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle birebir aynı olmalıdır.
 
 ## İlke
-**Uygulama, jürinin "Geçti" diyeceği bir denemeye "Kaldı" dememelidir.** Bu yüzden karar yalnız şartnamedeki kriterlerle ve bunları ölçmek için zorunlu olan tanımlarla verilir. Şartnameden sıkı olan her ek ölçü yalnız bilgi olarak raporlanır (Sena kararı, 23.11.2026).
+**Uygulama, jürinin "Geçti" diyeceği bir denemeye "Kaldı" dememelidir** (Sena kararı, 23.11.2026). Karar yalnız şartnamedeki kriterlerle ve bunları ölçmek için zorunlu tanımlarla verilir. Şartnameden sıkı olan ya da yalnız önerilen görevden (5.3) gelen her ölçü **bilgi** olarak raporlanır.
 
 **Etiketler**
 - **[Ş] Şartname:** Şartnameden gelen kriter. Kararı belirler.
-- **[U] Uygulama tanımı:** Şartnamedeki bir kavramı ölçülebilir yapmak için gereken tanım ya da eşik (ör. "hareketsiz" ne demek). Kararı belirler, denemelerden sonra Sena onayıyla ayarlanır.
+- **[U] Ölçüm tanımı:** Şartnamedeki bir kavramı ölçülebilir yapmak için gereken tanım ya da eşik. Kararı belirler, denemelerden sonra Sena onayıyla ayarlanır.
 - **[B] Bilgi:** Raporda görünür, kararı **etkilemez**.
+- Kriter sonucu: ✓ sağlandı · ✕ sağlanmadı · **ölçülemedi** (karar: Kaldı, rapor nedenini yazar) · bilgi.
 
 ---
 
 ## Ortak tanımlar [U]
-Bu tanımlar tüm görevlerde aynıdır.
 
 | Ad | Tanım | Değer |
 |---|---|---|
-| T1 Hareketsiz | Son 1,0 s içinde robot işaretçisinin konum aralığı ≤ 0,03 m **ve** robot yön açısı (`yaw_deg`) aralığı ≤ 5° | 1,0 s · 0,03 m · 5° |
-| T2 Hareket başladı | Robot, test başlangıç konumundan ≥ 0,05 m uzaklaştı | 0,05 m |
+| T1 Hareketsiz | Bir t anında, **t'de biten** 1,0 s'lik pencerede robot işaretçisinin (kamera) konum aralığı ≤ 0,03 m. Hareketsiz aralığın **başlangıcı**, bu koşulu sağlayan ilk pencerenin başıdır. Yalnız kamera kullanılır (≥ 15 fps); telemetri gerekmez | 1,0 s · 0,03 m |
+| T2 Hareket başladı | Robot, test başlangıç konumundan ilk kez ≥ 0,10 m uzaklaştığı an | 0,10 m |
 | T3 Mesafe | Başlangıç konumu ile son konum arasındaki **düz (Öklid) uzaklık**, zemin düzleminde | – |
-| T4 Yön | Yer değiştirme vektörünün, robotun test başındaki ileri yönü üzerindeki izdüşümünün işareti: + = İleri, − = Geri | – |
-| T5 Yön açısı | Robotun telemetride gönderdiği `yaw_deg` (Sena kararı; tek ArUco 45–90° dönüşte görünmez oluyor) | – |
-| T6 İstasyon noktası | Kalibrasyonda robot **istasyona yerleşmiş haldeyken** kaydedilen robot işaretçisi konumu. İstasyon işaretçisi (ID 1) yalnız istasyonun/kameranın kaymadığını doğrulamak için kullanılır | – |
-| T7 İstasyona varış | Robot işaretçisinin İstasyon noktasına uzaklığı ilk kez ≤ 0,10 m olduğu an | 0,10 m |
-| T8 Şarj başlangıç anı | Robotun gönderdiği `charging_started` olayının robot saati (`t_ms`), telefon saatine çevrilmiş hali (saat eşlemesi: ping/pong, RTT/2) | – |
-| T9 Kutu düştü | Kutu işaretçisinin (ID 2) robot işaretçisine göre konumu test başındakinden > 0,10 m farklı **ya da** kutu işaretçisi zemin seviyesinde görüldü | 0,10 m |
-| T10 Düştü (robot) | \|eğim\| ≥ 45° **ya da** telemetri `state = fallen` | 45° |
+| T4 Yön | Yer değiştirme vektörünün, robotun test başındaki ileri yönü üzerindeki izdüşümünün işareti: + = İleri, − = Geri. Başlangıç ileri yönü robot işaretçisinin pozundan (M5), yedek olarak `yaw_deg`'den | – |
+| T5 Yön açısı | Robotun telemetride gönderdiği `yaw_deg` (Sena kararı). Yalnız **dönüş miktarı** için kullanılır ([B] ölçüler) | – |
+| T6 İstasyon noktası | Kalibrasyonda robot **istasyona yerleşmiş haldeyken** kaydedilen robot işaretçisi konumu. İstasyon işaretçisi (ID 1) yalnız istasyonun ya da kameranın kaymadığını doğrular | – |
+| T7 İstasyona varış | Robot İstasyon noktasına ≤ 0,10 m uzaklıkta **hareketsiz** (T1) hale geldiğinde, o hareketsiz aralığın **başlangıç anı** | 0,10 m |
+| T8 Şarj başlangıç anı | `charging_started` olayının robot saati (`t_ms`), telefon saatine çevrilmiş hali (saat eşlemesi: ping/pong). **Yedek:** olay gelmezse, telemetride `charging` false → true geçişi; an, iki örnek arasının **başı** alınır (robot lehine) ve raporda "yaklaşık" işaretlenir | – |
+| T9 Kutu düştü | Kutu işaretçisinin (ID 2) robot işaretçisine uzaklığı test başındakinden **> 0,20 m** farklı (kutu robottan ayrıldı). 0,10–0,20 m kayma yalnız uyarı [B] | 0,20 m |
+| T10 Robot düştü | Telemetri: \|eğim\| ≥ 45° **ya da** `state = fallen`. Telemetri o anda kopuksa yedek: robot işaretçisinin kamerada ≥ 0,15 m aşağı inmesi | 45° · 0,15 m |
+| T11 Bağlantı kopması | Ardışık iki telemetri mesajı arasında **> 2,00 s** boşluk (telefon saatiyle, mesajın alındığı an) | 2,00 s |
+| T12 İşaretçi kaybı | Robot işaretçisinin kamerada **> 1,0 s** görünmemesi | 1,0 s |
 
 ---
 
@@ -37,90 +39,91 @@ Bu tanımlar tüm görevlerde aynıdır.
 
 | # | Kural | Kaynak | Karar |
 |---|---|---|---|
-| O1 | Robot düşmedi (T10) | Telemetri | **[Ş]** (şartname 7: dengenin bozulması alt testi başarısız yapar) |
-| O2 | İlaç kutusu robotta kaldı (T9) | Kamera, kutu işaretçisi (Sena kararı: otomatik) | **[Ş]** (şartname 7: kutu düşerse alt test başarısız; 5.2 metrik) |
+| O1 | Robot düşmedi (T10), **görevin ölçüm aralığı içinde** | Telemetri, yedek kamera | **[Ş]** (şartname 7) |
+| O2 | İlaç kutusu robotta kaldı (T9) | Kamera, kutu işaretçisi | **[Ş]** (şartname 7; 5.2 metrik). Sena kararı: otomatik |
 | O3 | Kayıt üretildi ve mühürlendi (video + JSON + SHA-256) | Uygulama | **[Ş]** (Ö4-4) |
-| O4 | Bağlantı kopmaları | Telemetri | **[B]**. Kopma, görevin bir [Ş] kriterini ölçmeye yetecek veriyi engellediyse o kriter "**ölçülemedi**" olur ve karar **Kaldı** olur; rapor nedenini yazar |
-| O5 | Telemetri sıklığı | Telemetri | **[B]** (Ö4-1 uygulama gereksinimi, MD-3'te test edilir) |
+| O4 | Ölçülebilirlik: bir [Ş]/[U] kriterinin dayandığı aralıkta bağlantı kopması (T11) ya da işaretçi kaybı (T12) olduysa ve kriter başka kaynaktan belirlenemiyorsa o kriter **ölçülemedi** | – | **[U]** |
+| O5 | Bağlantı kopmaları, telemetri sıklığı | Telemetri | **[B]** (Ö4-1 uygulama gereksinimi, MD-3'te test edilir) |
 | O6 | Süre doğruluğu (jüri kronometresine göre ±2 s) | – | **Karar dışı.** Uygulama kalite gereksinimi (5.2), manuel testle doğrulanır |
 
-**Kutu belirsizse:** Kutu işaretçisi 2 s'den uzun görünmezse O2 "belirsiz" olur. Test sonunda kullanıcıdan onay istenir; cevap raporda **kullanıcı beyanı** olarak ayrıca işaretlenir.
+**Kutu belirsizse:** Kutu işaretçisi 2 s'den uzun görünmezse O2 "belirsiz" olur. Test sonunda kullanıcı onayı istenir (S5); cevap raporda **kullanıcı beyanı** olarak ayrıca işaretlenir.
 
 ---
 
 ## G1 Statik Denge (Modül A · Ö1-1)
 **Amaç:** Robot 30 s dengede kalır.
 **Ön koşul:** Kalibrasyon gerekmez (karar kamera ölçeğine dayanmaz).
-**Başlar:** "Testi Başlat". **Biter:** 32 s'de otomatik (jüri kronometresiyle ±2 s farkı kapsamak için), ya da düşmede, ya da "Testi Bitir".
+**Ölçüm aralığı:** 0 – 30,0 s. **Kayıt** 32 s'de otomatik biter (jüri kronometresiyle ±2 s farkı kapsamak için); 30,0–32 s arası yalnız bilgi.
 
 | Ölçüm | Kaynak | Eşik |
 |---|---|---|
-| Düşmeden geçen süre (başlangıç → ilk düşme ya da bitiş) | Saat + telemetri | **≥ 30,0 s [Ş]** |
+| 0–30,0 s arasında düşme yok (O1 bu aralıkta) | Telemetri, yedek kamera | **düşmedi [Ş]** |
 | Başlangıçtan en büyük uzaklaşma | Kamera | [B] |
-| En büyük \|eğim\|, eğim standart sapması | Telemetri | [B] |
+| En büyük \|eğim\|, eğim sapması, 30–32 s arası durum | Telemetri | [B] |
 
-**Geçti:** süre ≥ 30,0 s ve O1–O3.
+**Geçti:** 0–30,0 s arasında düşme yok, O2, O3.
 
 ## G2 Robot Yönlendirmesi (Modül B · Ö1-2, Ö1-3)
 **Amaç:** Robot seçilen yönde (İleri ya da Geri, S2'de seçilir) yaklaşık 1 m gider ve durur.
 **Ön koşul:** Kalibrasyon.
-**Başlar:** "Testi Başlat". **Biter:** hareket başladıktan (T2) sonra robot ≥ 3 s hareketsiz (T1) kalınca otomatik; ya da "Testi Bitir"; ya da 60 s zaman aşımı [U] → sonuç Kaldı, neden "zaman aşımı".
+**Otomatik bitiş:** hareket başladıktan (T2) sonra mesafe (T3) **≥ 0,80 m** iken robot ≥ 3,0 s hareketsiz (T1). Ara duraklar (eldiven komutları arası, ~0,5 m) testi bitirmez. Ayrıca "Testi Bitir" ya da 60 s zaman aşımı [U] (sonuç Kaldı, neden "zaman aşımı").
 
 | Ölçüm | Kaynak | Eşik |
 |---|---|---|
-| Hareket yönü (T4) | Kamera + `yaw_deg` | **= beklenen yön [Ş]** |
-| Mesafe (T3) | Kamera | **0,80 – 1,20 m [Ş]** |
+| Hareket yönü (T4) | Kamera | **= beklenen yön [Ş]** |
+| Mesafe (T3), bitişteki son konum | Kamera | **0,80 – 1,20 m [Ş]** |
 | Son konumda durma | Kamera (T1) | **≥ 3,0 s [Ş]** (Ö1: "1 m gidip 3 s durma") |
-| Yanal sapma | Kamera | [B] |
-| Süre, ortalama hız | Saat + kamera | [B] |
+| Yanal sapma, dönüş miktarı (T5), ara duraklar, süre, ortalama hız | Kamera + telemetri + saat | [B] |
 
-**Geçti:** yön doğru, mesafe 0,80–1,20 m, ≥ 3 s durma ve O1–O3.
+**Geçti:** yön doğru, mesafe 0,80–1,20 m, son konumda ≥ 3 s durma, O1–O3.
+**Not:** Ö1-3 "1 m geri dönüp" iki türlü okunabilir; uygulama **geri geri gitme** olarak yorumlar. Danışmana soruldu (`ekip-talepleri.md` D3).
 
 ## G3 Şarj Etme (Modül C · Ö3-3)
 **Amaç:** Robot istasyona yerleştikten sonra şarj en geç 5 s içinde kendiliğinden başlar.
 **Ön koşul:** Kalibrasyon, İstasyon noktası kayıtlı (T6).
-**Başlar:** "Testi Başlat" (robot 30 cm yaklaşma bölgesinde). **Biter:** `charging_started` alındığında, varış (T7) da tespit edildiyse otomatik; ya da "Testi Bitir"; ya da 60 s zaman aşımı [U] → Kaldı.
+**Otomatik bitiş:** varış (T7) ve şarj başlangıcı (T8) ikisi de tespit edildiğinde. Ayrıca "Testi Bitir" ya da 60 s zaman aşımı [U] → Kaldı.
 
 | Ölçüm | Kaynak | Eşik |
 |---|---|---|
 | Varış anı t_varış (T7) | Kamera | tespit edildi |
-| Şarj başlangıç anı t_şarj (T8) | Telemetri olayı | tespit edildi |
+| Şarj başlangıç anı t_şarj (T8) | Robot olayı (yedek: telemetri) | tespit edildi |
 | Şarj gecikmesi Δ = t_şarj − t_varış | Hesap | **Δ ≤ 5,0 s [Ş]** |
-| Şarj başladığında robot istasyon noktasına ≤ 0,10 m mi | Kamera | **evet [U]** (şarjın istasyonda başladığını doğrular) |
+| Şarj başladığında robot İstasyon noktasına ≤ 0,20 m | Kamera | **evet [U]** (şarjın istasyonda başladığını doğrular) |
 | Yerleşmede eğim, yaklaşma süresi, pil başta/sonda | Telemetri + saat | [B] |
 
-**Geçti:** Δ ≤ 5,0 s, şarj istasyonda başladı ve O1–O3. Δ negatifse (şarj, işaretçi 0,10 m'ye girmeden hemen önce başladıysa) robot şarj anında istasyonda olduğu sürece **Geçti**; rapor Δ'yı olduğu gibi gösterir.
+**Geçti:** Δ ≤ 5,0 s, şarj başladığında robot istasyona ≤ 0,20 m, O1–O3.
+**Δ negatifse** (şarj, robot tam durmadan, temas anında başladıysa): robot şarj anında istasyona ≤ 0,20 m ise **Geçti**; rapor Δ'yı olduğu gibi gösterir.
 
 ## G4 Bütünleşik Görev (Modül E · Ö5)
-**Amaç:** Puanlanan bütünleşik görevin (Ö5) adımları sırayla tamamlanır.
+**Amaç:** Puanlanan bütünleşik görevin (Ö5) adımları tamamlanır: hedefe git → kutuyu düşürmeden 5 s bekle → istasyona yerleş → şarj başlar.
 **Ön koşul:** Kalibrasyon, İstasyon noktası kayıtlı.
-**Başlar:** "Testi Başlat". **Biter:** A5 tamamlanınca otomatik; ya da "Testi Bitir"; ya da 300 s zaman aşımı [U] → Kaldı.
+**Otomatik bitiş:** A5 tamamlanınca. Ayrıca "Testi Bitir" ya da 300 s zaman aşımı [U] → Kaldı.
 
 | Adım | Ölçüm | Kaynak | Eşik |
 |---|---|---|---|
-| A1 Başlangıç dengesi | Hareketsiz denge süresi | Kamera + telemetri | [B] (yalnız 5.3'teki önerilen görevde var; puanlanan Ö5'te yok) |
-| A2 Hedefe taşıma | Başlangıçtan en uzak noktaya mesafe | Kamera | **≥ 0,80 m [U]** ("yaklaşık 1 m") |
-| A3 Yön değiştirme | `yaw_deg`'de başlangıca göre en büyük değişim | Telemetri | **≥ 45° [U]** |
-| A4 Hedefte bekleme | A2'den sonra ilk hareketsiz aralık, kutu robotta | Kamera (T1, T9) | **≥ 5,0 s [Ş]** (Ö5: "kutuyu düşürmeden 5 s bekler") |
-| A5 Şarj | G3 kuralı (varış + Δ ≤ 5 s, istasyonda) | Kamera + telemetri olayı | **[Ş]** |
-| — | Adım süreleri, toplam süre ve yol | Saat + kamera | [B] |
+| A1 Başlangıç dengesi | Hareketsiz denge süresi | Kamera | [B] (yalnız 5.3'te) |
+| A2 Taşıma mesafesi | Başlangıçtan en uzak noktaya uzaklık | Kamera | [B] (yalnız 5.3'te) |
+| A3 Yön değiştirme | `yaw_deg`'de en büyük değişim | Telemetri | [B] (yalnız 5.3'te) |
+| A4 Hedefte bekleme | Hareket başladıktan (T2) **sonra** ve istasyona varıştan (T7) **önce**, herhangi bir hareketsiz aralık; aralık boyunca kutu robotta | Kamera (T1, T9) | **≥ 5,0 s [Ş]** (Ö5: "kutuyu düşürmeden 5 s bekler") |
+| A5 Şarj | G3 kuralı (varış + Δ ≤ 5 s + istasyonda) | Kamera + robot olayı | **[Ş]** |
+| — | Adım zamanları, toplam süre ve yol | Saat + kamera | [B] |
 
-**Geçti:** A2 → A3 → A4 → A5 bu sırayla (A2 ile A3 sırası serbest, ikisi de A4'ten önce) ve O1–O3.
+**Geçti:** T2 → A4 → A5 sırası sağlandı, O1–O3.
 
 ---
 
 ## Zaman aşımları ve kayıt süresi [U]
 | Görev | Otomatik bitiş | Zaman aşımı |
 |---|---|---|
-| G1 | 32 s | – |
-| G2 | Hareketten sonra 3 s hareketsiz | 60 s |
-| G3 | Varış + şarj olayı | 60 s |
+| G1 | 32 s (ölçüm 0–30 s) | – |
+| G2 | Mesafe ≥ 0,80 m iken 3 s hareketsiz | 60 s |
+| G3 | Varış + şarj başlangıcı | 60 s |
 | G4 | A5 | 300 s |
 
-Video kaydı en az 5 dakikayı (G4 zaman aşımı) kesintisiz desteklemelidir.
+Zaman aşımında sonuç **Kaldı**, neden "zaman aşımı". Video kaydı en az 5 dakikayı (G4 zaman aşımı) kesintisiz desteklemelidir.
 
 ## Diğer ekiplerden gerekenler
-Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1) ve **kutu (ID 2)** işaretçileri. Elektronik ekip: telemetriye `yaw_deg`, anında gönderilen **`charging_started` / `charging_stopped`** olayları (protokol v0.2).
+Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1) ve kutu (ID 2) işaretçileri, robot işaretçisinin yönü. Elektronik ekip: telemetriye `yaw_deg`, anında gönderilen `charging_started` / `charging_stopped` olayları, `pong.robot_t_ms` (protokol v0.2).
 
 ## Kararlar
 | Tarih | Karar | Kaynak |
@@ -128,5 +131,6 @@ Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1)
 | 23.11.2026 | Kutu durumu kutu işaretçisiyle otomatik; beyan yalnız belirsizlikte | Sena |
 | 23.11.2026 | Yön açısı robot telemetrisinden (`yaw_deg`) | Sena |
 | 23.11.2026 | Şarj başlangıcı robotun anında gönderdiği olayla | Sena |
-| 23.11.2026 | Şartnameden sıkı eşikler (G1 uzaklaşma, G2 yanal sapma, G3 eğim) yalnız bilgi | Sena |
-| 23.11.2026 | G4'te A1 bilgi, A4 (hedefte 5 s) şartname kriteri: puanlanan Ö5 sırası esas alındı | PO (Sena'ya bildirildi) |
+| 23.11.2026 | Şartnameden sıkı eşikler yalnız bilgi; "jüri Geçti derken Kaldı deme" ilkesi | Sena |
+| 23.11.2026 | G4: puanlanan Ö5 sırası esas; 5.3'ten gelen A1, A2, A3 bilgi (ilkeye göre) | PO |
+| 23.11.2026 | Hareketsizlik yalnız kameradan; varış = istasyonda durmanın başlangıcı; G2 otomatik bitişi ≥ 0,80 m'de; kutu düşmesi > 0,20 m ayrılma; G1 düşme kontrolü 0–30 s | PO (inceleme Y2–Y7) |

@@ -116,8 +116,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] İşaretçi kenar uzunluğu ayarlanabilir (varsayılan 10 cm).
   - [ ] Bilinen 1,00 m'lik bir hareketle doğrulama adımı: ölçülen değer ekranda gösterilir.
   - [ ] Kalibrasyon yapılmadan test başlatılırsa uyarı verilir.
-  - [ ] Şarj istasyonu üzerindeki ikinci işaretçi bulunur ve istasyon konumu kaydedilir (G3, G4 için; `docs/task-criteria.md`).
-  - [ ] İstasyon noktası: robot istasyona yerleşmiş haldeyken robot işaretçisinin konumu kaydedilir (T6); istasyon işaretçisi kayarsa uyarı.
+  - [ ] İstasyon adımı: istasyon işaretçisi (ID 1) bulunur; robot istasyona yerleşmiş haldeyken robot işaretçisinin konumu İstasyon noktası olarak kaydedilir (T6); istasyon işaretçisi sonradan kayarsa uyarı. G3/G4 için zorunlu.
   - [ ] Kamera iç parametreleri: cihaz modeline göre varsayılan değerler, gerekirse tek seferlik kalibrasyon; mesafe doğrulama adımı (1,00 m) ±0,05 m içinde.
 - **Bağımlılık:** MD-6, MD-8
 
@@ -131,8 +130,8 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Örnek test videolarında 1,0 m'lik harekette ölçüm hatası ≤ ±5 cm.
   - [ ] İşaretçi kısa süre (<1 s) kaybolursa takip sürer; uzun kayıp ekranda uyarı olarak görünür ve kayda yazılır.
   - [ ] Ölçümler zaman damgasıyla test kaydına yazılır.
-  - [ ] Kutu işaretçisi (ID 2) robot işaretçisine göre izlenir; T9 "Kutu düştü" kuralı uygulanır (`docs/task-criteria.md`).
-  - [ ] Hareketsizlik (T1) ve hareket başladı (T2) olayları üretilir.
+  - [ ] Kutu işaretçisi (ID 2) robot işaretçisine göre izlenir; T9 (> 0,20 m ayrılma = düştü, 0,10–0,20 m = uyarı) uygulanır.
+  - [ ] Hareketsizlik (T1, yalnız kamera, t'de biten 1 s pencere), hareket başladı (T2) ve işaretçi kaybı (T12) olayları üretilir.
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
@@ -153,11 +152,11 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2**'deki tanımlar (T1–T10), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4–O5 bilgi) her görevde uygulanır.
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2.1**'deki tanımlar (T1–T12), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4 ölçülebilirlik, O5 bilgi) her görevde uygulanır.
   - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / ölçülemedi / bilgi).
   - [ ] Telemetri kopması bir [Ş] kriterinin ölçümünü engellediyse o kriter "ölçülemedi" olur (O4).
   - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
-  - [ ] G4'te A2, A3 (sırası serbest) → A4 → A5 sırası denetlenir; her adımın zamanı rapora yazılır.
+  - [ ] G4'te T2 → A4 → A5 sırası denetlenir; A1–A3 bilgi olarak raporlanır; her adımın zamanı rapora yazılır.
   - [ ] Yük durumu **otomatik** (kutu işaretçisi, T9). Kutu işaretçisi 2 s'den uzun görünmediyse durum "belirsiz" olur; test sonunda kullanıcı "Kutu robotta / Kutu düştü" seçer, seçim raporda **kullanıcı beyanı** olarak etiketlenir, mühürden sonra değiştirilemez.
   - [ ] Her eşik `spec_config.dart`'ta; [U] eşikleri tek yerden değiştirilebilir.
   - [ ] `docs/test-plans/task-criteria-scenarios.md`'deki senaryoların tamamı birim testi olarak geçer (sınır değerler dahil: G2 0,79 / 0,80 / 1,20 / 1,21 m; G3 Δ 5,0 / 5,1 s; G1 29,9 / 30,0 s; T10 44,9 / 45,0°).
@@ -193,9 +192,9 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
 - **Kabul kriterleri:**
-  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2'deki tabloya göre: G1 32 s; G2 hareketten sonra 3 s hareketsiz, 60 s zaman aşımı; G3 varış + şarj olayı, 60 s; G4 A5, 300 s.
+  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2.1'deki tabloya göre: G1 32 s (ölçüm 0–30 s); G2 mesafe ≥ 0,80 m iken 3 s hareketsiz, 60 s zaman aşımı; G3 varış + şarj başlangıcı, 60 s; G4 A5, 300 s.
   - [ ] Zaman aşımında sonuç Kaldı, neden "zaman aşımı" olarak rapora yazılır.
-  - [ ] G2'de robot hareket etmeden otomatik bitiş olmaz (hareket başladı, T2, şartı).
+  - [ ] G2'de robot hareket etmeden ya da ara duraklarda (mesafe < 0,80 m) otomatik bitiş olmaz.
   - [ ] Elle "Testi Bitir" her zaman mümkün.
 - **Bağımlılık:** MD-10
 
