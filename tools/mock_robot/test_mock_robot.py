@@ -38,10 +38,11 @@ def test_hello_then_telemetry_matches_protocol():
         async with running("normal") as url:
             msgs = [json.loads(m) for m in await collect(url, 4)]
         hello, *telem = msgs
-        assert hello == {"type": "hello", "robot_id": "mock-robot", "fw": "mock-1.0", "proto": "0.1"}
+        assert hello == {"type": "hello", "robot_id": "mock-robot", "fw": "mock-1.0", "proto": "0.2"}
         for m in telem:
             assert m["type"] == "telemetry"
-            assert set(m) == {"type", "seq", "t_ms", "battery", "tilt_deg", "state"}
+            assert set(m) == {"type", "seq", "t_ms", "battery", "tilt_deg", "yaw_deg", "state"}
+            assert isinstance(m["yaw_deg"], float)
             assert set(m["battery"]) == {"percent", "voltage", "charging"}
             assert 0 <= m["battery"]["percent"] <= 100
             assert isinstance(m["tilt_deg"], float)
@@ -77,7 +78,10 @@ def test_ping_gets_pong_with_same_timestamp():
                         return msg
         return None
 
-    assert run(go()) == {"type": "pong", "t_ms": 123456}
+    pong = run(go())
+    assert set(pong) == {"type", "t_ms", "robot_t_ms"}
+    assert pong["type"] == "pong" and pong["t_ms"] == 123456
+    assert isinstance(pong["robot_t_ms"], int) and pong["robot_t_ms"] >= 0
 
 
 def test_wrong_path_is_rejected():

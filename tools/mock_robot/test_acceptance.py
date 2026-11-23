@@ -96,7 +96,7 @@ def test_charging_over_socket():
         async with running("charging", period=0.5) as url:
             return await record(url, 9.5)
 
-    telem = [json.loads(r) for _, r in run(go())][1:]
+    telem = [m for m in (json.loads(r) for _, r in run(go())) if m["type"] == "telemetry"]
     states = [m["state"] for m in telem]
     assert states[0] == "idle" and "docking" in states and states[-1] == "charging"
     first_charging = next(i for i, m in enumerate(telem) if m["battery"]["charging"])
@@ -140,7 +140,7 @@ def test_server_survives_client_garbage():
         return pongs, telem, hello
 
     pongs, telem, hello = run(go())
-    assert {"type": "pong", "t_ms": 42} in pongs
+    assert any(p.get("t_ms") == 42 and isinstance(p.get("robot_t_ms"), int) for p in pongs)
     assert telem >= 3
     assert hello["type"] == "hello"
 
@@ -187,14 +187,14 @@ def test_cli_single_command_listens_on_all_interfaces():
         proc.wait(timeout=5)
 
 
-def test_cli_rejects_unknown_scenario_and_lists_five():
+def test_cli_rejects_unknown_scenario_and_lists_all():
     bad = subprocess.run([sys.executable, str(HERE / "mock_robot.py"), "--scenario", "nope"],
                          capture_output=True, text=True, timeout=10)
     assert bad.returncode == 2
     listed = subprocess.run([sys.executable, str(HERE / "mock_robot.py"), "--list"],
                             capture_output=True, text=True, timeout=10)
     names = {line.split()[0] for line in listed.stdout.splitlines() if line.strip()}
-    assert names == {"normal", "dropout", "malformed", "charging", "fall"}
+    assert names == {"normal", "dropout", "malformed", "charging", "charge_cycle", "fall", "turn", "drive"}
 
 
 def run(coro):

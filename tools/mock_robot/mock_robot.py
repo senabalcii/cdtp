@@ -1,7 +1,8 @@
 """Mock robot WebSocket server for the CDTP mobile app.
 
-Implements docs/protocol.md v0.1 so the app can be developed and tested
-without robot hardware.
+Implements docs/protocol.md v0.2 so the app can be developed and tested
+without robot hardware: 1 Hz telemetry with yaw, instant charging events,
+and ping/pong with the robot clock for clock synchronisation.
 
 Usage:
     python mock_robot.py                      # normal scenario on 0.0.0.0:8765
@@ -21,16 +22,41 @@ from dataclasses import dataclass, field
 import websockets
 from websockets.asyncio.server import ServerConnection, serve
 
-PROTOCOL_VERSION = "0.1"
+PROTOCOL_VERSION = "0.2"
 PATH = "/telemetry"
 
 SCENARIOS = {
     "normal": "Steady 1 Hz telemetry, robot balancing, small tilt noise.",
     "dropout": "Normal, but every 15 s two messages are skipped: a 3 s gap (tests the 2 s disconnect rule).",
     "malformed": "Every 5th message is invalid JSON; every 7th is valid JSON missing fields.",
-    "charging": "Robot is idle, then 'docks' and reports charging=true from t=8 s on.",
+    "charging": "Robot is idle, docks at t=6 s; charging starts at exactly t=8.0 s (instant event).",
+    "charge_cycle": "Charging starts at 8 s, stops at 14 s, starts again at 18 s (start/stop events).",
     "fall": "Tilt grows from 0 to 60 degrees over 10 s, then state becomes 'fallen'.",
+    "turn": "Robot turns in place from yaw 0 to 90 degrees between t=3 s and t=6 s.",
+    "drive": "Robot drives forward between t=3 s and t=13 s (about 1 m at 0.1 m/s), then stops.",
 }
+
+# Charging transitions per scenario: (scenario time in seconds, event name).
+CHARGE_EVENTS: dict[str, list[tuple[float, str]]] = {
+    "charging": [(8.0, "charging_started")],
+    "charge_cycle": [(8.0, "charging_started"), (14.0, "charging_stopped"), (18.0, "charging_started")],
+}
+
+
+def charging_at(scenario: str, t: float) -> bool:
+    """Charging state at scenario time t, derived from the scenario's event timeline."""
+    charging = False
+    for at, name in CHARGE_EVENTS.get(scenario, []):
+        if t >= at:
+            charging = name == "charging_started"
+    return charging
+
+
+def yaw_at(scenario: str, t: float) -> float:
+    """Ideal (noise-free) yaw in degrees at scenario time t; + = counter-clockwise."""
+    if scenario == "turn":
+        return 90.0 * min(1.0, max(0.0, (t - 3.0) / 3.0))
+    return 0.0
 
 
 @dataclass
@@ -42,6 +68,7 @@ class RobotState:
     battery_percent: float = 82.0
     charging: bool = False
     tilt_deg: float = 0.0
+    yaw_deg: float = 0.0
     state: str = "balancing"
     seq: int = 0
     started_at: float = field(default_factory=time.monotonic)
@@ -53,13 +80,21 @@ class RobotState:
     def tick(self, t: float) -> None:
         """Advance the simulation to scenario time t (seconds)."""
         self.seq += 1
-        if self.scenario == "charging":
-            self.state = "idle" if t < 6 else ("docking" if t < 8 else "charging")
-            self.charging = t >= 8
+        self.yaw_deg = round(yaw_at(self.scenario, t) + self.rng.uniform(-0.3, 0.3), 1)
+        if self.scenario in CHARGE_EVENTS:
+            self.charging = charging_at(self.scenario, t)
+            if self.charging:
+                self.state = "charging"
+            else:
+                self.state = "idle" if t < 6 else "docking"
             self.tilt_deg = 0.0 if self.charging else round(self.rng.uniform(-1.5, 1.5), 1)
         elif self.scenario == "fall":
             self.tilt_deg = round(min(60.0, t * 6.0), 1)
             self.state = "fallen" if t >= 10 else "balancing"
+        elif self.scenario in ("turn", "drive"):
+            end = 6.0 if self.scenario == "turn" else 13.0
+            self.tilt_deg = round(self.rng.uniform(-1.0, 1.0), 1)
+            self.state = "moving" if 3.0 <= t < end else "balancing"
         else:
             self.tilt_deg = round(2.0 * math.sin(t / 3.0) + self.rng.uniform(-0.5, 0.5), 1)
             self.state = "balancing"
@@ -83,8 +118,13 @@ class RobotState:
                 "charging": self.charging,
             },
             "tilt_deg": self.tilt_deg,
+            "yaw_deg": self.yaw_deg,
             "state": self.state,
         }
+
+    def t_ms(self) -> int:
+        """Robot clock: milliseconds since the robot (simulation) started."""
+        return int(self.elapsed() * 1000)
 
 
 def is_silent(scenario: str, t: float) -> bool:
@@ -108,8 +148,8 @@ def encode(state: RobotState, scenario: str) -> str:
     return json.dumps(msg)
 
 
-async def handle_incoming(ws: ServerConnection) -> None:
-    """Answer ping messages with pong; ignore everything else (no motion commands)."""
+async def handle_incoming(ws: ServerConnection, state: RobotState) -> None:
+    """Answer ping with pong (echo t_ms + robot clock); ignore everything else (no motion commands)."""
     async for raw in ws:
         try:
             msg = json.loads(raw)
@@ -117,7 +157,8 @@ async def handle_incoming(ws: ServerConnection) -> None:
             continue
         if isinstance(msg, dict) and msg.get("type") == "ping":
             try:
-                await ws.send(json.dumps({"type": "pong", "t_ms": msg.get("t_ms")}))
+                pong = {"type": "pong", "t_ms": msg.get("t_ms"), "robot_t_ms": state.t_ms()}
+                await ws.send(json.dumps(pong))
             except websockets.ConnectionClosed:
                 return
 
@@ -137,11 +178,30 @@ class MockRobot:
         self.state = RobotState(scenario=scenario)
         self.clients: set[ServerConnection] = set()
         self._producer: asyncio.Task | None = None
+        self._events: asyncio.Task | None = None
+        # Charging state as announced by events. Telemetry follows this flag, so a
+        # telemetry message never reports a transition before its event was sent.
+        self._announced_charging = False
 
     def ensure_running(self) -> None:
         if self._producer is None:
             self.state.started_at = time.monotonic()
             self._producer = asyncio.create_task(self._produce())
+            self._events = asyncio.create_task(self._emit_events())
+
+    async def _emit_events(self) -> None:
+        """Send each charging event at its exact scenario time, independent of the 1 Hz period.
+
+        Events carry the transition time on the robot clock and do not use the
+        telemetry seq counter (protocol v0.2).
+        """
+        for at, name in CHARGE_EVENTS.get(self.scenario, []):
+            delay = at - self.state.elapsed()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            self._announced_charging = name == "charging_started"
+            if self.clients:
+                websockets.broadcast(self.clients, json.dumps({"type": "event", "name": name, "t_ms": int(at * 1000)}))
 
     async def _produce(self) -> None:
         loop = asyncio.get_running_loop()
@@ -149,6 +209,11 @@ class MockRobot:
         while True:
             t = self.state.elapsed()
             self.state.tick(t)
+            if self.scenario in CHARGE_EVENTS and self.state.charging != self._announced_charging:
+                # The time-based transition is due but its event has not gone out yet
+                # (both are scheduled for the same instant): keep the announced state.
+                self.state.charging = self._announced_charging
+                self.state.state = "charging" if self._announced_charging else "docking"
             if not is_silent(self.scenario, t) and self.clients:
                 websockets.broadcast(self.clients, encode(self.state, self.scenario))
             # schedule against an absolute clock so the period does not drift
@@ -163,7 +228,7 @@ class MockRobot:
         self.clients.add(ws)
         self.ensure_running()
         try:
-            await handle_incoming(ws)
+            await handle_incoming(ws, self.state)
         except websockets.ConnectionClosed:
             pass
         finally:
@@ -184,7 +249,7 @@ async def run(host: str, port: int, scenario: str, period_s: float, ready: async
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CDTP mock robot (protocol v0.1)")
+    parser = argparse.ArgumentParser(description="CDTP mock robot (protocol v0.2)")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), default="normal")
@@ -193,7 +258,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.list:
         for name, desc in SCENARIOS.items():
-            print(f"{name:10s} {desc}")
+            print(f"{name:13s} {desc}")
         return
     try:
         asyncio.run(run(args.host, args.port, args.scenario, args.period))
