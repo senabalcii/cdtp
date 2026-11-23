@@ -184,3 +184,53 @@ Robot 31 s'de düşerse "düşmeden geçen süre" 31 ≥ 30 ✓ ama O1 "robot d�
 | S4 kapsama (G2) | 3/3 [Ş] kriteri canlı satırda (Yön, Net mesafe, Durma) ✓; kutu ve bağlantı durum satırında; düşme yalnız eğim değeri (V6). |
 | S6 kapsama (G2) | Yön, Mesafe, Durma [Ş] ✓; O1 Düşmedi, O2 Kutu ✓; O3 mühür kutusunda ✓; [B]: yanal sapma, süre/hız, bağlantı ✓. Eksik: Kaldı ve G4 varyantı (V5). |
 | S3 | v2'ye uyarlanmamış (Y8-3). |
+
+---
+
+# v2.1 kontrol
+
+- **İnceleyen:** Reviewer (yazarlardan ayrı alt ajan), 23.11.2026
+- **İncelenen:** `main` @ `b10e742` — `docs/task-criteria.md` v2.1, `docs/protocol.md`, `docs/backlog.md` (MD-5…MD-16), `docs/ekip-talepleri.md`, `docs/design/screens/*.md`, `docs/spec-summary.md`, canvas (`*.dc.html`, Rev 5)
+- **Karar:** **Düzeltme gerekli** — Y1, Y2, Y3, Y5, Y6, Y7 kapandı; Y4 ve Y8 kısmen. Bir yeni zorunlu bulgu (N1, Y4'ün devamı). Kalan işler küçük ve yalnız belgede; kod etkilenmiyor.
+- Test senaryoları v2.1'e göre güncellendi: kapanan satırlar "✓ v2.1", açık olan "⚠ N1" (`docs/test-plans/task-criteria-scenarios.md`).
+
+## Durum tablosu
+
+| # | Durum | Kanıt (v2.1) | Kalan |
+|---|---|---|---|
+| Y1 G4 sıra, A2/A3 | **Kapandı** | A1–A3 [B]; "Geçti: T2 → A4 → A5"; MD-10 satır 159; canvas `Gorev-Kriterleri` G4 | `s4-live-test.md` satır 13 "G4: A2…A5" → Y8 |
+| Y2 A4 aralığı | **Kapandı** | A4 "T2 sonrası, T7 öncesi herhangi bir ≥ 5,0 s aralık, kutu robotta" | – |
+| Y3 G2 ara durak | **Kapandı** | G2 "Otomatik bitiş … mesafe ≥ 0,80 m iken"; MD-13 satır 195, 197; canvas S2b | – |
+| Y4 G3 Δ < 0, varış anı | **Kısmen** | Δ < 0 çelişkisi kalktı ("şarj anında ≤ 0,20 m"); T7 = durmanın başı | Yavaş hizalanmada T7 hâlâ erken (G3-6 değişmedi) → **N1** |
+| Y5 G1 32 s | **Kapandı** | Ölçüm 0–30,0 s; O1 "görevin ölçüm aralığı içinde"; 30–32 s [B] | – |
+| Y6 T1 | **Kapandı** | T1 yalnız kamera, "t'de biten pencere", başlangıç = ilk pencerenin başı; S6 örneği "Durma 3,0 s" | Eşik gerçek robotla doğrulanmalı → Öneri W1 |
+| Y7 Ölçülemedi | **Kapandı** | T11 "> 2,00 s, telefon alım anı", T12 "> 1,0 s", O4 "başka kaynaktan belirlenemiyorsa"; T10 kamera yedeği; T9 "> 0,20 m ayrılma" (zemin kuralı kalktı); S3 adım 3(b) | – |
+| Y8 Belge tutarlılığı | **Kısmen** | Y8-2, Y8-3, Y8-4 kapandı (S2b ortak şartlar, S3 md + canvas, MD-7 tek satır, M3, D1, soru 5–6); S2 alt satırları düzeldi | 4 kalıntı, aşağıda |
+| Z2 Hareketsizlik | **Kapandı** | Y6 ile | – |
+| Z4 G3 Δ < 0, yerleşme anı | **Kısmen** | Δ < 0 kapandı | Yerleşme anı → N1 |
+| Z6 İstasyon noktası | **Kapandı** | T6; `s3-calibration.md` adım 3; canvas S3 "İstasyon noktası kaydedildi (robot istasyondayken)"; MD-7 | – |
+| Z7 O1/O3 etiketleri | **Kapandı** | `s2b-task-criteria.md` madde 5; canvas S2b | – |
+| Z8 Kopma kararı | **Kapandı** | T11, O4 | – |
+| Z9 Belge tutarlılığı | **Kısmen** | `s2-dashboard.md` görev alt satırları v2.1 | Bağlantı metni → Y8 kalıntı 1 |
+
+**Y8 kalıntıları** (doğrudan çelişki, küçük metin düzeltmesi):
+1. `docs/design/screens/s2-dashboard.md:12` "Tüm kriterler ›" ↔ `s2b-task-criteria.md:6`, `flow.md:10`, canvas S2: "Geçme kriterleri ›".
+2. `docs/design/screens/s2b-task-criteria.md:14` zaman aşımı sabit "60 s" ↔ `task-criteria.md` tablo (G1 yok, G4 300 s). Seçili görevin değeri `spec_config`'ten okunmalı.
+3. `docs/design/screens/s4-live-test.md:13` "G4: A2…A5 adım listesi" ↔ aynı dosya satır 15 ("yalnız [Ş]/[U]") ve G4 (A2, A3 [B]). Olmalı: "T2 (hareket başladı) → A4 → A5".
+4. `docs/backlog.md:157` (MD-10) "Telemetri kopması bir [Ş] kriterinin…" ↔ O4 (T11 **ya da** T12, [Ş]/[U], başka kaynak yoksa). Kabul kriteri O4'ün tam metnine bağlanmalı.
+
+## Yeni zorunlu bulgu
+
+**N1 — G3/G4 A5: T7 (varış) yavaş hizalanmada ve yaklaşma durağında hâlâ erken; yarıçap 0,10 m ↔ 0,20 m tutarsız** — `task-criteria.md` T7 (satır 29), G3 tablo/Geçti (satır 88–94)
+- **Yavaş hizalanma (Y4'ün G3-6 örneği çözülmedi):** T1 "1 s'de ≤ 0,03 m" olduğundan 2 cm/s (≤ 2,9 cm/s) ilerleyen robot T1'e göre **hareketsizdir**. Örnek: robot t=10,0'da 0,10 m'ye girer, 2 cm/s ile 5,5 s hizalanır, t=15,5'te oturur, şarj t=16,0'da başlar. Jüri (4.3: "doğru konuma geldiğinde 5 s") → Geçti (Δ = 0,5 s). v2.1: t_varış = 10,0, Δ = 6,0 → **Kaldı**.
+- **Yaklaşma durağı:** robot 0,08 m'de 1,5 s durur, sonra yerleşir (t=13), şarj t=16,5. T7 "o hareketsiz aralığın başı" hangi aralık olduğunu söylemiyor; ilki alınırsa Δ = 6,5 → Kaldı, jüri Geçti (Δ = 3,5).
+- **Yarıçap:** robot ölçümde 0,11–0,20 m'de oturup şarj başlarsa (yerleşme tekrarlanabilirliği + kamera poz hatası, T6'nın kaydedildiği andaki denge eğimi) "şarj istasyonda ≤ 0,20 m" ✓ ama T7 hiç oluşmaz → 60 s zaman aşımı → Kaldı (G3-4).
+**Gerekli:** t_varış = robotun **yerleşik konumuna** (t_şarj'dan sonra hareketsiz olduğu konum; Δ < 0 ise şarj sonrası ilk hareketsiz konum) **son kez** ≤ 0,03 m (T1 eşiği) yaklaştığı an; "istasyonda" koşulu yalnız bu konumun İstasyon noktasına ≤ 0,20 m olması. Böylece tek yarıçap (0,20 m) kalır, ara duraklar ve sürünme Δ'ya eklenmez. MD-13 G3 bitişi: "şarj başladı + yerleşik konumda T1 sağlandı". Test: G3-4, G3-6, G3-6b.
+
+## Öneriler
+
+- **W1 — T1 0,03 m gerçek robotla doğrulansın:** Dengedeki robotun yerinde salınımı + 2–3 m'den ArUco poz gürültüsü 1 s'de 3 cm'yi aşarsa G2 durma, A4 ve T7 hiç sağlanmaz → zaman aşımı Kaldı. MD-8'e kabul kriteri: robot dururken 1 s konum aralığının dağılımı ölçülür, eşik %99'unu kapsar.
+- **W2 — O2-7 (eski V3):** Otomatik "kutu ayrıldı" kanıtı varken sonradan belirsizlik ve "Kutu robotta" beyanı gelirse hangisi geçerli, yazılmalı (öneri: otomatik kanıt).
+- **W3 — S6 Kaldı ve G4 varyantları (eski V5):** Hâlâ çizilmedi; "ölçülemedi" gerekçesinin ve "yaklaşık" t_şarj (T8 yedeği) işaretinin görünümü de eklenmeli.
+- **W4 — Canvas `Gorev-Kriterleri` başlığı** "v2" yazıyor, rozet "v2.1"; başlık sürümsüz olsun.
+- **W5 — G2 bitiş anı:** Otomatik bitiş 3,0 s'de tetiklendiğinden "durma ≥ 3,0 s" her zaman tam sınırda ölçülür (S6 "3,0 s"). Kayan nokta için `SpecConfig` karşılaştırmasında ε kullanılmalı ya da bitiş 3,0 s + 1 kare sonra yapılmalı (G2-7).
