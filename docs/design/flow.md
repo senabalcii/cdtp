@@ -1,6 +1,6 @@
 # Ekran Akışı
 
-Durum: **Revizyon 3 – Sena onayı bekliyor** (S4 dikey, görev kriterleri S2b / S4 / S6'da)
+Durum: **Onaylandı (Sena, 23.11.2026)** – Revizyon 3: S4 dikey, görev kriterleri S2b / S4 / S6'da
 
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 
