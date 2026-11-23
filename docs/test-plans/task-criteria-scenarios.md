@@ -1,8 +1,8 @@
-# Test Senaryoları: Görev Değerlendirme Kriterleri v2.1 (T1–T12, O1–O6, G1–G4)
+# Test Senaryoları: Görev Değerlendirme Kriterleri v2.2 (T1–T12, O1–O6, G1–G4)
 
-Sahibi: Tester. Kaynak: `docs/task-criteria.md` **v2.1** (23.11.2026), protokol v0.2. İnceleme: `docs/reviews/task-criteria-and-design.md` ("v2 yeniden inceleme", "v2.1 kontrol").
+Sahibi: Tester. Kaynak: `docs/task-criteria.md` **v2.2** (23.11.2026), protokol v0.2. İnceleme: `docs/reviews/task-criteria-and-design.md` ("v2 yeniden inceleme", "v2.1 kontrol", "v2.2 kontrol").
 Hedef: MD-10 (değerlendirme motoru) bu senaryoların **hepsini** birim testi olarak geçmeli. MD-13 (otomatik bitiş) senaryoları "(MD-13)" ile işaretli.
-**⚠ N1** işaretli satırların beklenen sonucu v2.1 kontrolündeki açık bulguya bağlıdır: yazılı beklenti bulgunun önerdiği düzeltmeye göredir; "v2.1 metni" notu bugünkü metnin vereceği sonucu gösterir. **✓ v2.1** = v2'de ⚠ Y<n> olan, v2.1'in kapattığı satır (beklenti v2.1 metniyle aynı).
+**✓ v2.1** = v2'de ⚠ Y<n> olan, v2.1'in kapattığı satır. **✓ v2.2** = v2.1'de ⚠ N1 olan ya da v2.2 ile değişen satır (beklenti v2.2 metniyle aynı). **⚠ R<n>** = beklenti "v2.2 kontrol" önerisine göredir; "v2.2 metni" notu bugünkü metnin vereceği sonucu gösterir.
 
 ## Test yaklaşımı
 - Değerlendirme motoru **saf fonksiyon**; girdi = test başlangıcına göre zaman damgalı iz (`t`, s):
@@ -29,7 +29,9 @@ Hedef: MD-10 (değerlendirme motoru) bu senaryoların **hepsini** birim testi ol
 | T3-1 | Öklid | eksen 0,78 m, yanal 0,20 m | mesafe 0,805 m |
 | T4-1 | Yön işareti | izdüşüm +0,90 / −0,90 m | İleri / Geri |
 | T4-2 | Önce geri sonra ileri | −0,10 m, sonra +1,10 m (net +1,00) | İleri, mesafe 1,00 |
-| T7-1 | Varış sınırı | istasyon noktasına 0,100 / 0,101 m'de H(1 s) | varış var (an = hareketsizliğin başı) / yok |
+| T7-1 | İstasyonda sınırı | P_son İstasyon noktasına 0,200 / 0,201 m | istasyonda / değil ✓ v2.2 |
+| T7-2 | Son giriş | robot P_son'a t=12'de 0,03 m içine girer, t=12,5'te 0,035 m'ye çıkar, t=13,0'te yeniden girer ve durur | t_varış = 13,0 (son giriş) ✓ v2.2 |
+| T7-3 | Tek kare sıçrama | robot t=10'dan beri P_son'da; t=15,0'te tek kare 0,04 m | v2.2 metni: t_varış = 15,03; ⚠ **R4**: kısa çıkış yok sayılır → t_varış = 10,0 |
 | T8-1 | Saat eşlemesi | ofset = 1000 ms, olay `t_ms` = 11 000 | t_şarj = 10,0 s (telefon saati) |
 | T8-2 | RTT seçimi | üç ping: RTT 40, 300, 60 ms | ofset en kısa RTT'li ölçümden |
 | T9-1 | Kutu ayrılma sınırı | göreli kayma 0,09 / 0,15 / 0,20 / 0,21 m | robotta / robotta + uyarı [B] / robotta + uyarı / düştü ✓ v2.1 |
@@ -49,7 +51,7 @@ Hedef: MD-10 (değerlendirme motoru) bu senaryoların **hepsini** birim testi ol
 | O2-4 | Belirsiz + beyan robotta | 2,1 s görünmüyor, beyan onBoard | O2 ✓, kaynak "kullanıcı beyanı" |
 | O2-5 | Belirsiz + beyan düştü | 2,1 s görünmüyor, beyan dropped | ✕, "kullanıcı beyanı" |
 | O2-6 | Belirsiz, beyan yok | 2,1 s görünmüyor, beyan null | rapor üretilmez (hata); S5 zorunlu |
-| O2-7 | Otomatik kanıt beyanla çelişir | t=8'de kutu robottan > 0,20 m ayrıldı, sonra 3 s görünmedi, beyan onBoard | ✕ (otomatik "düştü" kanıtı beyanı geçersiz kılar) — v2.1 metni de tanımlamıyor, PO'ya (Öneri) |
+| O2-7 | Otomatik kanıt beyanla çelişir | t=8'de kutu robottan > 0,20 m ayrıldı, sonra 3 s görünmedi, beyan onBoard | ✕ (kamera kanıtı beyandan önce gelir, T9) ✓ v2.2 |
 | O3-1 | Mühür hatası | video SHA hesaplanamıyor | karar yok, "kayıt üretilemedi" (O3); "Geçti" asla yazılmaz |
 | O4-1 | Kopmasız | telemetri her 1,00 s | kopma yok [B] |
 | O4-2 | Sınırda boşluk | tek boşluk 2,00 / 2,01 s (telefon alım zamanı) | kopma değil / kopma (T11) ✓ v2.1 |
@@ -97,22 +99,26 @@ Hedef: MD-10 (değerlendirme motoru) bu senaryoların **hepsini** birim testi ol
 
 ## G3 Şarj Etme
 
-`t_varış` = T7 v2.1 (≤ 0,10 m'de hareketsizliğin başı; ⚠ N1: öneri "şarj anındaki/yerleşik konuma son kez ≤ 0,03 m girme anı", yarıçap 0,20 m), `t_şarj` = T8 (olay, telefon saatine çevrilmiş).
+`t_varış` = T7 v2.2 (son durma konumu P_son'a ≤ 0,03 m **son giriş**; istasyonda = P_son ≤ 0,20 m), `t_şarj` = T8 (olay, telefon saatine çevrilmiş). Otomatik bitiş: t_şarj'dan sonra istasyonda T1 (1 s) sağlanınca. Aşağıda robot hızları sabit kabul edilmiştir.
 
 | ID | Senaryo | Girdi | Beklenen |
 |---|---|---|---|
 | G3-1 | Tipik | t_varış = 10,0; t_şarj = 13,0 | Δ = 3,0 ✓ |
 | G3-2 | Sınır | Δ = 5,0 / 5,1 | ✓ / ✕ |
 | G3-3 | Şarj yok (MD-13) | 60 s içinde olay yok | 60,0 s'de zaman aşımı → ✕ |
-| G3-4 | Yarıçap dışı | robot 0,11 m'de durur, şarj başlar | v2.1 metni: varış yok → 60 s zaman aşımı ✕; ⚠ **N1** öneri: 0,11 ≤ 0,20 m → ✓ (0,21 m → ✕) |
-| G3-5 | **Δ < 0 (temasla şarj)** | 0,12 m'de t_şarj = 9,8; robot t=10,1'de 0,10 m'ye girer, 0,03 m'de durur | ✓, raporda Δ = −0,3 (şarj anında 0,12 ≤ 0,20 m) ✓ v2.1 |
-| G3-6 | **Yavaş hizalanma** | t=10,0'da 0,10 m'ye girer, 2 cm/s ile hizalanır, t=15,5'te durur, t_şarj = 16,0 | ✓ ⚠ **N1** (v2.1 metni: 2 cm/s, 1 s'de 0,02 ≤ 0,03 m → T1 "hareketsiz" t=10,0'dan; t_varış = 10,0, Δ = 6,0 → ✕) |
-| G3-6b | Yaklaşmada ara durak | t=10'da 0,08 m'de H(1,5 s), t=11,5–13'te yerleşir, t_şarj = 16,5 | ✓ ⚠ **N1** (v2.1 metni hangi hareketsiz aralık belirsiz; ilki alınırsa Δ = 6,5 → ✕) |
+| G3-4 | Yarıçap | robot İstasyon noktasından 0,11 / 0,21 m'de durur, şarj başlar | ✓ / ✕ ✓ v2.2 (0,21'de otomatik bitiş yok → 60 s zaman aşımı; ⚠ **R3**: gerekçe "istasyonda değil (0,21 m)") |
+| G3-5 | **Δ < 0 (temasla şarj)** | 0,12 m'de t_şarj = 9,8; robot 0,1 m/s ile ilerleyip t=10,7'de 0,03 m'de durur | ✓, t_varış = 10,4, raporda Δ = −0,6 (şarj anında 0,12 ≤ 0,20 m) ✓ v2.2 |
+| G3-6 | **Yavaş hizalanma** | t=10,0'da 0,10 m'ye girer, 2 cm/s ile hizalanır, t=15,5'te durur, t_şarj = 16,0 | t_varış = 14,0 (P_son'a 0,03 m), Δ = 2,0 → ✓ ✓ v2.2 (jüri 0,5). Bitiş 16,0 ya da 17,0 (⚠ **R2**) |
+| G3-6b | Yaklaşmada ara durak | t=10'da 0,08 m'de H(1,5 s), t=11,5–13'te yerleşir, t_şarj = 16,5 | durak P_son'a 0,08 > 0,03 m, sayılmaz; t_varış ≈ 12,44, Δ ≈ 4,1 → ✓ ✓ v2.2 (jüri 3,5) |
 | G3-7 | Elle yerleştirme şüphesi | t_şarj = 10, robot istasyondan 0,5 m uzakta, sonra işaretçi kaybolur | ✕, raporda not |
 | G3-8 | Eğim bilgi | yerleşmede eğim 20° | ✓ (eğim [B]) |
 | G3-9 | Şarj titremesi | started t=12, stopped t=13, started t=14 | t_şarj = 12 (ilk), titreme notu |
 | G3-10 | Olay yok, telemetri var | v0.1 robot / olay kayboldu; `charging` false (t_ms→11,2) → true (t_ms→12,2); t_varış = 8,0 | T8 yedeği: t_şarj = 11,2 "yaklaşık" → Δ = 3,2 ✓ v2.1 |
-| G3-11 | Otomatik bitiş sırası (MD-13) | olay t=9 (Δ < 0), varış t=10 (tespit t=11) | test varış tespit edilince biter, olaydan hemen sonra bitmez ✓ v2.1 |
+| G3-11 | Otomatik bitiş sırası (MD-13) | olay t=9 (Δ < 0), robot t=10'da istasyonda durur | test t=11'de biter (şarjdan sonra istasyonda T1 sağlandı), olaydan hemen sonra bitmez ✓ v2.2 |
+| G3-13 | Şarjdan sonra geri kayma | t=10–12 istasyonda (0,02 m) durur, t_şarj = 12,0, 0,1 m/s ile 0,05 m geri kayar, t=12,5'te durur | P_son = geri kaymış konum (≤ 0,20 m), t_varış = 12,2, Δ = −0,2 → ✓ (Δ < 0 kuralı) ✓ v2.2 (jüri 2,0 ✓) |
+| G3-14 | Hiç tam durmama | t=10'da yerleşir, t_şarj = 12; şarj sonrası 1 s pencerede 0,04 m salınım sürer | otomatik bitiş yok → 60 s zaman aşımı ✕ (jüri ✓). W1: T1 eşiği gerçek robotla ayarlanmalı |
+| G3-15 | Şarj yarıçap dışında başlar | 0,25 m'de t_şarj = 10,0, robot t=10,5'te 0,02 m'de durur | ✕ (şarj anı ≤ 0,20 m [U] sağlanmadı); [U] eşiği T6 tekrarlanabilirliğine göre ayarlanır |
+| G3-16 | Zaman aşımı sınırı (MD-13) | robot t=50'den beri istasyonda hareketsiz, t_şarj = 59,5 | v2.2 metni: "şarjdan sonra 1 s" okumasıyla bitiş 60,5 → zaman aşımı ✕; ⚠ **R2**: zaman aşımı t_şarj'a uygulanır → bitiş 59,5 (ya da 60,5), karar Δ'ya göre |
 | G3-12 | Mock uçtan uca | MD-16 `charging` senaryosu | olay `t_ms` ile Δ, mock'un bilinen değeri ± 0,1 s |
 
 ## G4 Bütünleşik Görev
@@ -128,10 +134,12 @@ Puanlanan sıra Ö5: kutu ile başla → hedefe git → hedefte 5 s bekle → is
 | G4-5 | A3 bilgi | en büyük yaw değişimi 10 / 90° | ✓ / ✓ (A3 [B]) ✓ v2.1 |
 | G4-6 | A4 sınırı | hedefte H(4,9 s) / H(5,0 s) | ✕ / ✓ |
 | G4-7 | **Ara durak sonra bekleme** | 0,5 m, H(2 s), 0,5 m, H(5 s), dön, yerleş | ✓ (herhangi bir ≥ 5 s aralık) ✓ v2.1 |
-| G4-8 | Beklemeyi istasyonda saymama | 5 s bekleme yok; istasyonda şarj olurken 10 s hareketsiz | ✕ (A4, T7'den önce olmalı) ✓ v2.1 |
+| G4-8 | Beklemeyi istasyonda saymama | 5 s bekleme yok; istasyonda t=50–56 hareketsiz, t_şarj = 54 | t_varış = 50, A4 aralığı varıştan sonra → ✕ ✓ v2.2 |
+| G4-8b | Şarjdan sonra kayma A4'ü açar | bekleme yok; istasyonda t=50–55,2 hareketsiz, t_şarj = 55,0, 0,1 m/s ile 0,05 m geri kayar | v2.2 metni: t_varış ≈ 55,4, A4 = 50–55,2 ✓ → Geçti (jüri ✕); ⚠ **R1**: A4 yalnız İstasyon noktasına > 0,20 m iken → ✕ |
+| G4-8c | İstasyona sürünme A4 sayılır | bekleme yok; t=50–57 istasyona 2 cm/s ile sürünür, t_şarj = 57,5 | v2.2 metni: T1 "hareketsiz" 50'den, t_varış = 55,5, A4 = 5,5 s ✓ → Geçti (jüri ✕); ⚠ **R1** → ✕ |
 | G4-9 | Beklerken kutu düştü | H(5 s) sırasında t=+3'te kutu robottan 0,50 m ayrıldı | ✕ (A4 + O2) |
 | G4-10 | A5 sınırı | Δ = 5,0 / 5,1 | ✓ / ✕ |
-| G4-11 | Zaman aşımı (MD-13) | şarj t = 299,9 / 300,1 s | ✓ / ✕ "zaman aşımı" |
+| G4-11 | Zaman aşımı (MD-13) | robot istasyonda hareketsiz, şarj t = 299,9 / 300,1 s | ⚠ **R2**: ✓ / ✕ "zaman aşımı" (v2.2 metni "şarjdan sonra 1 s" okumasıyla 299,9 da ✕) |
 | G4-12 | Dönüşte işaretçi kaybı | 90° dönüşte robot işaretçisi 3 s görünmüyor | A3 yaw'dan [B]; kayıp aralığına bağlı [Ş] kriteri yoksa karar etkilenmez, ✓ (O4/T12) ✓ v2.1 |
 | G4-13 | Adım zamanları | G4-1 | raporda T2, A4, A5 zamanları sıralı; A1–A3 [B] |
 
@@ -142,7 +150,7 @@ Puanlanan sıra Ö5: kutu ile başla → hedefe git → hedefte 5 s bekle → is
 | O6 süre ±2 s (jüri kronometresi) | Uygulama jüri saatini bilmez | Karar dışı (v2 ✓); manuel senaryo 1 |
 | T1 yön aralığı ve pencere tarihi | — | Kapandı (v2.1: yalnız kamera, pencere başı) |
 | G2 otomatik bitiş, ara durak | — | Kapandı (v2.1: ≥ 0,80 m şartı) |
-| G3 t_varış | Δ < 0 kapandı; yavaş hizalanma / ara durakta T7 erken, 0,10 ↔ 0,20 m yarıçap farkı | N1 |
+| G3 t_varış | — | Kapandı (v2.2: P_son'a son giriş, tek yarıçap 0,20 m). Açık: R1 (A4 istasyonda), R2 (bitiş/zaman aşımı), R4 (gürültü) |
 | G4 sıra ve A4 aralığı | — | Kapandı (v2.1) |
 | Kamera/telemetri boşluğunda "ölçülemedi" sınırı, T9 | — | Kapandı (v2.1: T11, T12, O4, T9 > 0,20 m) |
 | T8'in gerçek doğruluğu (CHG/STAT → olay gecikmesi) | Birim testi deterministik, gerçek gecikme robot firmware'ine bağlı | E7 cevabı + manuel senaryo 3 |
@@ -151,7 +159,7 @@ Puanlanan sıra Ö5: kutu ile başla → hedefe git → hedefte 5 s bekle → is
 ## Manuel (gerçek telefon) senaryoları — MD-10 sonrası
 1. **O6:** G1'i 3 kez yap, jüri gibi kronometre tut; \|uygulama − kronometre\| ≤ 2 s her denemede.
 2. **G2:** Zemine 0,8 / 1,0 / 1,2 m bant işaretleri; robotu (ya da elle işaretçiyi) her birine götür. 0,8 ve 1,2'de Geçti, 0,7 ve 1,3'te Kaldı; ölçülen ile bant farkı ≤ 5 cm (MD-8). Eldivenle 2 × 0,5 m komutla da bir deneme. Gerçek robot dururken 1 s'lik konum aralığı ölçülsün (T1 0,03 m yeterli mi).
-3. **G3:** Yaklaşma bölgesinden başlat; LED'in yandığı anı videodan oku; uygulamanın t_şarj'ı ile video farkı ≤ 0,2 s (E7). Yavaş hizalanan bir deneme (N1).
+3. **G3:** Yaklaşma bölgesinden başlat; LED'in yandığı anı videodan oku; uygulamanın t_şarj'ı ile video farkı ≤ 0,2 s (E7). Yavaş hizalanan bir deneme ve şarjdan sonra robotun kıpırdadığı bir deneme (G3-6, G3-13, G3-14).
 4. **Kutu:** Kutuyu robot üzerinde 5 cm kaydır (✓ beklenir), yere düşür (✕), kameradan 3 s gizle (S5 açılır).
 5. **G4:** Tam görevi 4 kez arka arkaya yap (Ö5 sırası: hedef → 5 s bekle → dönüp istasyona); 4 rapor mühürlü ve sıralı, 4/4 Geçti.
 6. **Uzun kayıt:** 5 dakikalık G4 kaydı kesintisiz (MD-6).

@@ -240,3 +240,57 @@ Robot 31 s'de düşerse "düşmeden geçen süre" 31 ≥ 30 ✓ ama O1 "robot d�
 - **Y8 kalıntıları:** "Geçme kriterleri ›" adı her yerde aynı; S2b zaman aşımı göreve göre; S4 G4 satırı A4 → A5; MD-10 O4 maddesi genişletildi.
 - **W1:** MD-8'e gerçek robotla işaretçi oynama ölçümü eklendi. **W2:** kamera ayrılmayı gördüyse kamera kanıtı beyandan önce gelir (T9). **W3:** MD-11'e tasarım notu.
 - **Bağımsız doğrulama:** N1 düzeltmesi ayrı bir inceleme turundan geçmedi; MD-10'da Tester, `task-criteria-scenarios.md`'deki G3-4, G3-6, G3-6b satırlarını v2.2'ye göre birim testi olarak doğrulayacak.
+
+---
+
+# v2.2 kontrol
+
+- **İnceleyen:** Reviewer (yazarlardan ayrı alt ajan), 24.11.2026
+- **İncelenen:** `main` @ `7ed7f07`: `docs/task-criteria.md` v2.2, `docs/protocol.md`, `docs/backlog.md`, `docs/ekip-talepleri.md`, `docs/design/screens/*.md`, canvas (`Gorev-Kriterleri`, `S2-Panel`, `S2b`, `S3`, `S4`, `S6` `.dc.html`)
+- **Karar:** **Düzeltme gerekli (tek satır).** N1, Y4, Z4, Y8, Z9 kapandı. T7/G3 kuralı tüm test satırlarında jüriyle aynı ya da jüri lehine sonuç veriyor; "jüri Geçti, uygulama Kaldı" üreten yeni bir karar hatası bulunmadı. Tek zorunlu bulgu N2: danışmana gidecek D1 sorusunda eski varış tanımı (≤ 10 cm) kalmış.
+- Test senaryoları v2.2'ye göre güncellendi: N1 satırları "✓ v2.2", yeni kenar durumları G3-13…G3-16, G4-8b/8c. Önerilere bağlı satırlar "⚠ R<n>" ile işaretli (`docs/test-plans/task-criteria-scenarios.md`).
+
+## Durum tablosu
+
+| # | Durum | Kanıt (v2.2) | Kalan |
+|---|---|---|---|
+| N1 G3/G4 varış anı, yarıçap | **Kapandı** | T7 (satır 29): varış = P_son'a ≤ 0,03 m **son giriş**; "istasyonda" = P_son ≤ 0,20 m; şarj anı ≤ 0,20 m (satır 92). G3 otomatik bitiş (satır 84), MD-13 (backlog satır 197), canvas `Gorev-Kriterleri` G3 ve tanımlar | Kenar durumlar → R1–R4 (karar dışı ya da jüri lehine) |
+| Y4 G3 Δ < 0, varış anı | **Kapandı** | N1 ile. G3-6: Δ = 2,0 ✓ (jüri 0,5 ✓); G3-6b: Δ ≈ 4,1 ✓ (jüri 3,5 ✓) | – |
+| Z4 G3 yerleşme anı | **Kapandı** | N1 ile | – |
+| Y8 Belge tutarlılığı | **Kapandı** | 4 kalıntı giderildi: `s2-dashboard.md:12` "Geçme kriterleri ›"; `s2b-task-criteria.md:14` göreve göre zaman aşımı; `s4-live-test.md:13` "Hareket başladı → A4 → A5"; `backlog.md:158` O4 tam metin | v2.2'nin açtığı yeni kalıntı → **N2** |
+| Z9 Belge tutarlılığı | **Kapandı** | Y8 kalıntı 1 ile | – |
+| W1 T1 eşiği gerçek robotla | Backlog'da | MD-8 (backlog satır 135) | v2.2 G3 bitişini de T1'e bağladı; önemi arttı (G3-14) |
+| W2 Kamera kanıtı > beyan | **Kapandı** | T9 (satır 31) | Test O2-7 ✓ v2.2 |
+| W3 S6 varyantları | Backlog'da | MD-11 tasarım notu | – |
+| W4 Canvas başlığı | **Kapandı** | `Gorev-Kriterleri` başlık + "v2.2" | – |
+
+### T7 / G3 kenar durum yürüyüşü
+
+| Durum | Örnek | Jüri | v2.2 | Not |
+|---|---|---|---|---|
+| Yavaş hizalanma (G3-6) | 2 cm/s, t=15,5'te durur, şarj 16,0 | ✓ (0,5) | ✓ Δ = 2,0 | Varış 1,5 s erken ama eşiğin altında |
+| Yaklaşma durağı (G3-6b) | 0,08 m'de 1,5 s, 13,0'te oturur, şarj 16,5 | ✓ (3,5) | ✓ Δ ≈ 4,1 | Durak P_son'a > 0,03 m, sayılmaz |
+| Yarıçap (G3-4) | P_son 0,11 / 0,21 m | ✓ / ? | ✓ / ✕ (zaman aşımı) | Tek yarıçap ✓; 0,21'de neden yazımı → R3 |
+| Δ < 0 (G3-5) | şarj 9,8'de 0,12 m'de | ✓ | ✓ | – |
+| Şarjdan sonra geri kayma (G3-13) | 10–12 durur, şarj 12, 0,05 m geri kayıp durur | ✓ (2,0) | ✓ Δ ≈ −0,2 | Karar doğru; rapordaki Δ jüriden farklı (bilgi) |
+| Hiç tam durmama (G3-14) | şarjdan sonra 1 s'de 4 cm salınım | ✓ | ✕ zaman aşımı | W1'e bağlı; v2.1'de de T7 oluşmazdı, yeni değil |
+| Şarj 0,20 m dışında başlar (G3-15) | 0,25 m'de temas, sonra oturur | ✓? | ✕ | [U] eşiği; T6 tekrarlanabilirliği ölçülünce ayarlanır |
+| Zaman aşımı sınırı (G3-16, G4-11) | şarj 59,5 s, robot zaten hareketsiz | ✓ | ✓ ya da ✕ | "şarjdan sonra 1 s" okumasına bağlı → R2 |
+| G4 A4 ↔ geriye dönük varış (G4-8) | hedefte bekleme yok, istasyonda 50–56 durur | ✕ | ✕ | Varış 50, A4 aralığı varıştan sonra |
+| G4 A4 ↔ şarjdan sonra kayma (G4-8b) | bekleme yok, istasyonda 50–55,2 durur, şarj 55,0, 5 cm geri kayar | ✕ | **✓** | Yanlış Geçti → R1 |
+
+Bulgu: T7 tanımı "son giriş" olduğu için ölçüm gürültüsü ve küçük hareketler varışı yalnız **geciktirir**, Δ'yı küçültür; Δ < 0 kuralı da şarj ≤ 0,20 m'de ise geçirir. Bu yüzden G3 kararı jüri aleyhine sapmaz (ilkeye uygun). Bedeli ters yönde: yanlış "Geçti" (R1, R4).
+
+## Yeni zorunlu bulgu
+
+**N2 — D1 sorusunda eski varış tanımı** — `docs/ekip-talepleri.md:48`
+D1 danışmana "istasyona varış ≤ 10 cm" tanımını onaylatmak istiyor; v2.2'de böyle bir eşik yok (T7: P_son'a ≤ 0,03 m son giriş; istasyonda: P_son ≤ 0,20 m). Danışman 10 cm'yi onaylarsa uygulamanın kullanmadığı bir tanım onaylanmış olur ve D1'in amacı (jüriyle aynı yorum) boşa gider.
+**Gerekli:** D1 örneği: "hareketsiz = 1 s'de ≤ 3 cm oynama; istasyonda = son durma konumu kayıtlı istasyon noktasına ≤ 20 cm; varış = son durma konumuna 3 cm içine son giriş anı".
+
+## Öneriler
+
+- **R1 — A4 istasyon bölgesinde sayılmasın (yanlış Geçti):** Varış artık geriye dönük ve şarjdan sonraki küçük bir hareket (geri kayma, 3 cm'yi aşan itme, tek karelik işaretçi sıçraması) onu ileri atabiliyor. G4-8b: hedefte bekleme yok, istasyonda 50–55,2 s hareketsiz, şarj 55,0, robot 0,1 m/s ile 5 cm geri kayıyor → t_varış ≈ 55,4 → A4 = 50–55,2 (5,2 s) ✓, Δ < 0 ✓ → **Geçti**; jüri Kaldı (hedefte bekleme yok). 2 cm/s ile 7 s istasyona sürünme de (T1'e göre "hareketsiz") aynı sonucu verir (G4-8c). Öneri: A4 aralığı **İstasyon noktasına > 0,20 m** olmalı (ya da robotun istasyon yarıçapına son girişinden önce bitmeli).
+- **R2 — "Şarjdan sonra ≥ 1 s hareketsiz" ve zaman aşımı sınırı:** (a) Robot şarjdan önce zaten hareketsizse bitiş t_şarj anında mı (pencere zaten sağlanmış), yoksa t_şarj + 1 s'de mi? Metin iki türlü okunuyor (G3-6, G3-11). (b) İkinci okumada şarj 59,5 s'de (G4'te 299,5 s) gelince bitiş 60,5 s olur → "zaman aşımı" Kaldı; v2.1 aynı denemeye Geçti diyordu (G3-16, G4-11). Öneri: zaman aşımı **t_şarj**'a uygulansın (şarj süre içinde başladıysa yerleşme doğrulaması için +2 s beklenir), "≥ 1 s" T1 penceresinin t_şarj'dan sonra **sağlanması** olarak yazılsın.
+- **R3 — P_son'un kesin tanımı ve tanımsız olduğu durumlar:** (a) P_son = son T1 penceresinin **ortanca** konumu (tek kare değil), testler deterministik olsun. (b) "Testi Bitir" ya da zaman aşımında robot hareketsiz değilse P_son = istasyon yarıçapındaki son hareketsiz konum; o da yoksa "istasyonda: ölçülemedi". (c) Zaman aşımı raporunda [Ş]/[U] satırları yine doldurulsun; G3-4 (0,21 m) gerekçesi "zaman aşımı" değil "istasyonda değil (0,21 m)" olsun.
+- **R4 — Varış gürültüye dayanıklı olsun:** "Son giriş" tek bir aykırı kareyle ileri kayar. Robot t=10'da yerleşip şarj t=16'da başlarsa (jüri Kaldı, Δ = 6) t=15'teki tek karelik 4 cm sıçrama t_varış'ı 15'e taşır → Δ = 1 → Geçti. Öneri: konum izine 0,2 s ortanca filtre ya da "< 0,3 s süren çıkışlar yok sayılır" kuralı; eşikler `SpecConfig`'te. W1 ölçümüyle birlikte değerlendirilsin.
+- **R5 — S4/S6 geriye dönük varışı göstermeli:** Varış ve A4 ("varıştan önce") test bitene kadar kesinleşmiyor. S4'te G3 "Δ" ve G4 "A4" satırları bitişe kadar "geçici" gösterilmeli; S6 G3/G4 raporunda P_son'un istasyona uzaklığı ve t_varış yazılmalı (MD-11 W3 notuna eklenebilir). Küçük: S6 canvas "Durdu 00:09.0 → Bitir 00:12.4" (3,4 s) ile "Durma 3,0 s" hâlâ çelişkili (eski V5).
