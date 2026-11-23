@@ -22,8 +22,9 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
+| MD-16 | Sahte robot: protokol v0.2 (yön açısı, şarj olayı, saat eşlemesi) | P0 | Ö4-1, G3 | Onaylı |
 
-**Önerilen sıra:** MD-1 → MD-2 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
+**Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
 
 ---
@@ -87,6 +88,9 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] "Testi Başlat" anında başlangıç zaman damgası alınır ve kamera kaydı başlar.
   - [ ] Test sırasında geçen süre sayacı (0,1 s çözünürlük), canlı şarj/eğim ve kamera önizlemesi görünür.
   - [ ] "Testi Bitir" yanlışlıkla basılmaya karşı korumalı (basılı tut veya onay).
+  - [ ] Robot Yönlendirmesi seçilince beklenen yön (İleri / Geri) seçilir; seçim rapora yazılır.
+  - [ ] S2b Görev Kriterleri ekranı: seçili görevin kriterleri, eşikleri, kaynakları ve etiketleri `spec_config.dart`'tan okunarak gösterilir.
+  - [ ] Kalibrasyon yokken yalnız Statik Denge başlatılabilir; diğerlerinde Başlat pasif, neden yazılı.
 - **Bağımlılık:** MD-3, MD-4, MD-6
 
 ### MD-6 Kamera kaydı ve kare akışı
@@ -98,7 +102,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Kamera izni istenir; reddedilirse açıklama ve ayarlara yönlendirme gösterilir.
   - [ ] Test boyunca video kaydı (en az 720p) ve eşzamanlı olarak analiz için ≥15 fps kare akışı.
   - [ ] Her video karesi test başlangıcına göre zaman damgasıyla eşlenebilir.
-  - [ ] 3 dakikalık test kesintisiz kaydedilir; depolama yetersizse test başlamadan uyarılır.
+  - [ ] 5 dakikalık test (G4 zaman aşımı) kesintisiz kaydedilir; depolama yetersizse test başlamadan uyarılır.
 - **Bağımlılık:** MD-1
 - **Notlar:** Teknik risk: Flutter'da kayıt ve kare akışının aynı anda çalışması platforma göre farklılık gösterebilir; Developer ilk iş bunu doğrular.
 
@@ -113,6 +117,8 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Bilinen 1,00 m'lik bir hareketle doğrulama adımı: ölçülen değer ekranda gösterilir.
   - [ ] Kalibrasyon yapılmadan test başlatılırsa uyarı verilir.
   - [ ] Şarj istasyonu üzerindeki ikinci işaretçi bulunur ve istasyon konumu kaydedilir (G3, G4 için; `docs/task-criteria.md`).
+  - [ ] İstasyon noktası: robot istasyona yerleşmiş haldeyken robot işaretçisinin konumu kaydedilir (T6); istasyon işaretçisi kayarsa uyarı.
+  - [ ] Kamera iç parametreleri: cihaz modeline göre varsayılan değerler, gerekirse tek seferlik kalibrasyon; mesafe doğrulama adımı (1,00 m) ±0,05 m içinde.
 - **Bağımlılık:** MD-6, MD-8
 
 ### MD-8 ArUco ile konum, mesafe ve yön takibi
@@ -125,6 +131,8 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Örnek test videolarında 1,0 m'lik harekette ölçüm hatası ≤ ±5 cm.
   - [ ] İşaretçi kısa süre (<1 s) kaybolursa takip sürer; uzun kayıp ekranda uyarı olarak görünür ve kayda yazılır.
   - [ ] Ölçümler zaman damgasıyla test kaydına yazılır.
+  - [ ] Kutu işaretçisi (ID 2) robot işaretçisine göre izlenir; T9 "Kutu düştü" kuralı uygulanır (`docs/task-criteria.md`).
+  - [ ] Hareketsizlik (T1) ve hareket başladı (T2) olayları üretilir.
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
@@ -145,15 +153,17 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
 - **Kabul kriterleri:**
-  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md`'deki ölçüm, kaynak ve eşiklerle **birebir** uygulanır (G1 Statik Denge, G2 Robot Yönlendirmesi, G3 Şarj Etme, G4 Bütünleşik Görev) ve ortak kurallar (O1–O6) her görevde kontrol edilir.
-  - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / bilgi).
+  - [ ] Dört görevin değerlendirmesi `docs/task-criteria.md` **v2**'deki tanımlar (T1–T10), ölçümler ve eşiklerle **birebir** uygulanır (G1–G4) ve ortak kurallar (O1–O3 karar, O4–O5 bilgi) her görevde uygulanır.
+  - [ ] Her kriter için rapora şu yazılır: ölçülen değer, eşik, kaynak (kamera / telemetri / saat / kullanıcı beyanı), etiket ([Ş] / [U] / [B]), sonuç (✓ / ✕ / ölçülemedi / bilgi).
+  - [ ] Telemetri kopması bir [Ş] kriterinin ölçümünü engellediyse o kriter "ölçülemedi" olur (O4).
   - [ ] Karar yalnızca [Ş] ve [U] kriterlerinden çıkar; [B] değerleri kararı etkilemez.
-  - [ ] G4'te adımlar sırayla değerlendirilir; her adımın zamanı rapora yazılır.
-  - [ ] Yük durumu: "Testi Bitir"den sonra, karar verilmeden önce kullanıcı "Kutu robotta / Kutu düştü" seçer. Seçim zorunludur, raporda **"kullanıcı beyanı"** olarak etiketlenir ve kayıt mühürlendikten sonra değiştirilemez. "Kutu düştü" seçilirse karar Kaldı olur.
+  - [ ] G4'te A2, A3 (sırası serbest) → A4 → A5 sırası denetlenir; her adımın zamanı rapora yazılır.
+  - [ ] Yük durumu **otomatik** (kutu işaretçisi, T9). Kutu işaretçisi 2 s'den uzun görünmediyse durum "belirsiz" olur; test sonunda kullanıcı "Kutu robotta / Kutu düştü" seçer, seçim raporda **kullanıcı beyanı** olarak etiketlenir, mühürden sonra değiştirilemez.
   - [ ] Her eşik `spec_config.dart`'ta; [U] eşikleri tek yerden değiştirilebilir.
-  - [ ] Her görev için geçti/kaldı sınır değerlerini kapsayan birim testleri (ör. G2: 0,79 / 0,80 / 1,20 / 1,21 m; G3: Δ = 5,0 / 5,1 s; G1: 29,9 / 30,0 s).
+  - [ ] `docs/test-plans/task-criteria-scenarios.md`'deki senaryoların tamamı birim testi olarak geçer (sınır değerler dahil: G2 0,79 / 0,80 / 1,20 / 1,21 m; G3 Δ 5,0 / 5,1 s; G1 29,9 / 30,0 s; T10 44,9 / 45,0°).
 - **Bağımlılık:** MD-4, MD-8, MD-9
-- **Karar (Sena, 23.11.2026):** Taşınan eşyanın durumu test sonunda kullanıcı tarafından işaretlenir.
+- **Kararlar (Sena, 23.11.2026):** Kutu durumu kutu işaretçisiyle otomatik (önceki "kullanıcı işaretler" kararının yerine); yön açısı telemetriden; şarj başlangıcı olay mesajından; şartnameden sıkı eşikler yalnız bilgi.
+- **Bağımlılık (ek):** MD-16; elektronik ekibinin protokol v0.2'yi uygulaması.
 
 ### MD-11 Değiştirilemez test kaydı ve rapor
 - **Durum:** Tasarlandı
@@ -183,7 +193,9 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
 - **Kabul kriterleri:**
-  - [ ] Her görev için bitiş koşulu tanımlı (ör. Statik Denge'de 30 s dolunca; Şarj'da `charging=true` olunca; Yönlendirme'de robot 3 s durunca).
+  - [ ] Otomatik bitiş ve zaman aşımları `docs/task-criteria.md` v2'deki tabloya göre: G1 32 s; G2 hareketten sonra 3 s hareketsiz, 60 s zaman aşımı; G3 varış + şarj olayı, 60 s; G4 A5, 300 s.
+  - [ ] Zaman aşımında sonuç Kaldı, neden "zaman aşımı" olarak rapora yazılır.
+  - [ ] G2'de robot hareket etmeden otomatik bitiş olmaz (hareket başladı, T2, şartı).
   - [ ] Elle "Testi Bitir" her zaman mümkün.
 - **Bağımlılık:** MD-10
 
@@ -207,3 +219,16 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Uygulama adı "CDTP Değerlendirme" (Android etiketi, iOS görünen ad) — MD-1 incelemesi Ö6.
   - [ ] Final öncesi Flutter sürümü CI'da sabitlenir ve `pubspec.yaml` SDK alt sınırı gerçek sürüme çekilir (şartname 4.1 dondurma) — MD-1 incelemesi Ö4.
 - **Bağımlılık:** MD-1
+
+### MD-16 Sahte robot: protokol v0.2
+- **Durum:** Onaylı
+- **Öncelik:** P0
+- **Şartname:** Ö4-1, G3 (Ö3-3 ölçümü)
+- **Hikâye:** Geliştirici ve tester olarak sahte robotun protokol v0.2'yi (yön açısı, anında şarj olayı, saat eşlemesi) uygulamasını istiyorum, böylece kriterler v2'yi robot olmadan test edebilelim.
+- **Kabul kriterleri:**
+  - [ ] Telemetride `yaw_deg`; yeni senaryo `turn` (90° dönüş) ve `drive` (ileri 1 m, dur).
+  - [ ] `charging` değiştiği anda `event` (`charging_started` / `charging_stopped`) mesajı, doğru `t_ms` ile.
+  - [ ] `pong` içinde `robot_t_ms`.
+  - [ ] Mevcut 17 test ve yeni testler geçer.
+- **Bağımlılık:** MD-2
+- **Not:** Sena'nın 23.11.2026 kararlarından doğdu (kriterler v2).

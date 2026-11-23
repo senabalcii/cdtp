@@ -40,7 +40,7 @@ Bu dosya yalnız mobil uygulamayı ilgilendiren kısımları özetler. Çelişki
 4. Her test **video veya zaman damgalı kayıtla otomatik rapor** üretir; sonuç sonradan elle "geçti" yapılamaz.
 
 ## Ö5 – Bütünleşik görev (20 puan)
-4 bağımsız tekrar; her tekrarın tam sayılması için **mobil uygulamanın sonuç kaydı üretmesi** gerekir. → Uygulama arka arkaya 4 testi sorunsuz kaydetmeli.
+4 bağımsız tekrar. Puanlanan sıra: robot ilaç kutusuyla başlar → eldiven komutlarıyla **hedef noktaya gider** → **kutuyu düşürmeden 5 s bekler** → şarj istasyonuna yönelir → insan müdahalesi olmadan şarjı başlatır → mobil uygulama sonuç kaydı üretir. (Not: 5.3'teki önerilen görev farklı sırada, başta 5 s denge ile başlar.) Her tekrarın tam sayılması için **mobil uygulamanın sonuç kaydı üretmesi** gerekir. → Uygulama arka arkaya 4 testi sorunsuz kaydetmeli.
 
 ## Diğer ilgili kurallar
 - Kabul testinde robota **telefondan manuel komut verilemez** (5.1). Uygulamada sürüş kontrolü olmamalı ya da testte kapalı olmalı.

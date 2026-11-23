@@ -17,4 +17,4 @@
 5. **Testi Başlat** (alt sabit, 64 dp, primary). Pasifse altında neden: "Robot bağlı değil" / "Görev seçin" / "Kalibrasyon gerekli".
 
 ## Durumlar
-- Kalibrasyon yokken Başlat'a basılırsa uyarı diyalogu: "Kalibrasyon yapılmadı, mesafe ölçülemez. Yine de başlat?" (yalnız Statik Denge ve Şarj Etme için izin verilir).
+- Kalibrasyon yokken: **Statik Denge** başlatılabilir (karar kameraya dayanmaz; uyarı: "Kamera ölçümleri (uzaklaşma) raporda yer almayacak"). Diğer üç görevde Başlat pasif, neden: "Kalibrasyon gerekli".
