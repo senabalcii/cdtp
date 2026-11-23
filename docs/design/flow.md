@@ -1,12 +1,13 @@
 # Ekran Akışı
 
-Durum: **Revizyon 2 – Sena onayı bekliyor** (S4 dikey, görev kriterleri ekranlarda)
+Durum: **Revizyon 3 – Sena onayı bekliyor** (S4 dikey, görev kriterleri S2b / S4 / S6'da)
 
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 
 ```
 [S1 Bağlantı] ──bağlandı──▶ [S2 Ana Panel / Görev Seçimi] ──Kalibre et──▶ [S3 Kalibrasyon] ──▶ S2
                                    │
+                                   ├──Geçme kriterleri──▶ [S2b Görev Kriterleri] ──Bu görevle başlat──▶ S4
                                    ├──Görev seç + Testi Başlat──▶ [S4 Canlı Test]
                                    │                                   │
                                    │                     Testi Bitir (basılı tut)
@@ -31,6 +32,7 @@ Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNH
 |---|---|---|
 | S1 Bağlantı | `screens/s1-connection.md` | MD-3 |
 | S2 Ana Panel / Görev Seçimi | `screens/s2-dashboard.md` | MD-4, MD-5 |
+| S2b Görev Kriterleri | `screens/s2b-task-criteria.md` | MD-5, MD-10 |
 | S3 Kalibrasyon | `screens/s3-calibration.md` | MD-7 |
 | S4 Canlı Test | `screens/s4-live-test.md` | MD-5, MD-6, MD-8, MD-9, MD-13 |
 | S5 Yük Durumu | `screens/s5-payload.md` | MD-10 |
