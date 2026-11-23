@@ -26,3 +26,8 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 - **Bağlam:** Robot donanımı dönem ortasına kadar hazır olmayacak.
 - **Karar:** `tools/mock_robot/` altında protokolü birebir uygulayan bir sahte WebSocket sunucusu (Python). Senaryolar: normal, kopma, bozuk veri, şarj başlangıcı, yüksek eğim.
 - **Sonuç:** Tüm bağlantı testleri ve demo bu sunucu ile robot olmadan yapılabilir; elektronik ekibine de referans uygulama olur.
+
+## ADR-006 Material kütüphanesi: `material_ui` paketi
+- **Bağlam:** Flutter 3.47'den itibaren `package:flutter/material.dart` kullanımdan kaldırıldı (deprecated); Material bileşenleri ayrı `material_ui` paketine taşındı. `flutter analyze` bu uyarılarla başarısız oluyor.
+- **Karar:** Tüm içe aktarmalar `package:material_ui/material_ui.dart`; yerelleştirme `GlobalMaterialLocalizations.delegates` (material_ui) ile. `flutter_localizations` doğrudan kullanılmıyor.
+- **Sonuç:** Yeni kod `package:flutter/material.dart` içe aktarmaz. Eski içe aktarma kullanan bir üçüncü parti paket gerekirse `MaterialUiCompatibilityBridge` değerlendirilir.
