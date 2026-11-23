@@ -7,7 +7,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 
 | ID | Başlık | Öncelik | Şartname | Durum |
 |---|---|---|---|---|
-| MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Onaylı |
+| MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Bitti |
 | MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Bitti |
 | MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Onaylı |
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Onaylı |
@@ -29,7 +29,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 ---
 
 ### MD-1 Proje iskeleti ve şartname yapılandırması
-- **Durum:** Onaylı
+- **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Altyapı
 - **Hikâye:** Geliştirici olarak çalışan bir Flutter iskeleti ve tek yerde toplanmış şartname eşikleri istiyorum, böylece tüm özellikler aynı temelde ve aynı sayılarla geliştirilsin.
@@ -204,4 +204,6 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Kabul kriterleri:**
   - [ ] Her `main` güncellemesinde Android APK GitHub Actions ile üretilir ve indirilebilir.
   - [ ] iOS için kurulum yolu belgelenir (Mac ile yerel kurulum veya TestFlight).
+  - [ ] Uygulama adı "CDTP Değerlendirme" (Android etiketi, iOS görünen ad) — MD-1 incelemesi Ö6.
+  - [ ] Final öncesi Flutter sürümü CI'da sabitlenir ve `pubspec.yaml` SDK alt sınırı gerçek sürüme çekilir (şartname 4.1 dondurma) — MD-1 incelemesi Ö4.
 - **Bağımlılık:** MD-1
