@@ -40,6 +40,7 @@ class LinkMonitor {
   final ListQueue<DateTime> _arrivals = ListQueue<DateTime>();
   DateTime? _lastTelemetryAt;
   DateTime? _connectedAt;
+  DateTime? _sessionStartAt;
   bool _telemetrySinceConnect = false;
   int? _lastSeq;
 
@@ -61,6 +62,22 @@ class LinkMonitor {
   Duration get longestGap => _longestGap;
 
   DateTime? get lastTelemetryAt => _lastTelemetryAt;
+
+  /// The user started a new connection session at [at] (pressed "Bağlan").
+  /// Forgets everything from earlier sessions, so time spent disconnected by
+  /// the user is not counted as lost messages or dropouts.
+  void startSession(DateTime at) {
+    _arrivals.clear();
+    _lastTelemetryAt = null;
+    _connectedAt = null;
+    _telemetrySinceConnect = false;
+    _lastSeq = null;
+    _lostCount = 0;
+    _malformedCount = 0;
+    _dropouts = 0;
+    _longestGap = Duration.zero;
+    _sessionStartAt = at;
+  }
 
   /// A socket was (re)opened at [at]. Silence is measured from here until the
   /// first telemetry arrives. Sequence tracking continues, because the robot
@@ -105,7 +122,9 @@ class LinkMonitor {
   /// A reconnect does not reset this: after "Koptu" the status stays "Koptu"
   /// until telemetry arrives again, so the user sees the dropout.
   LinkStatus statusAt(DateTime now) {
-    final DateTime? since = _lastTelemetryAt ?? _connectedAt;
+    // Without any telemetry yet, silence counts from the session start, so a
+    // robot that never sends valid data stays "Koptu" across reconnects.
+    final DateTime? since = _lastTelemetryAt ?? _sessionStartAt ?? _connectedAt;
     if (since == null) {
       return LinkStatus.connecting;
     }
@@ -133,6 +152,11 @@ class LinkMonitor {
   /// Measured telemetry rate over the last [rateWindow], or null with fewer
   /// than two messages.
   double? rateHzAt(DateTime now) {
+    final DateTime? last = _lastTelemetryAt;
+    if (last == null || now.difference(last) > lostAfter) {
+      // No current rate while the data has stopped.
+      return null;
+    }
     _prune(now);
     if (_arrivals.length < 2) {
       return null;

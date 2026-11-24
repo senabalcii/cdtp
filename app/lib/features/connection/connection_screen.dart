@@ -62,8 +62,8 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
           listenable: _link,
           builder: (BuildContext context, Widget? _) {
             final LinkStatus status = _link.status;
-            final bool usable =
-                status == LinkStatus.connected || status == LinkStatus.weak;
+            // "Devam" only with a healthy link (s1-connection.md).
+            final bool usable = status == LinkStatus.connected;
             return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) =>
                   SingleChildScrollView(

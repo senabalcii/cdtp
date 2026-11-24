@@ -32,9 +32,10 @@ Future<RobotConnection> connectWebSocket(Uri uri) async {
 
 class _WebSocketRobotConnection implements RobotConnection {
   _WebSocketRobotConnection(this._channel)
+      // Binary frames are not part of the protocol; pass them on as an empty
+      // string so they are counted as malformed instead of silently dropped.
       : incoming = _channel.stream
-            .where((Object? frame) => frame is String)
-            .cast<String>();
+            .map((Object? frame) => frame is String ? frame : '');
 
   final WebSocketChannel _channel;
 

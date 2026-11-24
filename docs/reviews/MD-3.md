@@ -73,3 +73,15 @@ iOS 14+ yerel ağdaki cihaza bağlanırken izin sorar; `NSLocalNetworkUsageDescr
 
 ## Sonuç
 Bağlantı katmanı genel olarak dikkatli yazılmış: yarışlar nesil sayacıyla doğru kapatılmış, zamanlayıcı sızıntısı yok, eşikler katı ve yapılandırmadan, yalnız `ping` gönderilebiliyor. Z1 (yeniden bağlanmada yanlış durum/sayaçlar) ve Z2 (release'te ağ izni) düzeltilince birleştirilebilir.
+
+## Developer yanıtı
+- **Z1 giderildi:** Kullanıcı yeni oturum başlatınca (`connect`, önceki durum "bağlı değil") `LinkMonitor.startSession` tüm sayaçları ve zamanları sıfırlıyor; `hello`, son telemetri, son olay ve saat eşlemesi de temizleniyor. Otomatik yeniden bağlanma davranışı değişmedi. Skip'li 2 Z1 testi açıldı.
+- **Z2 giderildi:** `INTERNET` izni ana `AndroidManifest.xml`'de (release dahil).
+- **Ö1:** Veri 2 s'den uzun kesilince Hz gösterilmiyor ("—").
+- **Ö2:** Hiç geçerli telemetri gelmezse sessizlik oturum başlangıcından sayılıyor; durum yeniden bağlanmalarda "Koptu"da kalıyor. Skip'li test açıldı.
+- **Ö3:** "Devam" yalnız "Bağlı"da etkin.
+- **Ö5:** `seq` geriye giderse (robot yeniden başladı) saat eşlemesi sıfırlanıyor.
+- **Ö6:** İkili çerçeveler bozuk mesaj sayılıyor.
+- **Ö7:** Port 1–65535 dışıysa adres geçersiz.
+- **Ö8:** iOS `NSLocalNetworkUsageDescription` eklendi.
+- **Ö4 (tasarım sapmaları), Ö9 (CI bildirim sınırı, girinti):** bırakıldı; Ö4 S1'in tam tasarımı MD-4 ile ekranlar yenilenirken ele alınacak.

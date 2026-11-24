@@ -32,6 +32,9 @@ Uri? parseRobotAddress(String input) {
   if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9.\-]*$').hasMatch(uri.host)) {
     return null;
   }
+  if (uri.hasPort && (uri.port < 1 || uri.port > 65535)) {
+    return null;
+  }
   return uri.replace(
     port: uri.hasPort ? uri.port : RobotConfig.defaultPort,
     path: (uri.path.isEmpty || uri.path == '/') ? RobotConfig.path : uri.path,

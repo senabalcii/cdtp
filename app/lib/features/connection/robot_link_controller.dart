@@ -88,6 +88,14 @@ class RobotLinkController extends ChangeNotifier {
     _address = uri;
     addressText = input.trim();
     _errorText = null;
+    if (!_wanted) {
+      // New session started by the user: forget the previous one.
+      monitor.startSession(_now());
+      clockSync.reset();
+      _hello = null;
+      _lastTelemetry = null;
+      _lastEvent = null;
+    }
     _wanted = true;
     unawaited(_store.save(addressText));
     _tickTimer ??= Timer.periodic(RobotConfig.statusTick, (_) => _evaluate());
@@ -177,6 +185,11 @@ class RobotLinkController extends ChangeNotifier {
         }
         _hello = hello;
       case final TelemetryMessage telemetry:
+        final int? previousSeq = _lastTelemetry?.seq;
+        if (previousSeq != null && telemetry.seq <= previousSeq) {
+          // seq went backwards: the robot restarted, its clock too.
+          clockSync.reset();
+        }
         monitor.onTelemetry(telemetry.seq, now);
         _lastTelemetry = telemetry;
       case final RobotEventMessage event:

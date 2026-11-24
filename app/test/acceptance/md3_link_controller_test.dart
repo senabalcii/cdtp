@@ -271,10 +271,7 @@ void main() {
         expect(sampled, everyElement(LinkStatus.lost));
         c.dispose();
       });
-    },
-        skip: 'İnceleme Ö2: hiç geçerli telemetri gelmeyen bağlantıda durum '
-            'Bağlanıyor/Zayıf/Koptu arasında dönüyor (link_monitor.dart:108, '
-            'robot_link_controller.dart:225). Düzeltilince skip kaldırılır.');
+    });
   });
 
   group('K3 automatic reconnect', () {
@@ -600,9 +597,7 @@ void main() {
         expect(c.status, LinkStatus.connecting);
         c.dispose();
       });
-    },
-        skip: 'İnceleme Z1: disconnect() LinkMonitor durumunu sıfırlamıyor; '
-            'yeniden Bağlan anında Koptu görünüyor. Düzeltilince skip kaldırılır.');
+    });
 
     test('messages the robot sent while the user was disconnected are not '
         'counted as lost, and no dropout is recorded', () {
@@ -625,9 +620,6 @@ void main() {
         expect(c.monitor.dropouts, 0);
         c.dispose();
       });
-    },
-        skip: 'İnceleme Z1: disconnect() LinkMonitor sayaçlarını sıfırlamıyor; '
-            'kullanıcının kestiği sürede gelmeyen mesajlar kayıp sayılıyor. '
-            'Düzeltilince skip kaldırılır.');
+    });
   });
 }
