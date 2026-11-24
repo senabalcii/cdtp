@@ -3,7 +3,6 @@
 // Runs only when the mock robot URLs are given (CI starts the servers):
 //   MOCK_ROBOT_DROPOUT_URL=ws://127.0.0.1:8765/telemetry  (--scenario dropout)
 //   MOCK_ROBOT_NORMAL_URL=ws://127.0.0.1:8766/telemetry   (--scenario normal)
-import 'dart:async';
 import 'dart:io';
 
 import 'package:cdtp_app/data/robot/address_store.dart';
