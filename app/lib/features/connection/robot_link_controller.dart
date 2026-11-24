@@ -242,9 +242,13 @@ class RobotLinkController extends ChangeNotifier {
     final RobotConnection? connection = _connection;
     _subscription = null;
     _connection = null;
-    await subscription?.cancel();
+    // Start closing the socket right away; do not wait for the subscription
+    // to finish cancelling first.
+    final Future<void>? closing = connection?.close();
+    final Future<void>? cancelling = subscription?.cancel();
     try {
-      await connection?.close();
+      await closing;
+      await cancelling;
     } catch (_) {
       // Already closed.
     }
