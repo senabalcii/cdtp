@@ -101,8 +101,8 @@ class RobotLinkController extends ChangeNotifier {
     _wanted = false;
     _generation++;
     _cancelTimers();
-    await _closeConnection();
     _setStatus(LinkStatus.disconnected);
+    await _closeConnection();
   }
 
   void _open() {

@@ -29,7 +29,7 @@ Uri? parseRobotAddress(String input) {
   if (uri == null || (uri.scheme != 'ws' && uri.scheme != 'wss')) {
     return null;
   }
-  if (uri.host.isEmpty || uri.host.contains(' ')) {
+  if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9.\-]*$').hasMatch(uri.host)) {
     return null;
   }
   return uri.replace(
