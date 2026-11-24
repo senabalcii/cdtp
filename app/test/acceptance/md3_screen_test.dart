@@ -207,6 +207,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await pumpApp(tester);
+    expect(tester.takeException(), isNull);
+    // The content is taller than this screen: scroll to the button first.
+    await tester.ensureVisible(find.byKey(const Key('primaryButton')));
+    await tester.pump();
     await tapConnect(tester);
     robot.last
       ..hello()
