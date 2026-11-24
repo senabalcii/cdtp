@@ -597,9 +597,7 @@ void main() {
         expect(c.status, LinkStatus.connecting);
         c.dispose();
       });
-    },
-        skip: 'İnceleme Z1: disconnect() LinkMonitor durumunu sıfırlamıyor; '
-            'yeniden Bağlan anında Koptu görünüyor. Düzeltilince skip kaldırılır.');
+    });
 
     test('messages the robot sent while the user was disconnected are not '
         'counted as lost, and no dropout is recorded', () {
@@ -622,9 +620,6 @@ void main() {
         expect(c.monitor.dropouts, 0);
         c.dispose();
       });
-    },
-        skip: 'İnceleme Z1: disconnect() LinkMonitor sayaçlarını sıfırlamıyor; '
-            'kullanıcının kestiği sürede gelmeyen mesajlar kayıp sayılıyor. '
-            'Düzeltilince skip kaldırılır.');
+    });
   });
 }
