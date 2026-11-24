@@ -2,10 +2,10 @@ name: app
 
 on:
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "tools/mock_robot/**", ".github/workflows/app.yml"]
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "tools/mock_robot/**", ".github/workflows/app.yml"]
 
 permissions:
   contents: read
@@ -36,8 +36,33 @@ jobs:
       - run: flutter pub get
       - name: flutter analyze
         run: flutter analyze 2>&1 | tee ../analyze.log; exit ${PIPESTATUS[0]}
+      # Integration tests (test/integration) talk to the real mock robot.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start mock robots
+        working-directory: tools/mock_robot
+        run: |
+          pip install -r requirements.txt
+          python mock_robot.py --host 127.0.0.1 --port 8765 --scenario dropout > ../../dropout.log 2>&1 &
+          python mock_robot.py --host 127.0.0.1 --port 8766 --scenario normal > ../../normal.log 2>&1 &
+          sleep 2
       - name: flutter test
+        env:
+          MOCK_ROBOT_DROPOUT_URL: ws://127.0.0.1:8765/telemetry
+          MOCK_ROBOT_NORMAL_URL: ws://127.0.0.1:8766/telemetry
         run: flutter test --reporter expanded 2>&1 | tee ../test.log; exit ${PIPESTATUS[0]}
+      - name: Report integration test results
+        if: always()
+        working-directory: .
+        run: |
+          [ -f test.log ] || exit 0
+          grep -E "integration/.*(MD-[0-9]+:)" test.log | sed -E 's/^[0-9:]+ //' | tail -n 6 | while IFS= read -r line; do
+            echo "::notice title=integration::${line//%/%25}"
+          done
+          grep -E "^[0-9:]+ \+[0-9]+.*All tests passed|Some tests failed" test.log | tail -n 1 | while IFS= read -r line; do
+            echo "::notice title=summary::${line//%/%25}"
+          done
       # The cloud workspace cannot read Actions logs, only check-run
       # annotations, so surface the failing output as annotations.
       - name: Report failures as annotations
@@ -46,7 +71,7 @@ jobs:
         run: |
           for f in analyze.log test.log; do
             [ -f "$f" ] || continue
-            grep -E "error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" \
+            grep -E "\[E\]|DEBUG|error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" | grep -v "^00:.*: [A-Z].*[a-z]$" \
               | head -40 | while IFS= read -r line; do
                 echo "::error title=$f::${line//%/%25}"
               done

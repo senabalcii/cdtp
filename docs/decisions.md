@@ -31,3 +31,8 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 - **Bağlam:** Flutter 3.47'den itibaren `package:flutter/material.dart` kullanımdan kaldırıldı (deprecated); Material bileşenleri ayrı `material_ui` paketine taşındı. `flutter analyze` bu uyarılarla başarısız oluyor.
 - **Karar:** Tüm içe aktarmalar `package:material_ui/material_ui.dart`; yerelleştirme `GlobalMaterialLocalizations.delegates` (material_ui) ile. `flutter_localizations` doğrudan kullanılmıyor.
 - **Sonuç:** Yeni kod `package:flutter/material.dart` içe aktarmaz. Eski içe aktarma kullanan bir üçüncü parti paket gerekirse `MaterialUiCompatibilityBridge` değerlendirilir.
+
+## ADR-007 Robot bağlantı katmanı ve durum yönetimi
+- **Bağlam:** MD-3 ile ilk canlı durum (bağlantı) geldi; ileride telemetri, kamera ve değerlendirme aynı durumu paylaşacak.
+- **Karar:** Ek durum yönetimi paketi yok; `ChangeNotifier` + `ListenableBuilder`. Protokol ayrıştırma (`data/robot/robot_messages.dart`), bağlantı izleme (`domain/link/link_monitor.dart`) ve saat eşleme (`domain/link/clock_sync.dart`) saf Dart; zaman dışarıdan verilir. Zaman kaynağı `package:clock` (testlerde `fake_async` ile kontrol edilir). WebSocket için `web_socket_channel`, adres için `shared_preferences`.
+- **Sonuç:** Uygulamanın gönderebildiği tek mesaj `ping` (`OutgoingMessages`); hareket komutu API'de yok (şartname 5.1). Bağlantı "Koptu" olduğunda yeni bir soket açılır ama durum, veri gelene kadar "Koptu" kalır. Entegrasyon testleri CI'da gerçek sahte robota bağlanır.
