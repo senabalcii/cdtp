@@ -52,6 +52,17 @@ jobs:
           MOCK_ROBOT_DROPOUT_URL: ws://127.0.0.1:8765/telemetry
           MOCK_ROBOT_NORMAL_URL: ws://127.0.0.1:8766/telemetry
         run: flutter test --reporter expanded 2>&1 | tee ../test.log; exit ${PIPESTATUS[0]}
+      - name: Report integration test results
+        if: always()
+        working-directory: .
+        run: |
+          [ -f test.log ] || exit 0
+          grep -E "integration/.*(MD-[0-9]+:)" test.log | sed -E 's/^[0-9:]+ //' | tail -n 6 | while IFS= read -r line; do
+            echo "::notice title=integration::${line//%/%25}"
+          done
+          grep -E "^[0-9:]+ \+[0-9]+.*All tests passed|Some tests failed" test.log | tail -n 1 | while IFS= read -r line; do
+            echo "::notice title=summary::${line//%/%25}"
+          done
       # The cloud workspace cannot read Actions logs, only check-run
       # annotations, so surface the failing output as annotations.
       - name: Report failures as annotations
