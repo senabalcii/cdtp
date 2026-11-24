@@ -23,12 +23,19 @@ void main() {
     );
     await tester.pumpWidget(
         CdtpApp(themeMode: ThemeMode.light, linkController: link));
-    await tester.pump();
+    await deliver(tester);
   }
 
   Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     link.dispose();
+  }
+
+  /// Stream events reach the controller in a microtask after the frame of a
+  /// bare pump(), so pump once more to draw what they changed.
+  Future<void> deliver(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump();
   }
 
   String statusText(WidgetTester tester) =>
@@ -51,7 +58,7 @@ void main() {
     expect(find.text('Bağlan'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('primaryButton')));
-    await tester.pump();
+    await deliver(tester);
     expect(robot.uris.single.toString(), 'ws://10.0.0.7:8765/telemetry');
     expect(statusText(tester), 'Bağlanıyor…');
     expect(find.text('Bağlanıyor…'), findsNWidgets(2)); // badge + button
@@ -59,19 +66,16 @@ void main() {
     robot.last
       ..hello()
       ..telemetry(1);
-    await tester.pump();
+    await deliver(tester);
     await tester.pump(const Duration(seconds: 1));
     robot.last.telemetry(2);
-    await tester.pump();
+    await deliver(tester);
 
     expect(statusText(tester), 'Bağlı');
     expect(find.text('team-07'), findsOneWidget);
     expect(find.text('0.3.1'), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('rateValue'))).data,
-        '1,0 Hz',
-        reason: 'DEBUG lastTelemetryAt=${link.monitor.lastTelemetryAt} '
-            'bindingNow=${tester.binding.clock.now()} rate=${link.rateHz} '
-            'seq=${link.lastTelemetry?.seq}');
+        '1,0 Hz');
     expect(tester.widget<Text>(find.byKey(const Key('lostValue'))).data, '0');
     expect(find.text('Devam'), findsOneWidget);
 
@@ -85,9 +89,9 @@ void main() {
       (WidgetTester tester) async {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('primaryButton')));
-    await tester.pump();
+    await deliver(tester);
     robot.last.telemetry(1);
-    await tester.pump();
+    await deliver(tester);
     expect(statusText(tester), 'Bağlı');
 
     await tester.pump(const Duration(milliseconds: 1600));
@@ -96,9 +100,9 @@ void main() {
     expect(statusText(tester), 'Koptu');
     expect(find.text('Devam'), findsNothing);
 
-    await tester.pump();
+    await deliver(tester);
     robot.last.telemetry(4);
-    await tester.pump();
+    await deliver(tester);
     expect(statusText(tester), 'Bağlı');
     expect(tester.widget<Text>(find.byKey(const Key('lostValue'))).data, '2');
     await finish(tester);
@@ -109,7 +113,7 @@ void main() {
     await pumpApp(tester);
     await tester.enterText(find.byKey(const Key('addressField')), '   ');
     await tester.tap(find.byKey(const Key('primaryButton')));
-    await tester.pump();
+    await deliver(tester);
     expect(find.textContaining('Geçersiz adres'), findsOneWidget);
     expect(robot.attempts, 0);
     await finish(tester);
@@ -119,11 +123,11 @@ void main() {
       (WidgetTester tester) async {
     await pumpApp(tester);
     await tester.tap(find.byKey(const Key('primaryButton')));
-    await tester.pump();
+    await deliver(tester);
     robot.last.telemetry(1);
-    await tester.pump();
+    await deliver(tester);
     await tester.tap(find.text('Bağlantıyı kes'));
-    await tester.pump();
+    await deliver(tester);
     expect(find.text('Bağlan'), findsOneWidget);
     expect(find.byKey(const Key('statusCard')), findsNothing);
     expect(robot.last.closed, isTrue);
