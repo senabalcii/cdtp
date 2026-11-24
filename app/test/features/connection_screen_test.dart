@@ -14,6 +14,13 @@ void main() {
     robot = FakeRobot();
   });
 
+  /// Stream events reach the controller in a microtask after the frame of a
+  /// bare pump(), so pump once more to draw what they changed.
+  Future<void> deliver(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump();
+  }
+
   Future<void> pumpApp(WidgetTester tester) async {
     // The test binding's clock follows tester.pump(duration).
     link = RobotLinkController(
@@ -29,13 +36,6 @@ void main() {
   Future<void> finish(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     link.dispose();
-  }
-
-  /// Stream events reach the controller in a microtask after the frame of a
-  /// bare pump(), so pump once more to draw what they changed.
-  Future<void> deliver(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump();
   }
 
   String statusText(WidgetTester tester) =>
