@@ -273,8 +273,8 @@ void main() {
       });
     },
         skip: 'İnceleme Ö2: hiç geçerli telemetri gelmeyen bağlantıda durum '
-            'Bağlanıyor/Zayıf/Koptu arasında dönüyor (link_monitor.dart:174, '
-            'robot_link_controller.dart:446). Düzeltilince skip kaldırılır.');
+            'Bağlanıyor/Zayıf/Koptu arasında dönüyor (link_monitor.dart:108, '
+            'robot_link_controller.dart:225). Düzeltilince skip kaldırılır.');
   });
 
   group('K3 automatic reconnect', () {
