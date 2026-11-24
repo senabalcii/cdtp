@@ -14,13 +14,13 @@ void main() {
     expect(Localizations.localeOf(context), const Locale('tr'));
   });
 
-  testWidgets('connect button is disabled until MD-3 adds the robot client',
+  testWidgets('connect button is enabled (MD-3 added the robot client)',
       (WidgetTester tester) async {
     await tester.pumpWidget(const CdtpApp(themeMode: ThemeMode.light));
 
     final FilledButton button =
         tester.widget<FilledButton>(find.byType(FilledButton));
-    expect(button.onPressed, isNull);
+    expect(button.onPressed, isNotNull);
   });
 
   testWidgets('dark theme renders', (WidgetTester tester) async {

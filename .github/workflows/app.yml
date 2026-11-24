@@ -2,10 +2,10 @@ name: app
 
 on:
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "tools/mock_robot/**", ".github/workflows/app.yml"]
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/app.yml"]
+    paths: ["app/**", "tools/mock_robot/**", ".github/workflows/app.yml"]
 
 permissions:
   contents: read
@@ -36,7 +36,21 @@ jobs:
       - run: flutter pub get
       - name: flutter analyze
         run: flutter analyze 2>&1 | tee ../analyze.log; exit ${PIPESTATUS[0]}
+      # Integration tests (test/integration) talk to the real mock robot.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start mock robots
+        working-directory: tools/mock_robot
+        run: |
+          pip install -r requirements.txt
+          python mock_robot.py --host 127.0.0.1 --port 8765 --scenario dropout > ../../dropout.log 2>&1 &
+          python mock_robot.py --host 127.0.0.1 --port 8766 --scenario normal > ../../normal.log 2>&1 &
+          sleep 2
       - name: flutter test
+        env:
+          MOCK_ROBOT_DROPOUT_URL: ws://127.0.0.1:8765/telemetry
+          MOCK_ROBOT_NORMAL_URL: ws://127.0.0.1:8766/telemetry
         run: flutter test --reporter expanded 2>&1 | tee ../test.log; exit ${PIPESTATUS[0]}
       # The cloud workspace cannot read Actions logs, only check-run
       # annotations, so surface the failing output as annotations.

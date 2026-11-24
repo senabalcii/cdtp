@@ -1,0 +1,51 @@
+import 'dart:async';
+
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../core/robot_config.dart';
+
+/// An open link to the robot. The app only sends text produced by
+/// `OutgoingMessages` (ping); there is no way to send motion commands.
+abstract class RobotConnection {
+  /// Text frames from the robot. Completes when the connection closes.
+  Stream<String> get incoming;
+
+  void sendText(String text);
+
+  Future<void> close();
+}
+
+/// Opens a connection to [uri] or throws.
+typedef RobotConnector = Future<RobotConnection> Function(Uri uri);
+
+/// Default connector: WebSocket over Wi-Fi (ADR-002).
+Future<RobotConnection> connectWebSocket(Uri uri) async {
+  final WebSocketChannel channel = WebSocketChannel.connect(uri);
+  try {
+    await channel.ready.timeout(RobotConfig.connectTimeout);
+  } catch (_) {
+    unawaited(channel.sink.close());
+    rethrow;
+  }
+  return _WebSocketRobotConnection(channel);
+}
+
+class _WebSocketRobotConnection implements RobotConnection {
+  _WebSocketRobotConnection(this._channel)
+      : incoming = _channel.stream
+            .where((Object? frame) => frame is String)
+            .cast<String>();
+
+  final WebSocketChannel _channel;
+
+  @override
+  final Stream<String> incoming;
+
+  @override
+  void sendText(String text) => _channel.sink.add(text);
+
+  @override
+  Future<void> close() async {
+    await _channel.sink.close();
+  }
+}
