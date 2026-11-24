@@ -60,7 +60,7 @@ jobs:
         run: |
           for f in analyze.log test.log; do
             [ -f "$f" ] || continue
-            grep -E "error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" \
+            grep -E "\[E\]|DEBUG|error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" | grep -v "^00:.*: [A-Z].*[a-z]$" \
               | head -40 | while IFS= read -r line; do
                 echo "::error title=$f::${line//%/%25}"
               done

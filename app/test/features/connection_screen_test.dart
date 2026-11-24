@@ -68,7 +68,10 @@ void main() {
     expect(find.text('team-07'), findsOneWidget);
     expect(find.text('0.3.1'), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('rateValue'))).data,
-        '1,0 Hz');
+        '1,0 Hz',
+        reason: 'DEBUG lastTelemetryAt=${link.monitor.lastTelemetryAt} '
+            'bindingNow=${tester.binding.clock.now()} rate=${link.rateHz} '
+            'seq=${link.lastTelemetry?.seq}');
     expect(tester.widget<Text>(find.byKey(const Key('lostValue'))).data, '0');
     expect(find.text('Devam'), findsOneWidget);
 
