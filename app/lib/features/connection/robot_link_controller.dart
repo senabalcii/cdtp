@@ -20,12 +20,18 @@ class RobotLinkController extends ChangeNotifier {
     AddressStore? store,
     LinkMonitor? monitor,
     ClockSync? clockSync,
+    DateTime Function()? now,
   })  : _connector = connector ?? connectWebSocket,
+        _now = now ?? (() => clock.now()),
         _store = store ?? const SharedPreferencesAddressStore(),
         monitor = monitor ?? LinkMonitor(),
         clockSync = clockSync ?? ClockSync();
 
   final RobotConnector _connector;
+
+  /// Time source; `package:clock` by default. Widget tests pass the test
+  /// binding's clock, which follows `tester.pump`.
+  final DateTime Function() _now;
   final AddressStore _store;
   final LinkMonitor monitor;
   final ClockSync clockSync;
@@ -60,7 +66,7 @@ class RobotLinkController extends ChangeNotifier {
   bool get isActive => _wanted;
 
   /// Telemetry rate over the last 10 s, or null before two messages.
-  double? get rateHz => monitor.rateHzAt(clock.now());
+  double? get rateHz => monitor.rateHzAt(_now());
 
   /// Loads the address used last time into [addressText].
   Future<void> loadSavedAddress() async {
@@ -111,7 +117,7 @@ class RobotLinkController extends ChangeNotifier {
         return;
       }
       _connection = connection;
-      monitor.onConnected(clock.now());
+      monitor.onConnected(_now());
       _errorText = null;
       _subscription = connection.incoming.listen(
         _onFrame,
@@ -155,7 +161,7 @@ class RobotLinkController extends ChangeNotifier {
   }
 
   void _onFrame(String raw) {
-    final DateTime now = clock.now();
+    final DateTime now = _now();
     final RobotMessage message;
     try {
       message = parseRobotMessage(raw);
@@ -198,7 +204,7 @@ class RobotLinkController extends ChangeNotifier {
     }
     try {
       connection.sendText(
-          OutgoingMessages.ping(clock.now().millisecondsSinceEpoch));
+          OutgoingMessages.ping(_now().millisecondsSinceEpoch));
     } catch (_) {
       // A broken socket is detected by the stream closing.
     }
@@ -209,7 +215,7 @@ class RobotLinkController extends ChangeNotifier {
       _setStatus(LinkStatus.disconnected);
       return;
     }
-    final DateTime now = clock.now();
+    final DateTime now = _now();
     final LinkStatus next =
         (_connection == null && monitor.lastTelemetryAt == null)
             ? LinkStatus.connecting

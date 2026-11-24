@@ -12,13 +12,15 @@ void main() {
 
   setUp(() {
     robot = FakeRobot();
-    link = RobotLinkController(
-      connector: robot.connect,
-      store: MemoryAddressStore('10.0.0.7'),
-    );
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
+    // The test binding's clock follows tester.pump(duration).
+    link = RobotLinkController(
+      connector: robot.connect,
+      store: MemoryAddressStore('10.0.0.7'),
+      now: () => tester.binding.clock.now(),
+    );
     await tester.pumpWidget(
         CdtpApp(themeMode: ThemeMode.light, linkController: link));
     await tester.pump();

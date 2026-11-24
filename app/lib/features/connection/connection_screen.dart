@@ -64,7 +64,14 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
             final LinkStatus status = _link.status;
             final bool usable =
                 status == LinkStatus.connected || status == LinkStatus.weak;
-            return Padding(
+            return LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) =>
+                  SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints:
+                      BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,6 +142,10 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                             : 'Bağlanıyor…'),
                   ),
                 ],
+              ),
+                    ),
+                  ),
+                ),
               ),
             );
           },
