@@ -137,6 +137,8 @@ void main() {
     robot.last.telemetry(1);
     await deliver(tester);
     expectStatus(tester, 'Bağlı', Icons.check_circle);
+    // The error line fades out (InputDecorator animation).
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('ulaşılamadı'), findsNothing);
     await finish(tester);
   });
@@ -213,7 +215,8 @@ void main() {
     robot.last.pushRaw('bad');
     await deliver(tester);
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.text('Devam'), 100);
+    await tester.ensureVisible(find.text('Devam'));
+    await tester.pump();
     expect(find.text('Devam'), findsOneWidget);
     await finish(tester);
   });
