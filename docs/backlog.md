@@ -9,7 +9,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 |---|---|---|---|---|
 | MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Bitti |
 | MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Bitti |
-| MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Tasarlandı |
+| MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Bitti |
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Tasarlandı |
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Tasarlandı |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Tasarlandı |
@@ -53,7 +53,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** –
 
 ### MD-3 Robota bağlanma ve bağlantı takibi
-- **Durum:** Tasarlandı
+- **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Ö4-1, 5.2 (bağlantı doğrulama, 2 s kopmama)
 - **Hikâye:** Test yapan kullanıcı olarak robota Wi-Fi üzerinden bağlanıp bağlantının sağlıklı olduğunu görmek istiyorum, böylece teste güvenle başlayabileyim.
@@ -64,6 +64,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Gelen mesaj sıklığı (Hz) ve kayıp `seq` sayısı görünür.
   - [ ] Uygulamada robota hareket komutu gönderen bir kontrol yoktur.
 - **Bağımlılık:** MD-1, MD-2. Gerçek robot için elektronik ekibinin protokolü uygulaması.
+- **Not (inceleme Ö4):** S1'de hata kartı + "Tekrar dene", buton içi dönen gösterge ve ayrı port alanı henüz yok; MD-4 ile ekranlar yenilenirken eklenecek.
 
 ### MD-4 Canlı şarj ve eğim paneli
 - **Durum:** Tasarlandı
