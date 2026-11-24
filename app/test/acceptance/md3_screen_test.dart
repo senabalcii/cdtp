@@ -123,7 +123,7 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('K2: unreachable robot shows the Turkish error and retries',
+  testWidgets('K2: unreachable robot shows the Turkish message and retries',
       (WidgetTester tester) async {
     robot.failNext = true;
     await pumpApp(tester);

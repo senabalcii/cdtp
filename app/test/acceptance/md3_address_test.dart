@@ -181,7 +181,7 @@ void main() {
       await stop(tester, link);
     });
 
-    testWidgets('invalid address: Turkish error, nothing saved, no connect',
+    testWidgets('invalid address: Turkish message, nothing saved, no connect',
         (WidgetTester tester) async {
       final MemoryAddressStore store = MemoryAddressStore('10.0.0.7');
       final RobotLinkController link = await start(tester, store);
