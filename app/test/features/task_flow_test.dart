@@ -95,6 +95,13 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> scrollTo(WidgetTester tester, Finder target, TaskKind kind,
+          {double delta = 200}) =>
+      tester.scrollUntilVisible(target, delta,
+          scrollable: find.descendant(
+              of: find.byKey(Key('criteriaList-${kind.name}')),
+              matching: find.byType(Scrollable)));
+
   testWidgets('S2 lists the four tasks with their pass condition',
       (WidgetTester tester) async {
     await pumpDashboard(tester);
@@ -262,10 +269,13 @@ void main() {
     await tester.tap(find.byKey(const Key('criteriaLink')));
     await settleRoute(tester);
     expect(find.byType(TaskCriteriaScreen), findsOneWidget);
-    expect(find.text('Geçmek için hepsi sağlanmalı'), findsOneWidget);
-    expect(find.text('0,80 – 1,20 m'), findsOneWidget);
-    expect(find.text('ŞARTNAME'), findsNWidgets(3));
     expect(find.text('Modül B · Ö1-2, Ö1-3'), findsOneWidget);
+    await scrollTo(tester, find.text('0,80 – 1,20 m'), TaskKind.guidance);
+    expect(find.text('0,80 – 1,20 m'), findsOneWidget);
+    expect(find.text('Geçmek için hepsi sağlanmalı'), findsOneWidget);
+    await scrollTo(tester, find.byKey(const Key('commonRules')),
+        TaskKind.guidance);
+    expect(find.text('Son konumda durma'), findsOneWidget);
     // No direction yet: start is disabled with the reason.
     final Finder start = find.byKey(const Key('criteriaStartButton')).first;
     expect(
@@ -274,6 +284,8 @@ void main() {
                 of: start, matching: find.byType(FilledButton)))
             .enabled,
         isFalse);
+    await scrollTo(tester, find.text('İleri'), TaskKind.guidance,
+        delta: -200);
     await tester.tap(find.text('İleri'));
     await tester.pump();
     await tester.tap(find.text('Bu görevle testi başlat').first);
@@ -294,6 +306,8 @@ void main() {
     await tester.tap(find.text('Bütünleşik'));
     await settleRoute(tester);
     expect(find.byKey(const Key('taskNotice')), findsOneWidget);
+    await scrollTo(tester, find.byKey(const Key('timeoutRow')),
+        TaskKind.integrated);
     expect(find.textContaining('300 s içinde şarj'), findsOneWidget);
     await finish(tester);
   });
