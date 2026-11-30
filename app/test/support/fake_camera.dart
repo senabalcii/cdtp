@@ -1,6 +1,5 @@
 import 'package:cdtp_app/data/camera/camera_service.dart';
 import 'package:cdtp_app/data/device/device_services.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Camera double: status is set by the test, frames are pushed by hand.
