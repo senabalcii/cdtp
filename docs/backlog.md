@@ -10,7 +10,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-1 | Proje iskeleti ve şartname yapılandırması | P0 | – | Bitti |
 | MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Bitti |
 | MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Bitti |
-| MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | İncelemede |
+| MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Bitti |
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Tasarlandı |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Tasarlandı |
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
@@ -68,7 +68,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Not (inceleme Ö4):** S1'de hata kartı + "Tekrar dene", buton içi dönen gösterge ve ayrı port alanı henüz yok; MD-4 ile ekranlar yenilenirken eklenecek.
 
 ### MD-4 Canlı şarj ve eğim paneli
-- **Durum:** İncelemede
+- **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Ö4-1
 - **Hikâye:** Test yapan kullanıcı olarak robotun pil düzeyini, şarj olup olmadığını ve eğim açısını canlı görmek istiyorum, böylece jüriye robotun durumunu gösterebileyim.
