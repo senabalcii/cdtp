@@ -25,10 +25,10 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 | T2 Hareket başladı | Robot, test başlangıç konumundan ilk kez ≥ 0,10 m uzaklaştığı an | 0,10 m |
 | T3 Mesafe | Başlangıç konumu ile son konum arasındaki **düz (Öklid) uzaklık**, zemin düzleminde | – |
 | T4 Yön | Yer değiştirme vektörünün, robotun test başındaki ileri yönü üzerindeki izdüşümünün işareti: + = İleri, − = Geri. Başlangıç ileri yönü robot işaretçisinin pozundan (M5), yedek olarak `yaw_deg`'den | – |
-| T5 Yön açısı | Robotun telemetride gönderdiği `yaw_deg` (Sena kararı). Yalnız **dönüş miktarı** için kullanılır ([B] ölçüler) | – |
+| T5 Yön açısı | Robottan gelen yön açısı verisi (Sena kararı; uygulamada `TelemetryMessage.yawDeg`). Yalnız **dönüş miktarı** için kullanılır ([B] ölçüler) | – |
 | T6 İstasyon noktası | Kalibrasyonda robot **istasyona yerleşmiş haldeyken** kaydedilen robot işaretçisi konumu. İstasyon işaretçisi (ID 1) yalnız istasyonun ya da kameranın kaymadığını doğrular | – |
 | T7 İstasyona varış | Önce robotun **son durma konumu** P_son belirlenir: görev bitişinden önceki son hareketsiz (T1) 1 s penceresinin **medyan** konumu. Bitişte robot hareketsiz değilse P_son = son 1 s'nin medyanı ve raporda "robot durmadı" notu. Varış = robotun P_son'a ≤ **0,01 m** (varış yarıçapı, T1'den ayrı) mesafeye **son kez** girdiği an. Küçük yarıçap, son santimleri yavaş yanaşan robotta varışı erkene çekmez; gürültü varışı yalnız geciktirir (jüri lehine). Yavaş hizalanma ve yaklaşırken verilen molalar böylece varışı erkene çekmez. Robot istasyonda sayılır: P_son, İstasyon noktasına ≤ 0,20 m | 0,01 m · 0,20 m |
-| T8 Şarj başlangıç anı | `charging_started` olayının robot saati (`t_ms`), telefon saatine çevrilmiş hali (saat eşlemesi: ping/pong). **Yedek:** olay gelmezse, telemetride `charging` false → true geçişi; an, iki örnek arasının **başı** alınır (robot lehine) ve raporda "yaklaşık" işaretlenir | – |
+| T8 Şarj başlangıç anı | Robotun bildirdiği şarj başlangıcının robot saatindeki anı, telefon saatine çevrilmiş hali (saat eşlemesi). Uygulamada `RobotEventMessage` (`charging_started`). **Yedek:** olay gelmezse, telemetride `charging` false → true geçişi; an, iki örnek arasının **başı** alınır (robot lehine) ve raporda "yaklaşık" işaretlenir | – |
 | T9 Kutu düştü | Kutu işaretçisinin (ID 2) robot işaretçisine uzaklığı test başındakinden **> 0,20 m** farklı (kutu robottan ayrıldı). 0,10–0,20 m kayma yalnız uyarı [B]. Kamera ayrılmayı gördüyse sonuç kesindir; kullanıcı onayı istenmez ve kamera kanıtı kullanıcı beyanından önce gelir | 0,20 m |
 | T10 Robot düştü | Telemetri: \|eğim\| ≥ 45° **ya da** `state = fallen`. Telemetri o anda kopuksa yedek: robot işaretçisinin kamerada ≥ 0,15 m aşağı inmesi | 45° · 0,15 m |
 | T11 Bağlantı kopması | Ardışık iki telemetri mesajı arasında **> 2,00 s** boşluk (telefon saatiyle, mesajın alındığı an) | 2,00 s |
@@ -106,7 +106,7 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 |---|---|---|---|
 | A1 Başlangıç dengesi | Hareketsiz denge süresi | Kamera | [B] (yalnız 5.3'te) |
 | A2 Taşıma mesafesi | Başlangıçtan en uzak noktaya uzaklık | Kamera | [B] (yalnız 5.3'te) |
-| A3 Yön değiştirme | `yaw_deg`'de en büyük değişim | Telemetri | [B] (yalnız 5.3'te) |
+| A3 Yön değiştirme | Yön açısında (T5) en büyük değişim | Telemetri | [B] (yalnız 5.3'te) |
 | A4 Hedefte bekleme | Hareket başladıktan (T2) **sonra** ve istasyona varıştan (T7) **önce**, robot İstasyon noktasına **> 0,20 m** uzaktayken herhangi bir hareketsiz aralık; aralık boyunca kutu robotta. İstasyon bölgesindeki bekleme sayılmaz | Kamera (T1, T9) | **≥ 5,0 s [Ş]** (Ö5: "kutuyu düşürmeden 5 s bekler") |
 | A5 Şarj | G3 kuralı (varış + Δ ≤ 5 s + istasyonda) | Kamera + robot olayı | **[Ş]** |
 | — | Adım zamanları, toplam süre ve yol | Saat + kamera | [B] |
@@ -126,13 +126,13 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 Zaman aşımında sonuç **Kaldı**, neden "zaman aşımı". Video kaydı en az 6 dakikayı (G4: 300 s zaman aşımı + en çok 5 s bitiş + pay) kesintisiz desteklemelidir.
 
 ## Diğer ekiplerden gerekenler
-Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1) ve kutu (ID 2) işaretçileri, robot işaretçisinin yönü. Elektronik ekip: telemetriye `yaw_deg`, anında gönderilen `charging_started` / `charging_stopped` olayları, `pong.robot_t_ms` (protokol v0.2).
+Ayrıntı: `docs/ekip-talepleri.md`. Mekanik ekip: robot (ID 0), istasyon (ID 1) ve kutu (ID 2) işaretçileri, robot işaretçisinin yönü. Robottan gelen verilerin (yön açısı, şarj başlangıç anı) biçimi robot ekibinindir; uygulama bunları adaptörde karşılar (ADR-008).
 
 ## Kararlar
 | Tarih | Karar | Kaynak |
 |---|---|---|
 | 23.11.2026 | Kutu durumu kutu işaretçisiyle otomatik; beyan yalnız belirsizlikte | Sena |
-| 23.11.2026 | Yön açısı robot telemetrisinden (`yaw_deg`) | Sena |
+| 23.11.2026 | Yön açısı robottan gelen veriden | Sena |
 | 23.11.2026 | Şarj başlangıcı robotun anında gönderdiği olayla | Sena |
 | 23.11.2026 | Şartnameden sıkı eşikler yalnız bilgi; "jüri Geçti derken Kaldı deme" ilkesi | Sena |
 | 23.11.2026 | G4: puanlanan Ö5 sırası esas; 5.3'ten gelen A1, A2, A3 bilgi (ilkeye göre) | PO |

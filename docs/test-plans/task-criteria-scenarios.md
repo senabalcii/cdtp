@@ -8,7 +8,7 @@ Hedef: MD-10 (değerlendirme motoru) bu senaryoların **hepsini** birim testi ol
 - Değerlendirme motoru **saf fonksiyon**; girdi = test başlangıcına göre zaman damgalı iz (`t`, s):
   - kamera: robot işaretçisi `pose(t) = (x, y, θ)` (m, °), kutu işaretçisi `box(t)` (robot işaretçisine göre göreli konum), görünürlük bayrakları; `station` = T6 istasyon noktası
   - telemetri: `(t_recv, seq, t_ms, tilt, yaw, state, charging)`
-  - olaylar: `charging_started/stopped (t_ms)`; saat ofseti (ping/pong) sabit verilir
+  - olaylar: şarj başladı/durdu (robot saatiyle); saat ofseti sabit verilir
   - kullanıcı beyanı: yalnız O2 "belirsiz" olduğunda `payload ∈ {onBoard, dropped}`
   - çıktı: her kriter için (ölçülen, eşik, kaynak, etiket, ✓ / ✕ / ölçülemedi / bilgi) + karar + gerekçe + (G4) adım zamanları
 - Eşikler `SpecConfig`'ten okunur; testte sayı tekrar yazılmaz (`SpecConfig.x ± ε`).

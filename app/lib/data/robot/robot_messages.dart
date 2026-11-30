@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-/// Messages defined by docs/protocol.md v0.2.
+/// Messages the app understands. How they are encoded on the wire is
+/// decided by the robot team; see `robot_protocol.dart` (ADR-008).
 sealed class RobotMessage {
   const RobotMessage();
 }
@@ -74,14 +75,7 @@ class ProtocolException implements Exception {
   String toString() => 'ProtocolException: $message';
 }
 
-/// Messages the app may send. The app never sends motion commands
-/// (specification 5.1), so `ping` is the only outgoing message.
-abstract final class OutgoingMessages {
-  static String ping(int appTimeMs) =>
-      jsonEncode(<String, Object>{'type': 'ping', 't_ms': appTimeMs});
-}
-
-/// Parses one WebSocket text frame. Throws [ProtocolException] when the text
+/// Decodes the placeholder JSON format used with tools/mock_robot. Throws [ProtocolException] when the text
 /// is not JSON, not an object, or a known message misses a required field.
 RobotMessage parseRobotMessage(String raw) {
   final Object? decoded;

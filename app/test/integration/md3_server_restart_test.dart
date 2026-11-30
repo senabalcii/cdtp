@@ -92,7 +92,7 @@ void main() {
       });
 
       try {
-        expect(link.connect('127.0.0.1:$_port'), isTrue);
+        expect(link.connect('127.0.0.1:$_port/telemetry'), isTrue);
         expect(
             await _waitFor(() => telemetryAt.length >= 3,
                 const Duration(seconds: 8)),

@@ -27,7 +27,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     link = RobotLinkController(
       connector: robot.connect,
-      store: MemoryAddressStore(),
+      store: MemoryAddressStore('192.168.4.1:8765/telemetry'),
       now: () => tester.binding.clock.now(),
     );
     await tester.pumpWidget(
@@ -256,7 +256,7 @@ void main() {
     await finish(tester);
   });
 
-  test('K5: source guard — only OutgoingMessages.ping reaches the socket', () {
+  test('K5: source guard — only the adapter's ping reaches the socket', () {
     final List<File> files = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
@@ -282,14 +282,14 @@ void main() {
           for (final RegExpMatch m in call.allMatches(e.value)) m.group(1)!,
     ];
     expect(args, hasLength(1));
-    expect(args.single, startsWith('OutgoingMessages.ping('));
+    expect(args.single, startsWith('_protocol.encodePing('));
 
-    // OutgoingMessages offers nothing but ping.
-    final String messages = source['lib/data/robot/robot_messages.dart']!;
-    final int start = messages.indexOf('abstract final class OutgoingMessages');
+    // The adapter interface can encode nothing but the ping (MD-17, ADR-008).
+    final String protocol = source['lib/data/robot/robot_protocol.dart']!;
+    final int start = protocol.indexOf('abstract class RobotProtocol');
     expect(start, isNot(-1));
-    final String body = messages.substring(start, messages.indexOf('\n}', start));
-    expect(RegExp(r'static\s').allMatches(body), hasLength(1));
-    expect(body, contains("'type': 'ping'"));
+    final String body = protocol.substring(start, protocol.indexOf('\n}', start));
+    expect(RegExp(r'String encode').allMatches(body), hasLength(1));
+    expect(body, contains('encodePing'));
   });
 }

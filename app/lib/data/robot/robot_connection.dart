@@ -5,7 +5,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../core/robot_config.dart';
 
 /// An open link to the robot. The app only sends text produced by
-/// `OutgoingMessages` (ping); there is no way to send motion commands.
+/// `RobotProtocol.encodePing`; there is no way to send motion commands.
 abstract class RobotConnection {
   /// Text frames from the robot. Completes when the connection closes.
   Stream<String> get incoming;
@@ -18,7 +18,8 @@ abstract class RobotConnection {
 /// Opens a connection to [uri] or throws.
 typedef RobotConnector = Future<RobotConnection> Function(Uri uri);
 
-/// Default connector: WebSocket over Wi-Fi (ADR-002).
+/// Default connector: WebSocket over Wi-Fi (ADR-002, ADR-008). The endpoint
+/// comes from the connection settings.
 Future<RobotConnection> connectWebSocket(Uri uri) async {
   final WebSocketChannel channel = WebSocketChannel.connect(uri);
   try {

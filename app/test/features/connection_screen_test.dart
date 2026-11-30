@@ -25,7 +25,7 @@ void main() {
     // The test binding's clock follows tester.pump(duration).
     link = RobotLinkController(
       connector: robot.connect,
-      store: MemoryAddressStore('10.0.0.7'),
+      store: MemoryAddressStore('10.0.0.7:8765/telemetry'),
       now: () => tester.binding.clock.now(),
     );
     await tester.pumpWidget(
@@ -41,14 +41,10 @@ void main() {
   String statusText(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(const Key('statusLabel'))).data!;
 
-  testWidgets('saved address is filled in', (WidgetTester tester) async {
+  testWidgets('saved endpoint is shown on S1', (WidgetTester tester) async {
     await pumpApp(tester);
-    expect(
-        tester
-            .widget<TextField>(find.byKey(const Key('addressField')))
-            .controller!
-            .text,
-        '10.0.0.7');
+    expect(tester.widget<Text>(find.byKey(const Key('endpointText'))).data,
+        'ws://10.0.0.7:8765/telemetry');
     await finish(tester);
   });
 
@@ -105,17 +101,6 @@ void main() {
     await deliver(tester);
     expect(statusText(tester), 'Bağlı');
     expect(tester.widget<Text>(find.byKey(const Key('lostValue'))).data, '2');
-    await finish(tester);
-  });
-
-  testWidgets('invalid address shows an error and does not connect',
-      (WidgetTester tester) async {
-    await pumpApp(tester);
-    await tester.enterText(find.byKey(const Key('addressField')), '   ');
-    await tester.tap(find.byKey(const Key('primaryButton')));
-    await deliver(tester);
-    expect(find.textContaining('Geçersiz adres'), findsOneWidget);
-    expect(robot.attempts, 0);
     await finish(tester);
   });
 

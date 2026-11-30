@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cdtp_app/data/robot/robot_messages.dart';
+import 'package:cdtp_app/data/robot/robot_protocol.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -96,7 +97,7 @@ void main() {
 
   test('the only outgoing message is ping (no motion commands, spec 5.1)', () {
     final Map<String, Object?> ping =
-        jsonDecode(OutgoingMessages.ping(123)) as Map<String, Object?>;
+        jsonDecode(const JsonRobotProtocol().encodePing(123)) as Map<String, Object?>;
     expect(ping, <String, Object?>{'type': 'ping', 't_ms': 123});
   });
 }

@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/robot_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/link/link_monitor.dart';
 import '../dashboard/dashboard_screen.dart';
+import '../settings/connection_settings_screen.dart';
 import 'robot_link_controller.dart';
 
-/// S1 Bağlantı (docs/design/screens/s1-connection.md, MD-3).
+/// S1 Bağlantı (docs/design/screens/s1-connection.md, MD-3, MD-17).
+/// The endpoint is entered on the connection settings screen.
 class ConnectionScreen extends StatefulWidget {
   const ConnectionScreen({super.key, required this.controller});
 
@@ -17,37 +18,18 @@ class ConnectionScreen extends StatefulWidget {
 }
 
 class _ConnectionScreenState extends State<ConnectionScreen> {
-  late final TextEditingController _addressField =
-      TextEditingController(text: widget.controller.addressText);
-
   RobotLinkController get _link => widget.controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _link.addListener(_syncAddressField);
-  }
-
-  void _syncAddressField() {
-    // Fill the field with the saved address once it has loaded, unless the
-    // user has already typed something else.
-    if (!_link.isActive &&
-        _addressField.text == RobotConfig.defaultHost &&
-        _link.addressText != _addressField.text) {
-      _addressField.text = _link.addressText;
-    }
-  }
-
-  @override
-  void dispose() {
-    _link.removeListener(_syncAddressField);
-    _addressField.dispose();
-    super.dispose();
-  }
 
   void _openDashboard() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (BuildContext context) => DashboardScreen(controller: _link),
+    ));
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (BuildContext context) =>
+          ConnectionSettingsScreen(controller: _link),
     ));
   }
 
@@ -64,85 +46,115 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
             final LinkStatus status = _link.status;
             // "Devam" only with a healthy link (s1-connection.md).
             final bool usable = status == LinkStatus.connected;
+            final bool hasEndpoint = _link.hasEndpoint;
             return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) =>
                   SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints:
-                      BoxConstraints(minHeight: constraints.maxHeight),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
                     child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    'CDTP Değerlendirme',
-                    style: text.labelLarge
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Robota Bağlan', style: text.titleLarge),
-                  const SizedBox(height: 24),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Icon(Icons.wifi, color: colors.primary),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text(
-                              'Telefonu robotun Wi-Fi ağına (CDTP-ROBOT-…) bağlayın, '
-                              'ardından adresi kontrol edip bağlanın.',
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Text(
+                                  'CDTP Değerlendirme',
+                                  style: text.labelLarge?.copyWith(
+                                      color: colors.onSurfaceVariant),
+                                ),
+                              ),
+                              IconButton(
+                                key: const Key('settingsButton'),
+                                tooltip: 'Bağlantı ayarları',
+                                icon: const Icon(Icons.settings),
+                                onPressed:
+                                    _link.isActive ? null : _openSettings,
+                              ),
+                            ],
+                          ),
+                          Text('Robota Bağlan', style: text.titleLarge),
+                          const SizedBox(height: 24),
+                          Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Icon(Icons.wifi, color: colors.primary),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text('Robot bağlantı adresi',
+                                            style: text.labelLarge?.copyWith(
+                                                color:
+                                                    colors.onSurfaceVariant)),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          hasEndpoint
+                                              ? _link.addressText
+                                              : 'Henüz girilmedi. Adresi, portu ve yolu '
+                                                  'Ayarlar’dan girin.',
+                                          key: const Key('endpointText'),
+                                          style: text.bodyLarge,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                          ),
+                          if (_link.errorText != null) ...<Widget>[
+                            const SizedBox(height: 12),
+                            Text(
+                              _link.errorText!,
+                              key: const Key('errorText'),
+                              style: text.bodyLarge
+                                  ?.copyWith(color: colors.error),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          if (status != LinkStatus.disconnected)
+                            _StatusCard(controller: _link),
+                          const Spacer(),
+                          if (!hasEndpoint)
+                            OutlinedButton(
+                              key: const Key('openSettingsButton'),
+                              style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48)),
+                              onPressed: _openSettings,
+                              child: const Text('Bağlantı ayarlarını gir'),
+                            ),
+                          if (_link.isActive)
+                            TextButton(
+                              onPressed: _link.disconnect,
+                              child: const Text('Bağlantıyı kes'),
+                            ),
+                          const SizedBox(height: 8),
+                          FilledButton(
+                            key: const Key('primaryButton'),
+                            onPressed: !_link.isActive
+                                ? (hasEndpoint
+                                    ? () => _link.connect(_link.addressText)
+                                    : null)
+                                : usable
+                                    ? _openDashboard
+                                    : null,
+                            child: Text(!_link.isActive
+                                ? 'Bağlan'
+                                : usable
+                                    ? 'Devam'
+                                    : 'Bağlanıyor…'),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    key: const Key('addressField'),
-                    controller: _addressField,
-                    enabled: !_link.isActive,
-                    keyboardType: TextInputType.url,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      labelText: 'Robot adresi',
-                      helperText:
-                          'Varsayılan port ${RobotConfig.defaultPort}. Örnek: 192.168.4.1',
-                      errorText: _link.errorText,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onSubmitted: _link.isActive ? null : _link.connect,
-                  ),
-                  const SizedBox(height: 24),
-                  if (status != LinkStatus.disconnected)
-                    _StatusCard(controller: _link),
-                  const Spacer(),
-                  if (_link.isActive)
-                    TextButton(
-                      onPressed: _link.disconnect,
-                      child: const Text('Bağlantıyı kes'),
-                    ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    key: const Key('primaryButton'),
-                    onPressed: !_link.isActive
-                        ? () => _link.connect(_addressField.text)
-                        : usable
-                            ? _openDashboard
-                            : null,
-                    child: Text(!_link.isActive
-                        ? 'Bağlan'
-                        : usable
-                            ? 'Devam'
-                            : 'Bağlanıyor…'),
-                  ),
-                ],
-              ),
                     ),
                   ),
                 ),

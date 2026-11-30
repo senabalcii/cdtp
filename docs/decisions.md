@@ -9,8 +9,8 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 
 ## ADR-002 Robot bağlantısı: Wi-Fi + WebSocket + JSON
 - **Bağlam:** Haberleşme Wi-Fi olacak (Sena'nın kararı). 1 Hz telemetri, 2 s'den uzun kopmama şartı var.
-- **Karar:** Robot tarafı (ör. ESP32 / Raspberry Pi) bir WebSocket sunucusu açar; uygulama istemcidir. Mesajlar JSON. Ayrıntı: `docs/protocol.md`.
-- **Sonuç:** Robot ve telefon aynı ağda olmalı. Test alanında ağ belirsizliğine karşı robotun kendi erişim noktasını (SoftAP) açması önerilir. Protokol elektronik ekibiyle **anlaşılması gereken** bir sözleşmedir; değişiklikler Sena'ya sorulur.
+- **Karar:** Uygulama Wi-Fi üzerinden robota istemci olarak bağlanır. **ADR-008 ile güncellendi:** bağlantı adresi ve mesaj biçimi uygulamada sabit değildir.
+- **Sonuç:** Robot ve telefon aynı ağda olmalı.
 
 ## ADR-003 Kamera takibi: ArUco işaretçisi
 - **Bağlam:** Kameradan konum, mesafe (0,8–1,2 m), yön ve dönüş tespiti gerekiyor. İşaretsiz takip ışık ve arka plana çok duyarlı.
@@ -25,7 +25,7 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 ## ADR-005 Sahte robot ile geliştirme
 - **Bağlam:** Robot donanımı dönem ortasına kadar hazır olmayacak.
 - **Karar:** `tools/mock_robot/` altında protokolü birebir uygulayan bir sahte WebSocket sunucusu (Python). Senaryolar: normal, kopma, bozuk veri, şarj başlangıcı, yüksek eğim.
-- **Sonuç:** Tüm bağlantı testleri ve demo bu sunucu ile robot olmadan yapılabilir; elektronik ekibine de referans uygulama olur.
+- **Sonuç:** Tüm bağlantı testleri ve demo bu sunucu ile robot olmadan yapılabilir. Sahte robotun mesaj biçimi yalnız test içindir, robot ekibine öneri değildir (ADR-008).
 
 ## ADR-006 Material kütüphanesi: `material_ui` paketi
 - **Bağlam:** Flutter 3.47'den itibaren `package:flutter/material.dart` kullanımdan kaldırıldı (deprecated); Material bileşenleri ayrı `material_ui` paketine taşındı. `flutter analyze` bu uyarılarla başarısız oluyor.
@@ -36,3 +36,11 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 - **Bağlam:** MD-3 ile ilk canlı durum (bağlantı) geldi; ileride telemetri, kamera ve değerlendirme aynı durumu paylaşacak.
 - **Karar:** Ek durum yönetimi paketi yok; `ChangeNotifier` + `ListenableBuilder`. Protokol ayrıştırma (`data/robot/robot_messages.dart`), bağlantı izleme (`domain/link/link_monitor.dart`) ve saat eşleme (`domain/link/clock_sync.dart`) saf Dart; zaman dışarıdan verilir. Zaman kaynağı `package:clock` (testlerde `fake_async` ile kontrol edilir). WebSocket için `web_socket_channel`, adres için `shared_preferences`.
 - **Sonuç:** Uygulamanın gönderebildiği tek mesaj `ping` (`OutgoingMessages`); hareket komutu API'de yok (şartname 5.1). Bağlantı "Koptu" olduğunda yeni bir soket açılır ama durum, veri gelene kadar "Koptu" kalır. Entegrasyon testleri CI'da gerçek sahte robota bağlanır.
+
+## ADR-008 Bağlantı ayarları ve protokol adaptörü (robot tarafı tanımlanmaz)
+- **Bağlam:** Sena (30.11.2026): Robotun bağlantı uç noktaları ve mesaj biçimi robot ekibinindir; biz yalnız uygulamaya odaklanırız. Daha önce yazılan protokol önerisi (`docs/protocol.md`) ve elektronik/kontrol ekiplerine talepler kaldırıldı.
+- **Karar:**
+  - Kodda varsayılan IP, port ya da yol yok. Kullanıcı **Bağlantı ayarları** ekranında adres, port ve (isteğe bağlı) yolu girer; değer cihazda saklanır. Ayar girilmeden "Bağlan" pasiftir.
+  - Mesaj biçimi tek bir adaptör arayüzünde: `RobotProtocol` (`app/lib/data/robot/robot_protocol.dart`) → `decode` (çerçeve → uygulama mesajı) ve `encodePing`. Uygulamanın geri kalanı yalnız `RobotMessage` türlerini görür. Şimdiki `JsonRobotProtocol`, sahte robotla test için yer tutucudur; robot ekibinin biçimi belli olunca yalnız bu dosya uyarlanır.
+  - Bağlantı türü şimdilik WebSocket (`robot_connection.dart`); başka bir tür gerekirse `RobotConnector` yeni bir uygulamayla değiştirilir.
+- **Sonuç:** Uygulamanın ihtiyaç duyduğu veriler (pil, şarj durumu, eğim, yön açısı, şarj başlangıç anı) `RobotMessage` türlerinde tanımlıdır; robotun bunları nasıl gönderdiği adaptörün işidir.
