@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Geçersiz adres'), findsOneWidget);
     expect(find.textContaining('Port 1–65535'), findsOneWidget);
-    expect(find.textContaining('boşluk'), findsOneWidget);
+    expect(find.text('Yol boşluk içeremez.'), findsOneWidget);
     expect(find.text('Bağlantı ayarları'), findsOneWidget); // still open
     expect(store.value, isNull);
 
