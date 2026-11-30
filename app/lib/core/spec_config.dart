@@ -36,6 +36,59 @@ abstract final class SpecConfig {
   /// matches the ±10° recovery test in Ö1-4).
   static const double tiltWarningDeg = 10.0;
 
+  // --- Task evaluation (docs/task-criteria.md v2.4) -------------------------
+  // [Ş] = from the specification, [U] = measurement definition (decides,
+  // tuned after trials with Sena's approval). Text shown on S2b is built from
+  // these values, never typed separately.
+
+  /// G1: recording stops this long after start; 30–32 s is information only,
+  /// to cover the ±2 s difference to the jury stopwatch.
+  static const Duration staticBalanceRecordFor = Duration(seconds: 32);
+
+  /// G2: after travelling, the robot must stand still this long [Ş].
+  static const Duration guidanceStopHold = Duration(seconds: 3);
+
+  /// G2: the test fails with "zaman aşımı" when it has not ended by then [U].
+  static const Duration guidanceTimeout = Duration(seconds: 60);
+
+  /// G3: charging must start within this time after test start [U].
+  static const Duration chargingTimeout = Duration(seconds: 60);
+
+  /// G4: charging must start within this time after test start [U].
+  static const Duration integratedTimeout = Duration(seconds: 300);
+
+  /// G4 A4: wait at the target without dropping the box (spec Ö5) [Ş].
+  static const Duration targetWaitDuration = Duration(seconds: 5);
+
+  /// T6/T7: the robot counts as docked within this distance of the
+  /// recorded station point, in metres [U].
+  static const double stationRadiusM = 0.20;
+
+  /// T7: arrival radius around the final stop position, in metres [U].
+  static const double arrivalRadiusM = 0.01;
+
+  /// T1: the robot is still when it moves at most [stillRangeM] within
+  /// a [stillWindow] window (camera only) [U].
+  static const Duration stillWindow = Duration(seconds: 1);
+  static const double stillRangeM = 0.03;
+
+  /// T2: movement starts when the robot is this far from its start [U].
+  static const double moveStartM = 0.10;
+
+  /// T9: the box has fallen when its distance to the robot marker changes
+  /// by more than this, in metres [U].
+  static const double boxSeparationM = 0.20;
+
+  /// T10: the robot has fallen at this tilt, in degrees [U].
+  static const double fallTiltDeg = 45.0;
+
+  /// T12: the marker is lost after this long out of view [U].
+  static const Duration markerLostAfter = Duration(seconds: 1);
+
+  /// S4: "Testi Bitir" must be held this long (app choice, protects
+  /// against accidental taps; MD-5).
+  static const Duration finishHoldDuration = Duration(seconds: 1);
+
   /// Whether [distanceM] satisfies the guidance task distance rule.
   static bool isDistanceInRange(double distanceM) =>
       distanceM >= minDistanceM && distanceM <= maxDistanceM;

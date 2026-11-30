@@ -11,7 +11,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-2 | Sahte robot sunucusu | P0 | Ö4-1 | Bitti |
 | MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Bitti |
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Bitti |
-| MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Tasarlandı |
+| MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | İncelemede |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Tasarlandı |
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Tasarlandı |
@@ -80,7 +80,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-3
 
 ### MD-5 Görev seçimi ve test akışı
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** 5.2 (görev seçimi, Başlat/Bitir, sayaç)
 - **Hikâye:** Test yapan kullanıcı olarak dört görevden birini seçip "Testi Başlat" ve "Testi Bitir" ile testi yönetmek istiyorum, böylece her görev şartnamedeki akışla kaydedilsin.

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/link/link_monitor.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -281,7 +282,3 @@ class LinkStatusView {
   final IconData icon;
   final Color color;
 }
-
-/// Turkish decimal formatting: 1.04 → "1,0" with [digits] = 1.
-String formatDecimal(double value, int digits) =>
-    value.toStringAsFixed(digits).replaceAll('.', ',');
