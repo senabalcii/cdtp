@@ -27,6 +27,10 @@ class PluginCameraService extends ChangeNotifier
   /// controller (review MD-6 Ö1).
   int _generation = 0;
 
+  /// Controller error present when the recording started; only a new
+  /// error counts as an interruption.
+  String? _errorAtStart;
+
   @override
   CameraStatus get status => _status;
 
@@ -108,9 +112,14 @@ class PluginCameraService extends ChangeNotifier
     if (c == null || !_recording) {
       return;
     }
-    if (!c.value.isRecordingVideo || c.value.hasError) {
+    final bool newError =
+        c.value.hasError && c.value.errorDescription != _errorAtStart;
+    if (!c.value.isRecordingVideo || newError) {
       _recording = false;
       changed();
+      // Reset the controller so the next test starts on a clean camera
+      // (review MD-6 Ö14).
+      unawaited(close().then((_) => open()));
     }
   }
 
@@ -162,6 +171,7 @@ class PluginCameraService extends ChangeNotifier
       throw StateError('Kayıt zaten sürüyor');
     }
     final int generation = _generation;
+    _errorAtStart = controller.value.errorDescription;
     await controller.startVideoRecording(
       onAvailable: (CameraImage image) => onFrame(CameraFrame(
         receivedAt: _now(),

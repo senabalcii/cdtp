@@ -145,3 +145,9 @@ Etkinlikten başlatırken gerekmez; ayarlar ayrı görevde açılır, bazı ciha
   - **Ö15 — Belge:** inceleme dosyasında boş "Developer yanıtı" başlığı yinelenmişti; Tester kaldırdı.
 - **Ertelenenler kabul:** Ö4 (MD-11), Ö6 (MD-8).
 - **Karar: Onaylandı (zorunlu bulgu yok).** Madde `Testte`. Ö13/Ö14 MD-11 öncesi ele alınmalı. Birleştirme, gerçek telefonda manuel planın (`docs/test-plans/MD-6-manual.md`, özellikle adım 2–3, 6–8, 10, 12) Sena tarafından uygulanmasını bekliyor.
+
+## Developer yanıtı (2)
+- **Ö14 giderildi:**
+  - Bir kesinti algılanınca kamera denetleyicisi kapatılıp yeniden açılıyor. Böylece aynı S2 ziyaretindeki sonraki test temiz başlıyor.
+  - Yalnız kayıt başladıktan sonra ortaya çıkan yeni bir eklenti hatası kesinti sayılıyor.
+- **Ö13 MD-11'e not edildi:** Android eklentisi sistemin bitirdiği kaydı bildirmiyor. MD-11'de video süresi test süresiyle karşılaştırılacak.
