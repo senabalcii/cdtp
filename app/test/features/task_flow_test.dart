@@ -288,6 +288,8 @@ void main() {
     await tester.tap(find.byKey(const Key('criteriaLink')));
     await settleRoute(tester);
     expect(find.text('Statik Denge'), findsWidgets);
+    await tester.ensureVisible(find.text('Bütünleşik'));
+    await tester.pump();
     await tester.tap(find.text('Bütünleşik'));
     await settleRoute(tester);
     expect(find.byKey(const Key('taskNotice')), findsOneWidget);

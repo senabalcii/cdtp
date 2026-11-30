@@ -114,76 +114,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Ana Panel')),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: _linkAndSetup,
-          builder: (BuildContext context, Widget? _) {
-            final LinkStatusView view =
-                LinkStatusView.of(controller.status, colors);
-            final double? hz = controller.rateHz;
-            final LivePanelState live = LivePanelState.from(
-              controller.lastTelemetry,
-              controller.monitor.lastTelemetryAt,
-              controller.now,
-            );
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              children: <Widget>[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    key: const Key('linkBadge'),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: view.color),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(view.icon, color: view.color, size: 18),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            (hz == null ||
-                                    controller.status != LinkStatus.connected)
-                                ? view.label
-                                : '${view.label} · ${formatDecimal(hz, 1)} Hz',
-                            style: TextStyle(
-                                color: view.color, fontWeight: FontWeight.w600),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(
+              child: ListenableBuilder(
+                listenable: _linkAndSetup,
+                builder: (BuildContext context, Widget? _) {
+                  final LinkStatusView view =
+                      LinkStatusView.of(controller.status, colors);
+                  final double? hz = controller.rateHz;
+                  final LivePanelState live = LivePanelState.from(
+                    controller.lastTelemetry,
+                    controller.monitor.lastTelemetryAt,
+                    controller.now,
+                  );
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                    children: <Widget>[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          key: const Key('linkBadge'),
+                          padding:
+                              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: view.color),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(view.icon, color: view.color, size: 18),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  (hz == null ||
+                                          controller.status != LinkStatus.connected)
+                                      ? view.label
+                                      : '${view.label} · ${formatDecimal(hz, 1)} Hz',
+                                  style: TextStyle(
+                                      color: view.color, fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                LiveStatusCard(state: live),
-                const SizedBox(height: 16),
-                CalibrationRow(
-                  calibration: _setup.calibration,
-                  now: controller.now,
-                  onCalibrate: _calibrate,
-                ),
-                const SizedBox(height: 16),
-                TaskList(setup: _setup, onOpenCriteria: _openCriteria),
-              ],
-            );
-          },
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: ListenableBuilder(
-            listenable: _linkAndSetup,
-            builder: (BuildContext context, Widget? _) => StartButton(
-              key: const Key('startButton'),
-              label: 'Testi Başlat',
-              block: _setup.blockFor(controller.status),
-              onPressed: _start,
+                      ),
+                      const SizedBox(height: 16),
+                      LiveStatusCard(state: live),
+                      const SizedBox(height: 16),
+                      CalibrationRow(
+                        calibration: _setup.calibration,
+                        now: controller.now,
+                        onCalibrate: _calibrate,
+                      ),
+                      const SizedBox(height: 16),
+                      TaskList(setup: _setup, onOpenCriteria: _openCriteria),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: ListenableBuilder(
+                listenable: _linkAndSetup,
+                builder: (BuildContext context, Widget? _) => StartButton(
+                  key: const Key('startButton'),
+                  label: 'Testi Başlat',
+                  block: _setup.blockFor(controller.status),
+                  onPressed: _start,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
