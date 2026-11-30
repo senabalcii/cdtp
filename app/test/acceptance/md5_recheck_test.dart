@@ -87,7 +87,11 @@ void main() {
         final Finder button = find.descendant(
             of: find.byKey(const Key('startButton')),
             matching: find.byType(FilledButton));
-        expect(tester.getRect(snack).bottom,
+        // The SnackBar widget's own box includes its margin; measure the
+        // visible text (+ 16 dp for the bar's inner padding) instead.
+        final Finder text = find.descendant(
+            of: snack, matching: find.textContaining('Test bitti'));
+        expect(tester.getRect(text).bottom + 16,
             lessThanOrEqualTo(tester.getRect(button).top + 0.5));
         // A new test can start at once, while the snack bar is shown.
         await tester.tap(button);
@@ -110,6 +114,7 @@ void main() {
       expect(h.recorder.starts.single.$1.direction, ExpectedDirection.backward);
       expect(h.text('testTitle'), 'Robot Yönlendirmesi · Geri',
           reason: 'the running test keeps its direction');
+      await h.runFor(const Duration(seconds: 2));
       await h.hold(const Duration(milliseconds: 1100));
       await h.settle();
       expect(h.recorder.stops.single.$1.direction, ExpectedDirection.backward);
