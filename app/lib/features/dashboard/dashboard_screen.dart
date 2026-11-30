@@ -141,8 +141,10 @@ class _DashboardScreenState extends State<DashboardScreen>
           if (!cam.isRecording) {
             unawaited(cam.open());
           }
-          unawaited(_checkStorage());
         }
+        // Free space may have changed meanwhile; checking it never shows a
+        // system prompt.
+        unawaited(_checkStorage());
       case AppLifecycleState.inactive:
       case AppLifecycleState.detached:
         break;
