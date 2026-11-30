@@ -166,3 +166,66 @@
   - Ö9 kalibrasyon (MD-7, ayrı PR #10) ile çözülüyor.
   - Ö10 T10 kamera yedeği MD-10'da yatay yer değiştirmeyle sınırlanacak.
   - Ö11a/b: S4 her zaman koyu temada; şerit metni MD-9'da büyütülecek.
+
+## Yeniden inceleme (`98a7b97..e2b23e5`)
+
+- **İnceleyen:** Reviewer/Tester. Developer'dan ayrı alt ajan.
+- **Yöntem:**
+  - Developer'ın iki commit'i satır satır okundu.
+  - Tester'ın 7 atlanan testi açıldı; onaylarda değişiklik yok, hepsi geçiyor.
+  - Düzeltmelerin bozabileceği yerler için `md8_recheck_test.dart` eklendi (11 test). Bu testler başlangıç penceresini, sıçrama reddini (0,5–1 m/s, 15/8/4 fps), kutu taban penceresini ve `finish`'i kapsıyor.
+- **CI `b87418e`:**
+  - `flutter analyze` → "No issues found!"
+  - `flutter test` → **+563 ~3: All tests passed!** Atlanan 3 test yeni bulgular Z8/Z9.
+  - Bu atlanan testlerin kalacağı, kodun adım adım izlenmesiyle doğrulandı.
+
+### Z1–Z7 durumu
+
+| # | Durum | Not |
+|---|---|---|
+| Z1 | **Düzeldi** | İkinci aşama (`motion_tracker.dart:330-347`): 0,10 m'den büyük sıçrama 0,3 s dolmadan kabul edilmiyor; 0,10 m ve 0,3 s `SpecConfig`'te. 2 karelik sıçrama testi geçiyor. Gerçek hareket 15 fps'te 0,5 m/s ve 1 m/s'de etkilenmiyor (T2 gecikmesi 100–133 ms, yalnız medyanın 1 karelik gecikmesi). 8 fps'te de etkilenmiyor. 4 fps'te (meşgul işçi) basamaklanıyor (Ö15). |
+| Z2 | **Düzeldi** | Görünmeyen kareler atlanıyor. Başlangıç/bitiş kapsaması ve 1 s'lik boşluk sınırı doğru. |
+| Z3 | **Düzeldi** | Hiç görülmeyen işaretçi `markerLost(0)` üretiyor. `finish` açık kaybı yazıyor, kapalı kaybı tekrarlamıyor, sonrasında gelen kareleri yok sayıyor. `end()` bunu çağırıyor. |
+| Z4 | **Düzeldi** | Kutu uzaklığı medyandan geçiyor. Taban ilk 0,2 s'nin medyanı; bozuk ilk kutu karesi tabanı bozmuyor. Seviye 0,3 s sürünce yazılıyor, olay zamanı aşımın başı. Gerçek düşme bulunuyor. |
+| Z5 | **Düzeldi, ama yeni bir açık var (Z8)** | Çerçeve ilk 0,2 s'nin medyanıyla kuruluyor, kareler sonra sırayla işleniyor; zaman damgaları korunuyor. |
+| Z6 | **Düzeldi** | `maxCorrectionBits = 0`. Dağınık sahnede id yok. |
+| Z7 | **Düzeldi** | Küçük adayda oran 0,8. 6 cm / 3 m / 45° işaretçi bulunuyor; köşe < 0,6 px. Tam eşleşmeyle birlikte yanlış pozitif artışı görülmedi. |
+
+### Yeni zorunlu bulgular
+
+**Z8 — Bozuk ilk kare, sıçrama reddini kendine bağlıyor; başta sahte T2 üretiyor**
+(`motion_tracker.dart:330-347`, `:223-229`)
+
+- Başlangıç kareleri yeniden işlenirken ilk karenin medyanı tek bir kareden oluşuyor. Ondan önce kabul edilmiş bir konum olmadığı için (`_accepted == null`) o kare olduğu gibi kabul ediliyor.
+- İlk kare 0,30 m bozuksa:
+  - o karede `moveStarted` üretiliyor (d = 0,30 ≥ 0,10);
+  - ardından gelen doğru konumlar "sıçrama" sayılıp 0,3 s boyunca 0,30 m'de tutuluyor.
+- G4'te T2 → A4 sırası başta yanlış başlamış olur. Hareket başlamadan T2 olur, A4 beklemesi T2'den sonra sayılır; jüri lehine değil.
+- Kanıt: `md8_recheck_test.dart` "a far-off first frame (0,30 m) gives no T2 and no shift" (skip).
+- **Düzeltme:** Çerçeve kurulunca `_accepted = Point2(0, 0)` ve `_acceptedHeight = 0` yapın; başlangıç zaten medyan. Böylece ilk karenin sıçraması da 0,3 s kuralına girer.
+
+**Z9 — `finish()` başlangıç tamponundaki kareleri atıyor**
+(`motion_tracker.dart:252-260`, `:220`)
+
+- Çerçeve, ilk görülmeden 0,2 s sonra gelen bir karede kuruluyor. O kareden önce test biterse ya da işaretçi hiç görülmezse, tampondaki kareler hiç `samples`'a geçmiyor.
+- K4'e göre zaman damgalı ölçümler eksik kalıyor. Hiç görülmeyen işaretçide `samples` boş oluyor; test sonunda bir anlığına görülen robotun son konumu da kayboluyor.
+- Kanıt: "tracking that ends inside the start window keeps its frames" ve "a marker never seen still leaves time-stamped (invisible) samples" (skip).
+- **Düzeltme:** İki parça:
+  - `finish` içinde tampon boş değilse, görülen kareler varsa onlarla `_floor = _buildFloor()` yapıp tamponu `_process` ile boşaltın.
+  - Hiç görülme yoksa görünmeyen örnekleri doğrudan `samples`'a ekleyin. Görünmeyen kareler için tampon gerekmez; robot görülene kadar bunları hemen ekleyebilirsiniz.
+
+### Yeni ve güncellenen öneriler
+
+- **Ö3 (yarım)** — İşçinin ölümü artık algılanıyor (`isClosed`). Ama `TrackingController` bunu kullanmıyor: `analyze` → `null` "meşgul" sayılıyor (`tracking_controller.dart:126`). Analiz sessizce duruyor ve S4 "İşaretçi görünmüyor" diyor. Kapanmış işçiyi yeniden başlatın ya da "Görüntü analizi yapılamıyor" şeridini gösterin.
+- **Ö15** `motion_tracker.dart:330-347` — Sıçrama sınırı kare aralığından bağımsız (0,10 m). Analiz 6,6 fps'in altına düşerse 0,5 m/s'lik gerçek hareket her karede "sıçrama" sayılıyor. 4 fps'te ölçülen: T2 0,55 s gecikiyor ve konum 25 cm geride basamaklanıyor; son konum doğru. Sınırı `jumpRejectM + vMax·Δt` (ör. vMax 1 m/s) yapın. Telefonda analiz hızı manuel planın 8. adımında ölçülecek.
+- **Ö16** `motion_tracker.dart:230-246` — İlk 0,2 s'de `add`'in döndürdüğü geçici örnekler, saklanan örneklerden farklı bir çerçevede (ilk ham kare). Şu an kimse kullanmıyor; MD-9 canlı gösterimde kullanırsa sıçrar. Belgeleyin ya da konumu `null` döndürün.
+- **Ö17** `motion_tracker.dart:362-365` — Taban penceresindeki geçici kutu farkı çift sayıda karenin üst ortancasını alıyor. Bozuk ilk kutu karesinde bir örnekte 0,197 m görünüyor. Olay üretilmiyor, yalnız örnekte görünüyor. Konumlardaki tek sayı kuralını burada da uygulayın.
+- **Ö18** `analysis_worker.dart:43` — Isolate `SendPort`'unu göndermeden ölürse (`onExit` `null`), `await ready.future` sonsuza dek bekliyor ve `TrackingController._starting` hiç bitmiyor. `null` ya da `List` gelince `ready`'yi hatayla tamamlayın.
+- **Ertelenenler:** Ö2, Ö4–Ö6, Ö9–Ö11a/b ve Ö14 için Developer'ın gerekçeleri kabul edildi.
+
+### Karar
+
+**Değişiklik gerekli.**
+- Z1–Z7 düzeldi.
+- Yeni iki zorunlu bulgu var (Z8, Z9). İkisi de küçük ve yerel değişikliklerle çözülür.
+- Madde `Geliştiriliyor`'da kalıyor. Düzeltmeden sonra `md8_recheck_test.dart`'taki 3 atlanan test açılmalı.
