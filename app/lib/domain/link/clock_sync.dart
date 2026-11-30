@@ -1,7 +1,7 @@
 import 'dart:collection';
 
 /// Maps the robot clock (`t_ms`) to the app clock using ping/pong
-/// (protocol v0.2, task criteria T8).
+/// (task criteria T8; the robot clock comes through the protocol adapter).
 ///
 /// For each pong: rtt = received − sent and
 /// offset = robotTime − (sent + rtt / 2). The sample with the smallest
