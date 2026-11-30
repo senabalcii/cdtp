@@ -79,12 +79,9 @@ class RobotLinkController extends ChangeNotifier {
   /// Loads the endpoint saved in the settings into [addressText].
   Future<void> loadSavedAddress() async {
     final String? saved = await _store.load();
-    if (saved != null &&
-        parseRobotAddress(saved) != null &&
-        addressText.isEmpty &&
-        !_wanted &&
-        !_disposed) {
-      addressText = saved;
+    final Uri? uri = saved == null ? null : parseRobotAddress(saved);
+    if (uri != null && addressText.isEmpty && !_wanted && !_disposed) {
+      addressText = uri.toString();
       notifyListeners();
     }
   }

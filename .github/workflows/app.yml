@@ -69,6 +69,9 @@ jobs:
         if: failure()
         working-directory: .
         run: |
+          grep -E "\[E\]$" test.log 2>/dev/null | sed -E 's/^[0-9:]+ //' | head -8 | while IFS= read -r line; do
+            echo "::error title=failed test::${line//%/%25}"
+          done
           for f in analyze.log test.log; do
             [ -f "$f" ] || continue
             grep -E "\[E\]|DEBUG|error|warning|info|Expected|Actual|FAILED|failed|Exception|\.dart:[0-9]+" "$f" | grep -v "^00:.*: [A-Z].*[a-z]$" \
