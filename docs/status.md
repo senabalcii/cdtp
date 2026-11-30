@@ -6,6 +6,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 - Roller, iş akışı, şartname özeti, ADR-001…006, protokol taslağı v0.1.
 - Backlog MD-1…MD-15 onaylandı.
 - **MD-1 Bitti:** Flutter iskeleti (`app/`), `spec_config.dart`, açık/koyu tema, Türkçe, CI (PR #2). Reviewer bulgusu (pycache) giderildi.
+- **MD-5 Bitti:** S2 görev kartları + kalibrasyon satırı + Başlat (neden yazılı), G2 yön seçimi (varsayılan yok, her testte sıfırlanır), S2b Görev Kriterleri (sayılar SpecConfig'ten), S4 canlı test (0,1 s sayaç, Pil·Eğim·Bağlantı, kopma şeridi, 1 s basılı tut Bitir, geri kapalı, ekran açık). PR #7, 358 test. İnceleme Z1 (wakelock) giderildi. Ertelenenler: Ö1 monoton saat + Ö2 kayıt hatası durumu (MD-6'da zorunlu), Ö5 kurulum durumu uygulama düzeyine (MD-7), Ö9 değerlendirme eşikleri (MD-8/10), Ö11 otomatik bitiş/zaman aşımı (MD-13/10), Ö14–Ö15 küçük. Telefonda manuel plan: `docs/test-plans/MD-5-manual.md`.
 - **MD-4 Bitti:** Ana Panel'de canlı pil %, "Şarj oluyor", eğim (1 ondalık) + yarım daire gösterge, 10° üzeri uyarı, 2 s'den eski veride gri + "Bağlantı yok" (PR #6). 236 test. İnceleme Z1 (2× yazıda rozet taşması) ve 6 öneri giderildi. **Ö4-1 tamamlandı.** Telefonda okunurluk planı: `docs/test-plans/MD-4-manual.md`.
 - **MD-17 Bitti:** Bağlantı ayarları ekranı (adres, port, yol; varsayılan yok), mesaj biçimi tek adaptörde (PR #5). 187 test. İnceleme Z1 (kapsam boşluğu) Tester testleriyle kapandı; Ö1, Ö2, Ö6, Ö7 giderildi. Tasarım Rev 9 (S1, S1 ilk açılış, S1b) Sena tarafından onaylandı (30.11.2026).
 - **MD-3 Bitti:** Robota bağlanma: adres hatırlama, Bağlı/Zayıf/Koptu (1,5 s / 2 s), otomatik yeniden bağlanma, Hz ve kayıp mesaj, saat eşleme, yalnız ping gönderimi (PR #4). 154 test; CI'da gerçek sahte robotla 3 entegrasyon testi (Koptu son veriden 2037 ms sonra, sunucu dönünce 441 ms'de Bağlı). İnceleme Z1, Z2 ve 7 öneri giderildi. Telefonda manuel test planı: `docs/test-plans/MD-3-manual.md`.
@@ -18,7 +19,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 
 ## Sırada
 1. Sena: MD-3'ü telefonda dene (`docs/test-plans/MD-3-manual.md`).
-2. Developer: MD-5 görev seçimi ve test akışı.
+2. Developer: MD-6 kamera kaydı ve kare akışı (önce kayıt + kare akışının birlikte çalıştığını doğrulama).
 
 ## Açık sorular / ekiplerle konuşulacaklar
 - Diğer ekiplere iletilecekler ve cevap beklenen sorular: **`docs/ekip-talepleri.md`**.
