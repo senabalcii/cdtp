@@ -23,7 +23,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
-| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | İncelemede |
+| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -238,7 +238,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Not:** Sena'nın 23.11.2026 kararlarından doğdu (kriterler v2).
 
 ### MD-17 Bağlantı ayarları ekranı ve protokol adaptörü
-- **Durum:** İncelemede
+- **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Ö4-1
 - **Hikâye:** Test yapan kullanıcı olarak robotun bağlantı bilgilerini (adres, port, yol) uygulamanın ayarlarından girmek istiyorum, böylece uygulama robot ekibinin seçtiği uç noktaya, kodda değişiklik yapmadan bağlanabilsin.
