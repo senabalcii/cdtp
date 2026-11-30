@@ -79,6 +79,18 @@ abstract final class SpecConfig {
   /// by more than this, in metres [U].
   static const double boxSeparationM = 0.20;
 
+  /// T9: a change of more than this (up to [boxSeparationM]) is only a
+  /// warning [B].
+  static const double boxWarningM = 0.10;
+
+  /// T0: camera positions are median-filtered over this window (an odd
+  /// number of frames; 3 at 15 fps) [U].
+  static const Duration positionMedianWindow = Duration(milliseconds: 200);
+
+  /// T10 camera fallback: the robot has fallen when its marker drops this
+  /// far below its start height, in metres [U] (used by MD-10).
+  static const double cameraFallDropM = 0.15;
+
   /// T10: the robot has fallen at this tilt, in degrees [U].
   static const double fallTiltDeg = 45.0;
 
