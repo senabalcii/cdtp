@@ -42,7 +42,7 @@ class TelemetryMessage extends RobotMessage {
   final String? state;
 }
 
-/// Instant event, e.g. `charging_started` (protocol v0.2).
+/// Instant event, e.g. `charging_started` (robot team format).
 class RobotEventMessage extends RobotMessage {
   const RobotEventMessage({required this.name, required this.robotTimeMs});
 

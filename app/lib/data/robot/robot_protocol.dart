@@ -4,7 +4,7 @@ import 'robot_messages.dart';
 
 /// Translates between the robot's wire format and the app's messages.
 ///
-/// The robot-side message format belongs to the electronics team. This is the
+/// The robot-side message format belongs to the robot team. This is the
 /// single place to adapt when it is agreed (ADR-008); the rest of the app only
 /// sees [RobotMessage]s. The app never asks the robot to move (spec 5.1), so
 /// the only thing it can send is a liveness / clock-sync request.

@@ -32,7 +32,7 @@
 | 11 | **Bağlantıyı kes**'e basın, 1 dk bekleyin, **Bağlan**'a basın. | "Bağlanıyor…" → "Bağlı"; Kayıp mesaj 0'dan başlar, artmaz (inceleme Z1 düzeltildi). |
 | 12 | Uygulamayı tamamen kapatın (son uygulamalardan kaydırın) ve yeniden açın. | S1'de adım 2'de kaydedilen adres görünür. |
 | 13 | Ayarlar'da Adres = `abc def`, Port = `99999` girip **Kaydet**. | Alanların altında Türkçe hata; kaydedilmez, ekran açık kalır. |
-| 14 | Ayarlar'da yanlış ama geçerli bir IP girin (ör. `192.168.1.250`), **Bağlan**. | ~3 s sonra "Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin."; uygulama denemeye devam eder; **Bağlantıyı kes** ile durdurulabilir. |
+| 14 | Ayarlar'da yanlış ama geçerli bir IP (ör. `192.168.1.250`), Port = `8765`, Yol = `/telemetry` girip **Kaydet**, sonra **Bağlan**. | ~3 s sonra "Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin."; uygulama denemeye devam eder; **Bağlantıyı kes** ile durdurulabilir. |
 | 15 | Tüm ekranları gezin (S1 her durum, Ana Panel). | Robotu hareket ettiren hiçbir buton/kaydırıcı/joystick yok (İleri, Geri, Sağa, Sola, Dur vb.). |
 | 16 | Telefonun yazı boyutunu en büyüğe alın, S1'i açın. | Yazılar kesilmez, ekran kaydırılabilir, butonlar parmakla rahat basılır. |
 

@@ -24,11 +24,15 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
   String? _portError;
   String? _pathError;
 
+  /// Keeps a saved `wss://` endpoint secure when it is edited and saved again.
+  String _scheme = 'ws';
+
   @override
   void initState() {
     super.initState();
     final Uri? saved = parseRobotAddress(widget.controller.addressText);
     if (saved != null) {
+      _scheme = saved.scheme;
       _host.text = saved.host;
       _port.text = '${saved.port}';
       _path.text = saved.path == '/' ? '' : saved.path;
@@ -55,13 +59,14 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
       _portError = (port == null || port < 1 || port > 65535)
           ? 'Port 1–65535 arasında bir sayı olmalı.'
           : null;
-      _pathError = _path.text.contains(' ') ? 'Yol boşluk içeremez.' : null;
+      _pathError =
+          _path.text.trim().contains(' ') ? 'Yol boşluk içeremez.' : null;
     });
     if (_hostError != null || _portError != null || _pathError != null) {
       return;
     }
-    final Uri? endpoint =
-        buildRobotEndpoint(host: _host.text, port: _port.text, path: _path.text);
+    final Uri? endpoint = buildRobotEndpoint(
+        host: _host.text, port: _port.text, path: _path.text, scheme: _scheme);
     if (endpoint != null && widget.controller.setAddress(endpoint.toString())) {
       Navigator.of(context).pop();
     }

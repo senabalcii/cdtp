@@ -194,7 +194,7 @@ void main() {
     await fill(tester, host: 'robot.local', port: '81', path: ' /data ');
     expect(endpointText(tester), 'ws://robot.local:81/data');
     await stop(tester, link);
-  }, skip: true);
+  });
 
   testWidgets('K2: port 0 and a host with a port are rejected in Turkish',
       (WidgetTester tester) async {

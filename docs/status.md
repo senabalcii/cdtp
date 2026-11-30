@@ -9,7 +9,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 - **MD-3 Bitti:** Robota bağlanma: adres hatırlama, Bağlı/Zayıf/Koptu (1,5 s / 2 s), otomatik yeniden bağlanma, Hz ve kayıp mesaj, saat eşleme, yalnız ping gönderimi (PR #4). 154 test; CI'da gerçek sahte robotla 3 entegrasyon testi (Koptu son veriden 2037 ms sonra, sunucu dönünce 441 ms'de Bağlı). İnceleme Z1, Z2 ve 7 öneri giderildi. Telefonda manuel test planı: `docs/test-plans/MD-3-manual.md`.
 - **MD-16 Bitti:** Sahte robota yön açısı, anında şarj olayı, saat eşlemesi, 43 test (PR #3). Reviewer önerileri Ö1, Ö3, Ö4 giderildi.
 - **MD-2 Bitti:** Sahte robot sunucusu, 5 senaryo, 17 test (PR #1). Reviewer bulguları Ö1, Ö2, Ö4, Ö5 giderildi.
-- Görev bazlı ölçülebilir kriterler **v2.4** (`docs/task-criteria.md`): iki bağımsız incelemenin bulguları (Z1–Z9, Y1–Y8, N1–N3, R1–R5, K1–K3, V1–V3; beş inceleme turu) ve Sena'nın 4 kararı işlendi (kutu otomatik, yön açısı telemetriden, şarj olayı anında, sıkı eşikler yalnız bilgi). Protokol v0.2. Yeni madde MD-16.
+- Görev bazlı ölçülebilir kriterler **v2.4** (`docs/task-criteria.md`): iki bağımsız incelemenin bulguları (Z1–Z9, Y1–Y8, N1–N3, R1–R5, K1–K3, V1–V3; beş inceleme turu) ve Sena'nın 4 kararı işlendi (kutu otomatik, yön açısı telemetriden, şarj olayı anında, sıkı eşikler yalnız bilgi). yer tutucu mesaj biçimi. Yeni madde MD-16.
 - **Tasarım onaylandı** (Rev 3): S4 dikey, canlı kriterler (S4), uygulama içi kriter ekranı (S2b), gruplu rapor (S6), istasyon işaretçisi (S3), kriter panosu.
 
 - **Karar (Sena, 30.11.2026):** Robot tarafı tanımlanmaz; bağlantı uç noktası Ayarlar'dan, mesaj biçimi tek adaptörde (ADR-008). `docs/protocol.md` ve elektronik/kontrol ekibi talepleri kaldırıldı. MD-17 açıldı.

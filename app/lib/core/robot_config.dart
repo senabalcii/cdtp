@@ -19,6 +19,7 @@ Uri? buildRobotEndpoint({
   required String host,
   required String port,
   required String path,
+  String scheme = 'ws',
 }) {
   final String h = host.trim();
   final String p = port.trim();
@@ -38,7 +39,7 @@ Uri? buildRobotEndpoint({
   if (pathText.contains(' ')) {
     return null;
   }
-  return Uri(scheme: 'ws', host: h, port: portNumber, path: pathText);
+  return Uri(scheme: scheme, host: h, port: portNumber, path: pathText);
 }
 
 /// Parses a stored or typed endpoint: `ws://host:port/path`,

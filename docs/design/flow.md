@@ -5,7 +5,7 @@ Durum: **Revizyon 5** – kriterler v2.1 (inceleme bulguları + Sena kararları)
 Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNHw
 
 ```
-[S1 Bağlantı] ──bağlandı──▶ [S2 Ana Panel / Görev Seçimi] ──Kalibre et──▶ [S3 Kalibrasyon] ──▶ S2
+[S1b Bağlantı ayarları] ──kaydet──▶ [S1 Bağlantı] ──bağlandı──▶ [S2 Ana Panel / Görev Seçimi] ──Kalibre et──▶ [S3 Kalibrasyon] ──▶ S2
                                    │
                                    ├──Geçme kriterleri──▶ [S2b Görev Kriterleri] ──Bu görevle başlat──▶ S4
                                    ├──Görev seç + Testi Başlat──▶ [S4 Canlı Test]
@@ -31,6 +31,7 @@ Görsel taslak (Design canvas): https://claude.ai/artifact/Tt9d8sLuVkSqMn7bFPdNH
 | Ekran | Dosya | Backlog |
 |---|---|---|
 | S1 Bağlantı | `screens/s1-connection.md` | MD-3 |
+| S1b Bağlantı ayarları | `screens/s1b-connection-settings.md` | MD-17 |
 | S2 Ana Panel / Görev Seçimi | `screens/s2-dashboard.md` | MD-4, MD-5 |
 | S2b Görev Kriterleri | `screens/s2b-task-criteria.md` | MD-5, MD-10 |
 | S3 Kalibrasyon | `screens/s3-calibration.md` | MD-7 |
