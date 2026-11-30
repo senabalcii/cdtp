@@ -6,7 +6,7 @@ _Son güncelleme: 23.11.2026, 22:40_
 - Roller, iş akışı, şartname özeti, ADR-001…006, protokol taslağı v0.1.
 - Backlog MD-1…MD-15 onaylandı.
 - **MD-1 Bitti:** Flutter iskeleti (`app/`), `spec_config.dart`, açık/koyu tema, Türkçe, CI (PR #2). Reviewer bulgusu (pycache) giderildi.
-- **MD-17 Bitti:** Bağlantı ayarları ekranı (adres, port, yol; varsayılan yok), mesaj biçimi tek adaptörde (PR #5). 187 test. İnceleme Z1 (kapsam boşluğu) Tester testleriyle kapandı; Ö1, Ö2, Ö6, Ö7 giderildi. Tasarım Rev 9 (S1, S1 ilk açılış, S1b) Sena onayı bekliyor.
+- **MD-17 Bitti:** Bağlantı ayarları ekranı (adres, port, yol; varsayılan yok), mesaj biçimi tek adaptörde (PR #5). 187 test. İnceleme Z1 (kapsam boşluğu) Tester testleriyle kapandı; Ö1, Ö2, Ö6, Ö7 giderildi. Tasarım Rev 9 (S1, S1 ilk açılış, S1b) Sena tarafından onaylandı (30.11.2026).
 - **MD-3 Bitti:** Robota bağlanma: adres hatırlama, Bağlı/Zayıf/Koptu (1,5 s / 2 s), otomatik yeniden bağlanma, Hz ve kayıp mesaj, saat eşleme, yalnız ping gönderimi (PR #4). 154 test; CI'da gerçek sahte robotla 3 entegrasyon testi (Koptu son veriden 2037 ms sonra, sunucu dönünce 441 ms'de Bağlı). İnceleme Z1, Z2 ve 7 öneri giderildi. Telefonda manuel test planı: `docs/test-plans/MD-3-manual.md`.
 - **MD-16 Bitti:** Sahte robota yön açısı, anında şarj olayı, saat eşlemesi, 43 test (PR #3). Reviewer önerileri Ö1, Ö3, Ö4 giderildi.
 - **MD-2 Bitti:** Sahte robot sunucusu, 5 senaryo, 17 test (PR #1). Reviewer bulguları Ö1, Ö2, Ö4, Ö5 giderildi.
