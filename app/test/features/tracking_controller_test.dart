@@ -1,4 +1,5 @@
 import 'package:cdtp_app/data/camera/camera_service.dart';
+import 'package:cdtp_app/domain/vision/frame_analyzer.dart';
 import 'package:cdtp_app/domain/vision/geometry.dart';
 import 'package:cdtp_app/domain/vision/gray_image.dart';
 import 'package:cdtp_app/domain/vision/marker_pose.dart';
@@ -111,6 +112,41 @@ void main() {
     await flush();
     expect(s.created, 2);
     expect(s.closed, 1);
+    c.dispose();
+  });
+
+  test('station marker moved since calibration is flagged', () async {
+    final GrayImage withStation = renderScene(480, 270, k, const <SceneMarker>[
+      SceneMarker(0, 0.10, Vec3(-0.2, 0, 1.2)),
+      SceneMarker(1, 0.10, Vec3(0.25, 0, 1.3)),
+    ]);
+    final TrackingController c =
+        TrackingController(analyzerFactory: SyncAnalyzers().create);
+    c.configure(
+      face: MarkerFace.front,
+      sizes: const MarkerSizes(),
+      horizontalFovDeg: 60,
+      stationMarker: const Vec3(0.25, 0, 1.3),
+    );
+    c.begin();
+    c.onFrame(f(withStation), Duration.zero);
+    await flush();
+    c.onFrame(f(withStation), const Duration(milliseconds: 66));
+    await flush();
+    expect(c.stationMoved, isFalse);
+    c.end();
+    c.configure(
+      face: MarkerFace.front,
+      sizes: const MarkerSizes(),
+      horizontalFovDeg: 60,
+      stationMarker: const Vec3(0.05, 0, 1.3),
+    );
+    c.begin();
+    c.onFrame(f(withStation), Duration.zero);
+    await flush();
+    c.onFrame(f(withStation), const Duration(milliseconds: 66));
+    await flush();
+    expect(c.stationMoved, isTrue);
     c.dispose();
   });
 }

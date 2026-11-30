@@ -6,7 +6,9 @@ import '../../core/camera_config.dart';
 import '../../core/spec_config.dart';
 import '../../data/camera/camera_service.dart';
 import '../../domain/vision/analysis_worker.dart';
+import '../../domain/calibration/calibration.dart';
 import '../../domain/vision/frame_analyzer.dart';
+import '../../domain/vision/geometry.dart';
 import '../../domain/vision/gray_image.dart';
 import '../../domain/vision/marker_pose.dart';
 import '../../domain/vision/motion_tracker.dart';
@@ -17,9 +19,10 @@ typedef FrameAnalyzeFn = Future<FrameObservation?>? Function(GrayImage img);
 /// A running analysis and how to stop it.
 typedef AnalyzerHandle = ({FrameAnalyzeFn analyze, Future<void> Function() close});
 
-/// Creates the analysis for frames of a given size.
+/// Creates the analysis for frames of a given size, marker sizes and
+/// horizontal field of view (degrees).
 typedef AnalyzerFactory = Future<AnalyzerHandle> Function(
-    int width, int height, MarkerSizes sizes);
+    int width, int height, MarkerSizes sizes, double horizontalFovDeg);
 
 /// Marker tracking during a test (MD-8): analysis frames from the
 /// recorder → marker poses (background isolate) → [MotionTracker]. Keeps
@@ -28,13 +31,51 @@ typedef AnalyzerFactory = Future<AnalyzerHandle> Function(
 class TrackingController extends ChangeNotifier {
   TrackingController({
     AnalyzerFactory? analyzerFactory,
-    this.face = MarkerFace.front,
-    this.sizes = const MarkerSizes(),
-  }) : _factory = analyzerFactory ?? isolateAnalyzer;
+    MarkerFace face = MarkerFace.front,
+    MarkerSizes sizes = const MarkerSizes(),
+    double horizontalFovDeg = CameraConfig.defaultHorizontalFovDeg,
+  })  : _factory = analyzerFactory ?? isolateAnalyzer,
+        _face = face,
+        _sizes = sizes,
+        _fov = horizontalFovDeg;
 
   final AnalyzerFactory _factory;
-  final MarkerFace face;
-  final MarkerSizes sizes;
+  MarkerFace _face;
+  MarkerSizes _sizes;
+  double _fov;
+
+  MarkerFace get face => _face;
+  MarkerSizes get sizes => _sizes;
+  double get horizontalFovDeg => _fov;
+
+  /// Uses the calibrated marker size, face and field of view (MD-7) from
+  /// the next frame on. Not while a test runs.
+  void configure({
+    required MarkerFace face,
+    required MarkerSizes sizes,
+    required double horizontalFovDeg,
+    Vec3? stationMarker,
+  }) {
+    if (_active) {
+      return;
+    }
+    _stationReference = stationMarker;
+    final bool restart = sizes.robot != _sizes.robot ||
+        sizes.box != _sizes.box ||
+        sizes.station != _sizes.station ||
+        horizontalFovDeg != _fov;
+    _face = face;
+    _sizes = sizes;
+    _fov = horizontalFovDeg;
+    if (restart) {
+      final AnalyzerHandle? old = _handle;
+      _handle = null;
+      _size = null;
+      if (old != null) {
+        unawaited(old.close());
+      }
+    }
+  }
 
   MotionTracker _tracker = MotionTracker();
   AnalyzerHandle? _handle;
@@ -45,6 +86,13 @@ class TrackingController extends ChangeNotifier {
   bool _disposed = false;
   int _framesAnalysed = 0;
   int _generation = 0;
+  Vec3? _stationReference;
+  bool _stationMoved = false;
+
+  /// The station marker is more than [CalibrationLimits.stationShiftM]
+  /// away from where it was at calibration: the station or the phone moved
+  /// (MD-7). Set during a test, cleared by [begin].
+  bool get stationMoved => _stationMoved;
 
   MotionTracker get tracker => _tracker;
 
@@ -73,9 +121,10 @@ class TrackingController extends ChangeNotifier {
   /// A new test starts: forget the previous track.
   void begin() {
     _generation++;
-    _tracker = MotionTracker(face: face);
+    _tracker = MotionTracker(face: _face);
     _latest = Duration.zero;
     _framesAnalysed = 0;
+    _stationMoved = false;
     _active = true;
     _notify();
   }
@@ -116,6 +165,12 @@ class TrackingController extends ChangeNotifier {
       }
       _framesAnalysed++;
       _tracker.add(t, obs);
+      final Vec3? ref = _stationReference;
+      final MarkerPose? station = obs[MarkerIds.station];
+      if (ref != null && station != null && !_stationMoved) {
+        _stationMoved =
+            (station.translation - ref).length > CalibrationLimits.stationShiftM;
+      }
       _notify();
     }));
   }
@@ -130,7 +185,8 @@ class TrackingController extends ChangeNotifier {
       unawaited(old.close());
     }
     _size = (width, height);
-    _starting = _factory(width, height, sizes).then((AnalyzerHandle h) {
+    _starting =
+        _factory(width, height, _sizes, _fov).then((AnalyzerHandle h) {
       _starting = null;
       if (_disposed) {
         unawaited(h.close());
@@ -171,15 +227,15 @@ class TrackingController extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Default analysis: a background isolate with intrinsics from the
-  /// default field of view (MD-7 replaces them with calibrated ones).
-  static Future<AnalyzerHandle> isolateAnalyzer(
-      int width, int height, MarkerSizes sizes) async {
+  /// Default analysis: a background isolate; intrinsics from the field of
+  /// view (device lens data or the default, MD-7).
+  static Future<AnalyzerHandle> isolateAnalyzer(int width, int height,
+      MarkerSizes sizes, double horizontalFovDeg) async {
     final AnalysisWorker worker = await AnalysisWorker.start(
       intrinsics: CameraIntrinsics.fromFov(
         width: width,
         height: height,
-        horizontalFovDeg: CameraConfig.defaultHorizontalFovDeg,
+        horizontalFovDeg: horizontalFovDeg,
       ),
       sizes: sizes,
     );

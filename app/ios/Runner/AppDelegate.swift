@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -25,6 +26,13 @@ import UIKit
             forKeys: [.volumeAvailableCapacityForImportantUsageKey])
           if let bytes = values?.volumeAvailableCapacityForImportantUsage {
             result(NSNumber(value: bytes))
+          } else {
+            result(nil)
+          }
+        case "horizontalFovDeg":
+          if let device = AVCaptureDevice.default(
+            .builtInWideAngleCamera, for: .video, position: .back) {
+            result(NSNumber(value: Double(device.activeFormat.videoFieldOfView)))
           } else {
             result(nil)
           }

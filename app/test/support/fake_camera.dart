@@ -89,6 +89,36 @@ class FakeCameraService extends ChangeNotifier
         gray: gray,
       ));
 
+  bool _streaming = false;
+  void Function(CameraFrame frame)? _onStreamFrame;
+
+  @override
+  bool get isStreaming => _streaming;
+
+  @override
+  Future<void> startFrameStream(
+      void Function(CameraFrame frame) onFrame) async {
+    if (_status != CameraStatus.ready || _recording) {
+      throw StateError('Kamera hazır değil');
+    }
+    _streaming = true;
+    _onStreamFrame = onFrame;
+  }
+
+  @override
+  Future<void> stopFrameStream() async {
+    _streaming = false;
+    _onStreamFrame = null;
+  }
+
+  /// Delivers one stream (non-recording) frame.
+  void streamFrame({GrayImage? gray}) => _onStreamFrame?.call(CameraFrame(
+        receivedAt: _now(),
+        width: gray?.width ?? 1280,
+        height: gray?.height ?? 720,
+        gray: gray,
+      ));
+
   @override
   Future<String> stopRecording() async {
     stopCalls++;
@@ -109,9 +139,13 @@ class FakeCameraService extends ChangeNotifier
 }
 
 class FakeDeviceServices implements DeviceServices {
-  FakeDeviceServices({this.free = 10 * 1000 * 1000 * 1000});
+  FakeDeviceServices({this.free = 10 * 1000 * 1000 * 1000, this.fov});
 
   int? free;
+  double? fov;
+
+  @override
+  Future<double?> horizontalFovDeg() async => fov;
   int settingsOpened = 0;
 
   @override

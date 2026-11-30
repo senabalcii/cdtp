@@ -9,11 +9,22 @@ class SyncAnalyzers {
   int created = 0;
   int closed = 0;
 
-  Future<AnalyzerHandle> create(int w, int h, MarkerSizes sizes) async {
+  /// Field of view of the last analyser created.
+  double? lastFov;
+  MarkerSizes? lastSizes;
+
+  /// Synthetic test frames are rendered with a 60° camera; [fov] overrides
+  /// what the app asks for so poses stay exact.
+  double fov = 60;
+
+  Future<AnalyzerHandle> create(
+      int w, int h, MarkerSizes sizes, double horizontalFovDeg) async {
     created++;
+    lastFov = horizontalFovDeg;
+    lastSizes = sizes;
     final FrameAnalyzer a = FrameAnalyzer(
       intrinsics:
-          CameraIntrinsics.fromFov(width: w, height: h, horizontalFovDeg: 60),
+          CameraIntrinsics.fromFov(width: w, height: h, horizontalFovDeg: fov),
       sizes: sizes,
     );
     return (
