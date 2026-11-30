@@ -23,6 +23,10 @@ class PluginCameraService extends ChangeNotifier
   bool _recording = false;
   Future<void>? _opening;
 
+  /// Bumped by [close]: an [open] that finishes after a close discards its
+  /// controller (review MD-6 Ö1).
+  int _generation = 0;
+
   @override
   CameraStatus get status => _status;
 
@@ -42,6 +46,7 @@ class PluginCameraService extends ChangeNotifier
     if (_status == CameraStatus.ready && _controller != null) {
       return;
     }
+    final int generation = _generation;
     _set(CameraStatus.opening, null);
     try {
       final List<CameraDescription> cameras = await availableCameras();
@@ -62,11 +67,19 @@ class PluginCameraService extends ChangeNotifier
             : ImageFormatGroup.yuv420,
       );
       await controller.initialize();
+      if (generation != _generation) {
+        await controller.dispose();
+        return;
+      }
       final CameraController? old = _controller;
       _controller = controller;
+      controller.addListener(_onController);
       await old?.dispose();
       _set(CameraStatus.ready, null);
     } on CameraException catch (e) {
+      if (generation != _generation) {
+        return;
+      }
       if (_isDenied(e.code)) {
         _set(CameraStatus.denied,
             'Kamera izni verilmedi. Test videosu ve ölçümler için kameraya '
@@ -75,6 +88,9 @@ class PluginCameraService extends ChangeNotifier
         _set(CameraStatus.failed, 'Kamera açılamadı (${e.code}).');
       }
     } catch (e) {
+      if (generation != _generation) {
+        return;
+      }
       _set(CameraStatus.failed, 'Kamera açılamadı.');
     }
   }
@@ -85,13 +101,37 @@ class PluginCameraService extends ChangeNotifier
       code == 'CameraAccessRestricted' ||
       code == 'cameraPermission';
 
+  /// The platform stopped a running recording (storage full, camera taken
+  /// by another app, error): report it through [isRecording].
+  void _onController() {
+    final CameraController? c = _controller;
+    if (c == null || !_recording) {
+      return;
+    }
+    if (!c.value.isRecordingVideo || c.value.hasError) {
+      _recording = false;
+      changed();
+    }
+  }
+
   @override
   Future<void> close() async {
+    _generation++;
     final CameraController? controller = _controller;
     _controller = null;
+    final bool wasRecording = _recording;
     _recording = false;
     if (_status != CameraStatus.denied) {
       _set(CameraStatus.idle, null);
+    }
+    controller?.removeListener(_onController);
+    try {
+      if (wasRecording) {
+        // Finish the file before releasing the camera (review MD-6 Ö12).
+        await controller?.stopVideoRecording();
+      }
+    } catch (_) {
+      // The file may be incomplete; the test reports the interruption.
     }
     try {
       await controller?.dispose();
@@ -121,6 +161,7 @@ class PluginCameraService extends ChangeNotifier
     if (_recording) {
       throw StateError('Kayıt zaten sürüyor');
     }
+    final int generation = _generation;
     await controller.startVideoRecording(
       onAvailable: (CameraImage image) => onFrame(CameraFrame(
         receivedAt: _now(),
@@ -129,6 +170,10 @@ class PluginCameraService extends ChangeNotifier
         image: image,
       )),
     );
+    if (generation != _generation || !identical(controller, _controller)) {
+      // Closed while starting (review MD-6 Ö11).
+      throw StateError('Kamera kayıt başlarken kapandı');
+    }
     _recording = true;
     onStarted(_now());
     changed();
@@ -140,10 +185,15 @@ class PluginCameraService extends ChangeNotifier
     if (controller == null || !_recording) {
       throw StateError('Kayıt yok');
     }
+    controller.removeListener(_onController);
     _recording = false;
     changed();
-    final XFile file = await controller.stopVideoRecording();
-    return file.path;
+    try {
+      final XFile file = await controller.stopVideoRecording();
+      return file.path;
+    } finally {
+      controller.addListener(_onController);
+    }
   }
 
   void _set(CameraStatus status, String? error) {

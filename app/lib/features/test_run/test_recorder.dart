@@ -9,6 +9,12 @@ abstract interface class TestRecorder {
   Future<void> stop(TestRun run);
 }
 
+/// Implemented by recorders that can fail in the middle of a test (the
+/// system stops the camera). The session shows the failure on S4.
+abstract interface class RecorderFailures {
+  set onFailure(void Function(Object error)? callback);
+}
+
 /// Placeholder until the camera recorder (MD-6) exists: records nothing.
 class NoTestRecorder implements TestRecorder {
   const NoTestRecorder();

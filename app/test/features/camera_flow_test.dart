@@ -200,10 +200,25 @@ void main() {
   testWidgets('background without a recording releases the camera',
       (WidgetTester tester) async {
     await pumpDashboard(tester);
+    // A system dialog on top (inactive only) keeps the camera.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(camera.status, CameraStatus.ready);
+    for (final AppLifecycleState s in <AppLifecycleState>[
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
     await tester.pump();
     expect(camera.status, CameraStatus.idle);
     expect(reason(tester), 'Kamera hazır değil');
+    for (final AppLifecycleState s in <AppLifecycleState>[
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(camera.status, CameraStatus.ready);

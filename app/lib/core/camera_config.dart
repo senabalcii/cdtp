@@ -6,13 +6,13 @@ abstract final class CameraConfig {
   /// Longest recording the app must support without a break: the G4
   /// timeout, the at most 5 s end rule after charging and a margin
   /// (docs/task-criteria.md "Zaman aşımları ve kayıt süresi").
-  static const Duration longestRecording = Duration(seconds: 360);
+  static Duration get longestRecording =>
+      SpecConfig.integratedTimeout +
+      SpecConfig.chargeStartWithin +
+      recordingMargin;
 
-  /// Margin included in [longestRecording] on top of the task rules.
-  static Duration get recordingMargin =>
-      longestRecording -
-      SpecConfig.integratedTimeout -
-      SpecConfig.chargeStartWithin;
+  /// Margin on top of the task rules in [longestRecording].
+  static const Duration recordingMargin = Duration(seconds: 55);
 
   /// Minimum video height (720p).
   static const int minVideoHeight = 720;

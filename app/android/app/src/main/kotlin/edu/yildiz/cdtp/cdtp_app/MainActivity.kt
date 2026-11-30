@@ -23,7 +23,7 @@ class MainActivity : FlutterActivity() {
                         val intent = Intent(
                             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.fromParts("package", packageName, null)
-                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
                         startActivity(intent)
                         result.success(null)
                     }

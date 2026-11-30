@@ -81,3 +81,27 @@ Etkinlikten başlatırken gerekmez; ayarlar ayrı görevde açılır, bazı ciha
 
 ## Developer yanıtı
 _(Developer doldurur.)_
+
+## Developer yanıtı
+- **Z1 giderildi:**
+  - Kayıt test sırasında kesilirse (`isRecording` düşer, eklenti hatası) `CameraTestRecorder` bunu `RecorderFailures.onFailure` ile oturuma bildirir; S4'te "Video kaydı kesildi" şeridi çıkar.
+  - `stop` kesilen kayıtta hata verir.
+  - S2 testten sonra `TestSessionController.lastStop`'u bekler; video yoksa kapatılabilir kalıcı bir uyarı kartı gösterir (`videoWarning`).
+  - Eklentide `CameraController` dinleyicisi eklendi.
+- **Z2 giderildi:**
+  - Kamera yalnız `hidden`/`paused` durumunda bırakılır.
+  - `resumed` olunca kamera yalnız gerçek bir arka plan süresinden sonra ya da "Ayarları aç"tan dönülünce yeniden açılır. İzin penceresinin yol açtığı `inactive → resumed` artık kamerayı yeniden açmıyor.
+  - Reddedilen izin kartına ayrıca "Tekrar dene" eklendi.
+- **Ö1** `close` sırasında süren `open` artık nesil sayacıyla iptal ediliyor.
+- **Ö2** Ham istisna metni gösterilmiyor ("beklenmeyen kamera hatası").
+- **Ö3** Kamera 720p'nin altında açılırsa S2'de uyarı gösteriliyor. `minAnalysisFps` MD-8'de kullanılacak.
+- **Ö5** Kayıt yokken "KAYIT YOK" gösteriliyor.
+- **Ö7** Kamera kartı `liveRegion` oldu.
+- **Ö8** iOS'ta `applicationRegistrar` kullanılıyor.
+- **Ö9** Bayrak kaldırıldı.
+- **Ö10** `longestRecording` artık `SpecConfig`'ten türetiliyor.
+- **Ö11** Kayıt başlarken kamera kapanırsa başlatma hata veriyor.
+- **Ö12** `close` önce kaydı bitiriyor.
+- **Ertelenenler:**
+  - Ö4 (arka plandaki duraklama aralıkları) MD-11'de kayda yazılacak.
+  - Ö6 (kareleri UI dışında işleme) MD-8'de arka plan isolate'i ile yapılacak.

@@ -72,7 +72,7 @@ void main() {
         reason: 'reopening would show the permission prompt again');
     expect(find.byKey(const Key('cameraNotice')), findsOneWidget);
     await h.finish();
-  }, skip: true); // MD-6 Z2: denied camera reopened on every resume (re-prompt loop on Android)
+  });
 
   testWidgets('K1 failed camera: retry card and start blocked',
       (WidgetTester tester) async {

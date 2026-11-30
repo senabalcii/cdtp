@@ -82,7 +82,7 @@ void main() {
     expect(find.textContaining('Video kaydı'), findsWidgets,
         reason: 'stop error only reaches the closed S4');
     await h.finish();
-  }, skip: true); // MD-6 Z1: stop failure is invisible (S4 already closed)
+  });
 
   testWidgets('recording cut by the system is reported during the test',
       (WidgetTester tester) async {
@@ -100,5 +100,5 @@ void main() {
     expect(find.textContaining('Video kaydı'), findsWidgets,
         reason: 'S2 must say the video is missing');
     await h.finish();
-  }, skip: true); // MD-6 Z1: interrupted recording is silent (stop returns early)
+  });
 }

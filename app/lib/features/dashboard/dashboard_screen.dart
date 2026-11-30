@@ -119,16 +119,42 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (cam == null) {
       return;
     }
-    if (state == AppLifecycleState.resumed) {
-      unawaited(cam.open());
-      unawaited(_checkStorage());
-    } else if ((state == AppLifecycleState.inactive ||
-            state == AppLifecycleState.paused) &&
-        !cam.isRecording) {
-      // Android requires releasing the camera in the background. A running
-      // recording is left alone; if the system stops it, S4 reports it.
-      unawaited(cam.close());
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        // Really in the background (not just a system dialog on top).
+        _wasInBackground = true;
+        if (!cam.isRecording) {
+          // Android requires releasing the camera in the background. A
+          // running recording is left alone; if the system stops it, S4
+          // reports it.
+          unawaited(cam.close());
+        }
+      case AppLifecycleState.resumed:
+        // `inactive` → `resumed` alone also happens when the permission
+        // prompt closes; reopening then would show the prompt again
+        // (review MD-6 Z2). Reopen only after a real background spell or
+        // after the user went to the settings from the camera card.
+        if (_wasInBackground || _openedSettings) {
+          _wasInBackground = false;
+          _openedSettings = false;
+          if (!cam.isRecording) {
+            unawaited(cam.open());
+          }
+          unawaited(_checkStorage());
+        }
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
     }
+  }
+
+  bool _wasInBackground = false;
+  bool _openedSettings = false;
+
+  Future<void> _openSettings() {
+    _openedSettings = true;
+    return widget.device.openAppSettings();
   }
 
   @override
@@ -158,6 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       calibration: _setup.calibration,
     );
     _setup.onTestStarted();
+    setState(() => _videoWarning = null);
     final TestRun? done = await Navigator.of(context).push<TestRun>(
       MaterialPageRoute<TestRun>(
         builder: (BuildContext context) =>
@@ -182,7 +209,16 @@ class _DashboardScreenState extends State<DashboardScreen>
       content: Text('Test bitti · ${taskInfo(done.task).title} · '
           '${formatElapsed(done.elapsedAt(controller.now))}'),
     ));
+    // The video is saved after S4 closes; a failure must still reach the
+    // user (review MD-6 Z1).
+    await _session.lastStop;
+    if (mounted) {
+      setState(() => _videoWarning = _session.recordingError);
+    }
   }
+
+  /// Video problem of the last test, shown on S2 until dismissed.
+  String? _videoWarning;
 
   Future<void> _openCriteria() async {
     final bool? start = await Navigator.of(context).push<bool>(
@@ -260,10 +296,32 @@ class _DashboardScreenState extends State<DashboardScreen>
                       ),
                       const SizedBox(height: 16),
                       LiveStatusCard(state: live),
+                      if (_videoWarning != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Card(
+                              key: const Key('videoWarning'),
+                              child: ListTile(
+                                leading: Icon(Icons.videocam_off,
+                                    color: colors.warning),
+                                title: Text(
+                                    'Son testin videosu yok. $_videoWarning.'),
+                                trailing: IconButton(
+                                  tooltip: 'Kapat',
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () =>
+                                      setState(() => _videoWarning = null),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       if (camera != null)
                         CameraNotice(
                           camera: camera!,
-                          onOpenSettings: widget.device.openAppSettings,
+                          onOpenSettings: _openSettings,
                         ),
                       const SizedBox(height: 16),
                       CalibrationRow(

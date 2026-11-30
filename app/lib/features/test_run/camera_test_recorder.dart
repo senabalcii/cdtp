@@ -29,13 +29,23 @@ class RecordingResult {
 
 /// Records the test video with [camera] and time-stamps every analysis
 /// frame relative to the test start (MD-6).
-class CameraTestRecorder extends ChangeNotifier implements TestRecorder {
-  CameraTestRecorder(this.camera);
+class CameraTestRecorder extends ChangeNotifier
+    implements TestRecorder, RecorderFailures {
+  CameraTestRecorder(this.camera) {
+    camera.addListener(_onCamera);
+  }
 
   final CameraService camera;
 
   /// Receives each analysis frame with its test time (tracker, MD-8).
   void Function(CameraFrame frame, Duration testTime)? onFrame;
+
+  @override
+  void Function(Object error)? onFailure;
+
+  /// Between a successful start and stop.
+  bool _active = false;
+  bool _interrupted = false;
 
   FrameLog? _log;
   RecordingResult? _result;
@@ -56,6 +66,7 @@ class CameraTestRecorder extends ChangeNotifier implements TestRecorder {
     );
     _log = log;
     _result = null;
+    _interrupted = false;
     await camera.startRecording(
       onStarted: log.videoStarted,
       onFrame: (CameraFrame frame) {
@@ -63,14 +74,20 @@ class CameraTestRecorder extends ChangeNotifier implements TestRecorder {
         onFrame?.call(frame, t);
       },
     );
+    _active = true;
     _notify();
   }
 
   @override
   Future<void> stop(TestRun run) async {
     final FrameLog? log = _log;
-    if (log == null || !camera.isRecording) {
-      return;
+    final bool wasActive = _active;
+    _active = false;
+    if (log == null || !wasActive) {
+      return; // Never started: start already reported the error.
+    }
+    if (_interrupted || !camera.isRecording) {
+      throw StateError('Kayıt test sırasında kesildi');
     }
     final String path = await camera.stopRecording();
     _result = RecordingResult(
@@ -84,6 +101,14 @@ class CameraTestRecorder extends ChangeNotifier implements TestRecorder {
     _notify();
   }
 
+  void _onCamera() {
+    if (_active && !_interrupted && !camera.isRecording) {
+      _interrupted = true;
+      onFailure?.call(StateError('Kayıt test sırasında kesildi'));
+      _notify();
+    }
+  }
+
   void _notify() {
     if (!_disposed) {
       notifyListeners();
@@ -93,6 +118,7 @@ class CameraTestRecorder extends ChangeNotifier implements TestRecorder {
   @override
   void dispose() {
     _disposed = true;
+    camera.removeListener(_onCamera);
     super.dispose();
   }
 }

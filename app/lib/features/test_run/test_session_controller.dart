@@ -13,7 +13,17 @@ class TestSessionController extends ChangeNotifier {
     TestRecorder recorder = const NoTestRecorder(),
     DateTime Function()? now,
   })  : _recorder = recorder,
-        _now = now ?? (() => clock.now());
+        _now = now ?? (() => clock.now()) {
+    final TestRecorder r = _recorder;
+    if (r is RecorderFailures) {
+      r.onFailure = (Object e) {
+        final TestRun? run = _run;
+        if (run != null && run.isRunning) {
+          _fail('Video kaydı kesildi', e, run);
+        }
+      };
+    }
+  }
 
   /// Stopwatch refresh; matches the 0,1 s display resolution.
   static const Duration tick = Duration(milliseconds: 100);
@@ -30,6 +40,12 @@ class TestSessionController extends ChangeNotifier {
   /// The test itself keeps running (the decision does not depend on it,
   /// the record will say the video is missing).
   String? get recordingError => _recordingError;
+
+  Future<void>? _stopping;
+
+  /// Completes when the recorder has finished saving the last test (with
+  /// or without an error in [recordingError]).
+  Future<void> get lastStop => _stopping ?? Future<void>.value();
 
   /// The current test, or the last finished one.
   TestRun? get run => _run;
@@ -79,9 +95,9 @@ class TestSessionController extends ChangeNotifier {
     _run = done;
     _ticker?.cancel();
     _ticker = null;
-    unawaited(_recorder.stop(done).catchError((Object e) {
+    _stopping = _recorder.stop(done).catchError((Object e) {
       _fail('Video kaydı kaydedilemedi', e, done);
-    }));
+    });
     _notify();
     return done;
   }
@@ -90,8 +106,11 @@ class TestSessionController extends ChangeNotifier {
     if (!identical(_run, run) && _run?.startedAt != run.startedAt) {
       return; // A newer test is running.
     }
+    if (_recordingError != null) {
+      return; // Keep the first problem of this test.
+    }
     final String detail =
-        error is StateError ? error.message : error.toString();
+        error is StateError ? error.message : 'beklenmeyen kamera hatası';
     _recordingError = '$what: $detail';
     _notify();
   }

@@ -118,13 +118,7 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                   Row(
                     key: const Key('recordRow'),
                     children: <Widget>[
-                      Icon(Icons.fiber_manual_record,
-                          color: colors.danger, size: 20),
-                      const SizedBox(width: 6),
-                      Text('KAYIT',
-                          style: TextStyle(
-                              color: colors.danger,
-                              fontWeight: FontWeight.w700)),
+                      _RecordLabel(camera: widget.camera, colors: colors),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -309,6 +303,41 @@ class _StatusLine extends StatelessWidget {
                     ? colors.warning
                     : colors.danger),
       ],
+    );
+  }
+}
+
+/// "● KAYIT" while the video is recorded; "KAYIT YOK" (grey) when the
+/// camera is not recording (review MD-6 Ö5). Without a camera (flow tests)
+/// the label is always shown.
+class _RecordLabel extends StatelessWidget {
+  const _RecordLabel({required this.camera, required this.colors});
+
+  final CameraService? camera;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final CameraService? cam = camera;
+    Widget label(bool on) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(on ? Icons.fiber_manual_record : Icons.videocam_off,
+                color: on ? colors.danger : colors.muted, size: 20),
+            const SizedBox(width: 6),
+            Text(on ? 'KAYIT' : 'KAYIT YOK',
+                key: const Key('recordLabel'),
+                style: TextStyle(
+                    color: on ? colors.danger : colors.muted,
+                    fontWeight: FontWeight.w700)),
+          ],
+        );
+    if (cam == null) {
+      return label(true);
+    }
+    return ListenableBuilder(
+      listenable: cam,
+      builder: (BuildContext context, Widget? _) => label(cam.isRecording),
     );
   }
 }
