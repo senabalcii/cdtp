@@ -73,3 +73,9 @@ Eski içe aktarmaları kırmamak için konmuş; kullananlar `core/format.dart`'�
 
 ## Developer yanıtı
 _(Developer doldurur.)_
+
+## Developer yanıtı
+- **Z1 giderildi:** `wakelock_plus` + `ScreenAwake` arayüzü (`features/test_run/screen_awake.dart`); S4 açılınca ekran açık tutulur, kapanınca bırakılır. Widget testinde sahte `ScreenAwake` ile açma/kapama doğrulanıyor.
+- **Ö3** yüzen SnackBar · **Ö4** G2 yönü test başlayınca sıfırlanıyor · **Ö6** `ArgumentError` · **Ö7** kopma şeridi `liveRegion` · **Ö8** durum değerleri `FittedBox` · **Ö10** "yaklaşık 1 m" yerine `SpecConfig` aralığı · **Ö12** yeniden dışa aktarma kaldırıldı · **Ö13** `formatSeconds` + çoklu dokunuşta çubuk sıfırlanmıyor.
+- PO notu: `task-criteria.md` G3 tablosundaki 0,03 m → 0,01 m düzeltildi (T7 ile aynı).
+- **Ertelenenler:** Ö1 (monoton saat) ve Ö2 (kayıt hatası durumu) MD-6'da kamera kaydıyla birlikte; Ö5 (kurulum durumunun uygulama düzeyine taşınması) MD-7'de kalibrasyonla; Ö9 eşikler MD-8/MD-10'da (ADR-009 metni düzeltildi); Ö11 otomatik bitiş/zaman aşımı MD-13/MD-10'da.

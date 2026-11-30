@@ -31,6 +31,10 @@ class TestSetupController extends ChangeNotifier {
     }
   }
 
+  /// Called when a test has started: the G2 direction is chosen again for
+  /// every run, so the previous choice never acts as a default (ADR-009).
+  void onTestStarted() => setDirection(null);
+
   void setCalibration(CalibrationStatus calibration) {
     _calibration = calibration;
     notifyListeners();

@@ -50,7 +50,8 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 - **Karar:**
   - Görevler `TaskKind` (G1–G4), bir test `TestRun` (görev, beklenen yön, başlangıç/bitiş zamanı, kalibrasyon var mı): saf Dart, `lib/domain/task/test_task.dart`.
   - "Testi Başlat"ın pasif olma nedeni tek fonksiyonda (`startBlockFor`), şu sırayla: robot bağlı değil → görev seçilmedi → kalibrasyon gerekli → istasyon noktası gerekli (G3, G4) → beklenen yön seçilmedi (G2). G2'de yön için varsayılan yok; yanlış bir varsayılan testi sessizce bozabilirdi.
-  - S2b ve S2 kart metinleri `task_catalog.dart`'ta, tüm sayılar `SpecConfig`'ten okunarak üretilir; `task-criteria.md` eşikleri `SpecConfig`'e eklendi.
+  - S2b ve S2 kart metinleri `task_catalog.dart`'ta, tüm sayılar `SpecConfig`'ten okunarak üretilir; S2b'de gösterilen `task-criteria.md` eşikleri `SpecConfig`'e eklendi; yalnız değerlendirmede kullanılanlar (T0 filtre süreleri, T9 uyarı eşiği, T10 kamera yedeği, kutu belirsizliği) MD-8/MD-10 ile eklenecek.
   - Video kaydı `TestRecorder` arayüzü arkasında; başlangıç zaman damgası alındıktan hemen sonra `start(run)` çağrılır. MD-6'ya kadar `NoTestRecorder` (kayıt yapmaz). Kalibrasyon durumu `TestSetupController.calibration` üzerinden gelir, MD-7 doldurur.
-  - "Testi Bitir" 1 s basılı tutulunca çalışır (`SpecConfig.finishHoldDuration`); S4'te geri hareketi kapalı.
+  - "Testi Bitir" 1 s basılı tutulunca çalışır (`SpecConfig.finishHoldDuration`); S4'te geri hareketi kapalı, ekran açık tutulur (`wakelock_plus`, `ScreenAwake` arayüzü).
+  - G2 yönü her testten sonra sıfırlanır; bir önceki seçim varsayılan gibi kalmaz.
 - **Sonuç:** MD-6 ve MD-7 yalnız bu arayüzleri doldurur, akış değişmez. Test bitince sonuç ekranı (S5/S6) MD-10/MD-11 ile gelir; şimdilik S2'ye dönülür ve süre bildirimi gösterilir.

@@ -155,7 +155,7 @@ TaskInfo taskInfo(TaskKind kind) {
         specRef: 'Modül B · Ö1-2, Ö1-3',
         passSummary: 'Yön doğru · ${_range()} · sonra '
             '≥ ${formatSeconds(SpecConfig.guidanceStopHold)} dur',
-        goal: 'Robot seçilen yönde (İleri ya da Geri) yaklaşık 1 m gider '
+        goal: 'Robot seçilen yönde (İleri ya da Geri) ${_range()} gider '
             've durur.',
         ending: 'Mesafe ≥ ${formatMetres(SpecConfig.minDistanceM)} iken robot '
             '$stop hareketsiz kalınca ya da "Testi Bitir" ile biter. '

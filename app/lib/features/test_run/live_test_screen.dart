@@ -9,6 +9,7 @@ import '../connection/robot_link_controller.dart';
 import '../dashboard/live_panel_state.dart';
 import '../tasks/task_catalog.dart';
 import 'hold_to_finish_button.dart';
+import 'screen_awake.dart';
 import 'test_session_controller.dart';
 
 /// S4 Canlı Test (docs/design/screens/s4-live-test.md), MD-5 part:
@@ -16,15 +17,39 @@ import 'test_session_controller.dart';
 /// "Testi Bitir". The camera preview (MD-6) and live criteria (MD-10) take
 /// their place later. Always dark; back is disabled while the test runs.
 /// Pops with the finished [TestRun].
-class LiveTestScreen extends StatelessWidget {
+class LiveTestScreen extends StatefulWidget {
   const LiveTestScreen({
     super.key,
     required this.session,
     required this.link,
+    this.screenAwake = const WakelockScreenAwake(),
   });
 
   final TestSessionController session;
   final RobotLinkController link;
+
+  /// Keeps the screen on from opening until closing S4.
+  final ScreenAwake screenAwake;
+
+  @override
+  State<LiveTestScreen> createState() => _LiveTestScreenState();
+}
+
+class _LiveTestScreenState extends State<LiveTestScreen> {
+  TestSessionController get session => widget.session;
+  RobotLinkController get link => widget.link;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.screenAwake.enable();
+  }
+
+  @override
+  void dispose() {
+    widget.screenAwake.disable();
+    super.dispose();
+  }
 
   void _finish(BuildContext context) {
     final TestRun? done = session.finish();
@@ -87,7 +112,9 @@ class LiveTestScreen extends StatelessWidget {
                                 link.status == LinkStatus.disconnected
                             ? Padding(
                                 padding: const EdgeInsets.only(top: 12),
-                                child: Container(
+                                child: Semantics(
+                                  liveRegion: true,
+                                  child: Container(
                                   key: const Key('linkLostBanner'),
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
@@ -101,6 +128,7 @@ class LiveTestScreen extends StatelessWidget {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
+                                ),
                                 ),
                               )
                             : const SizedBox.shrink(),
@@ -190,13 +218,18 @@ class _StatusLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(label, style: TextStyle(color: colors.muted)),
-              Text(
-                value,
-                key: Key(key),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: color ?? valueColor,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  key: Key(key),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: color ?? valueColor,
+                  ),
                 ),
               ),
             ],

@@ -92,8 +92,12 @@ class TestRun {
     required this.calibrated,
     this.direction,
     this.endedAt,
-  }) : assert(task.needsDirection == (direction != null),
-            'direction is set exactly for the guidance task');
+  }) {
+    if (task.needsDirection != (direction != null)) {
+      throw ArgumentError.value(direction, 'direction',
+          'is set exactly for the guidance task');
+    }
+  }
 
   final TaskKind task;
 

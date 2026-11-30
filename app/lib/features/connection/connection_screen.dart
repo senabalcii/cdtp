@@ -7,8 +7,6 @@ import '../dashboard/dashboard_screen.dart';
 import '../settings/connection_settings_screen.dart';
 import 'robot_link_controller.dart';
 
-export '../../core/format.dart' show formatDecimal;
-
 /// S1 Bağlantı (docs/design/screens/s1-connection.md, MD-3, MD-17).
 /// The endpoint is entered on the connection settings screen.
 class ConnectionScreen extends StatefulWidget {

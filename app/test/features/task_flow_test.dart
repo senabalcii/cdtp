@@ -6,6 +6,7 @@ import 'package:cdtp_app/features/dashboard/dashboard_screen.dart';
 import 'package:cdtp_app/features/tasks/task_criteria_screen.dart';
 import 'package:cdtp_app/features/tasks/test_setup_controller.dart';
 import 'package:cdtp_app/features/test_run/live_test_screen.dart';
+import 'package:cdtp_app/features/test_run/screen_awake.dart';
 import 'package:cdtp_app/features/test_run/test_recorder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,11 +26,22 @@ class _SpyRecorder implements TestRecorder {
   Future<void> stop(TestRun run) async => stopped.add(run);
 }
 
+class _FakeAwake implements ScreenAwake {
+  final List<String> calls = <String>[];
+
+  @override
+  void enable() => calls.add('on');
+
+  @override
+  void disable() => calls.add('off');
+}
+
 void main() {
   late FakeRobot robot;
   late RobotLinkController link;
   late TestSetupController setup;
   late _SpyRecorder recorder;
+  late _FakeAwake awake;
 
   Future<void> deliver(WidgetTester tester) async {
     await tester.pump();
@@ -51,6 +63,7 @@ void main() {
     addTearDown(tester.view.reset);
     robot = FakeRobot();
     recorder = _SpyRecorder();
+    awake = _FakeAwake();
     setup = TestSetupController(calibration: calibration);
     link = RobotLinkController(
       connector: robot.connect,
@@ -59,7 +72,12 @@ void main() {
     );
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      home: DashboardScreen(controller: link, setup: setup, recorder: recorder),
+      home: DashboardScreen(
+        controller: link,
+        setup: setup,
+        recorder: recorder,
+        screenAwake: awake,
+      ),
     ));
     link.connect(_endpoint);
     await deliver(tester);
@@ -179,6 +197,7 @@ void main() {
     await tester.tap(find.text('Testi Başlat'));
     await settleRoute(tester);
     expect(find.byType(LiveTestScreen), findsOneWidget);
+    expect(awake.calls, <String>['on']);
     expect(recorder.started, hasLength(1));
     expect(recorder.started.single.startedAt, pressedAt);
     expect(find.text('KAYIT'), findsOneWidget);
@@ -222,6 +241,7 @@ void main() {
     expect(find.byType(LiveTestScreen), findsNothing);
     expect(recorder.stopped, hasLength(1));
     expect(recorder.stopped.single.isRunning, isFalse);
+    expect(awake.calls, <String>['on', 'off']);
     expect(find.byKey(const Key('testFinishedSnack')), findsOneWidget);
     expect(find.textContaining('Test bitti · Statik Denge'), findsOneWidget);
     await finish(tester);
@@ -237,6 +257,8 @@ void main() {
     await tester.tap(find.text('Testi Başlat'));
     await settleRoute(tester);
     expect(recorder.started.single.direction, ExpectedDirection.forward);
+    // The next guidance test asks for the direction again.
+    expect(setup.direction, isNull);
     expect(
         tester.widget<Text>(find.byKey(const Key('testTitle'))).data,
         'Robot Yönlendirmesi · İleri');

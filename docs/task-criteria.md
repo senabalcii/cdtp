@@ -88,7 +88,7 @@ Tüm sayılar `app/lib/core/spec_config.dart` içinde tutulur ve bu belgeyle bir
 | Ölçüm | Kaynak | Eşik |
 |---|---|---|
 | Robot istasyonda: P_son İstasyon noktasına ≤ 0,20 m | Kamera | **evet [U]** |
-| Varış anı t_varış (T7: P_son'a ≤ 0,03 m son giriş) | Kamera | tespit edildi |
+| Varış anı t_varış (T7: P_son'a ≤ 0,01 m son giriş) | Kamera | tespit edildi |
 | Şarj başlangıç anı t_şarj (T8) | Robot olayı (yedek: telemetri) | tespit edildi |
 | Şarj gecikmesi Δ = t_şarj − t_varış | Hesap | **Δ ≤ 5,0 s [Ş]** |
 | Şarj başladığında robot İstasyon noktasına ≤ 0,20 m | Kamera | **evet [U]** (şarjın istasyonda başladığını doğrular; tek yarıçap 0,20 m) |

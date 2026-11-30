@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/format.dart';
 import '../../core/spec_config.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -28,6 +29,7 @@ class _HoldToFinishButtonState extends State<HoldToFinishButton>
   )..addStatusListener(_onStatus);
 
   bool _fired = false;
+  int _pointers = 0;
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed && !_fired) {
@@ -37,13 +39,15 @@ class _HoldToFinishButtonState extends State<HoldToFinishButton>
   }
 
   void _down(PointerDownEvent _) {
-    if (!_fired) {
+    _pointers++;
+    if (!_fired && _pointers == 1) {
       _hold.forward(from: 0);
     }
   }
 
   void _release(PointerEvent _) {
-    if (!_fired) {
+    _pointers = _pointers > 0 ? _pointers - 1 : 0;
+    if (!_fired && _pointers == 0) {
       _hold.stop();
       _hold.value = 0;
     }
@@ -58,13 +62,12 @@ class _HoldToFinishButtonState extends State<HoldToFinishButton>
   @override
   Widget build(BuildContext context) {
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
-    final String seconds =
-        (SpecConfig.finishHoldDuration.inMilliseconds / 1000)
-            .toStringAsFixed(0);
+    final String seconds = formatSeconds(SpecConfig.finishHoldDuration)
+        .replaceAll(' s', ' saniye');
     return Semantics(
       container: true,
       button: true,
-      label: '${widget.label}, bitirmek için $seconds saniye basılı tutun',
+      label: '${widget.label}, bitirmek için $seconds basılı tutun',
       onLongPress: () {
         if (!_fired) {
           _fired = true;
