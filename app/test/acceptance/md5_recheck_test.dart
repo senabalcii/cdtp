@@ -78,10 +78,15 @@ void main() {
         await h.start(logicalSize: size, textScale: scale);
         await h.tapCard(TaskKind.staticBalance);
         await h.pressStart();
+        await h.runFor(const Duration(seconds: 1));
         await h.hold(const Duration(milliseconds: 1100));
         await h.settle();
+        // Robot still connected: no reason line under the button.
+        h.send();
+        await h.deliver();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
+        expect(h.reason(), isNull);
         final Finder snack = find.byKey(const Key('testFinishedSnack'));
         expect(snack, findsOneWidget);
         final Finder button = find.descendant(
