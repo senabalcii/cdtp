@@ -5,7 +5,9 @@ import 'dart:typed_data';
 class GrayImage {
   GrayImage(this.width, this.height, this.data, {int? stride})
       : stride = stride ?? width {
-    if (this.stride < width || data.length < (height - 1) * this.stride + width) {
+    if (height > 0 &&
+        (this.stride < width ||
+            data.length < (height - 1) * this.stride + width)) {
       throw ArgumentError('image data too small');
     }
   }
@@ -13,6 +15,24 @@ class GrayImage {
   /// A uniform image (tests).
   factory GrayImage.filled(int width, int height, int value) =>
       GrayImage(width, height, Uint8List(width * height)..fillRange(0, width * height, value));
+
+  /// A view of the rectangle at ([x], [y]) of size [w]×[h], sharing the
+  /// pixels (no copy). The rectangle is clipped to the image.
+  GrayImage crop(int x, int y, int w, int h) {
+    final int x0 = x.clamp(0, width);
+    final int y0 = y.clamp(0, height);
+    final int x1 = (x + w).clamp(0, width);
+    final int y1 = (y + h).clamp(0, height);
+    final int cw = x1 - x0;
+    final int ch = y1 - y0;
+    if (cw <= 0 || ch <= 0) {
+      return GrayImage(0, 0, Uint8List(0));
+    }
+    final int start = y0 * stride + x0;
+    final int end = (y1 - 1) * stride + x1;
+    return GrayImage(cw, ch, Uint8List.sublistView(data, start, end),
+        stride: stride);
+  }
 
   final int width;
   final int height;
