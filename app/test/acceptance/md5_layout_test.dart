@@ -113,6 +113,8 @@ void main() {
       // Link lost: the red banner joins the list.
       await tester.pump(const Duration(milliseconds: 2500));
       await h.deliver();
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pump();
       expect(find.byKey(const Key('linkLostBanner')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await sweep(tester, list);
