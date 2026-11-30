@@ -145,8 +145,8 @@ void main() {
     t.add(ms(0), robotAt(0, box: boxAt(0)));
     t.add(ms(66), robotAt(0, box: boxAt(0.05)));
     expect(t.events, isEmpty);
-    t.add(ms(132), robotAt(0, box: boxAt(0.15)));
-    t.add(ms(198), robotAt(0, box: boxAt(0.16)));
+    t.add(ms(132), robotAt(0, box: boxAt(0.2)));
+    t.add(ms(198), robotAt(0, box: boxAt(0.21)));
     expect(t.events.map((TrackEvent e) => e.kind), <TrackEventKind>[TrackEventKind.boxWarning]);
     t.add(ms(264), robotAt(0, box: boxAt(0.35)));
     t.add(ms(330), robotAt(0, box: boxAt(0.40)));
