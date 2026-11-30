@@ -107,7 +107,7 @@ void main() {
       expect(find.textContaining('Zayıf'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.finish();
-    }, skip: true);
+    });
 
     testWidgets('MD-4 K4: $name, text x1.3 on 320x568, weak link',
         (WidgetTester tester) async {

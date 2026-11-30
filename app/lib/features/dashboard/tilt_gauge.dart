@@ -12,8 +12,8 @@ class TiltGauge extends StatelessWidget {
     required this.needleColor,
     required this.trackColor,
     required this.zoneColor,
+    required this.warningDeg,
     this.range = 30,
-    this.warningDeg = 10,
     this.maxWidth = 140,
   });
 
@@ -111,6 +111,7 @@ class _TiltGaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(_TiltGaugePainter old) =>
       old.angle != angle ||
+      old.zoneHalfAngle != zoneHalfAngle ||
       old.needleColor != needleColor ||
       old.trackColor != trackColor ||
       old.zoneColor != zoneColor;

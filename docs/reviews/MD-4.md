@@ -54,3 +54,13 @@ Token "metric" 600; kod 700. Okunurluğa katkısı var, bilinçliyse `tokens.md`
 
 **Ö8 — Eşik etiketi ondalığı yutuyor** (`live_status_card.dart:129`)
 `toStringAsFixed(0)`: eşik ileride 7,5° olursa "8° üzeri" yazar. `formatTilt`'e benzer bir biçimlendirici yeterli.
+
+## Developer yanıtı
+- **Z1 giderildi:** Rozet metni `Flexible` içinde; 320 dp + 2,0× yazıda taşma yok. Skip'li Z1 testi açıldı.
+- **Ö2:** Veri hiç gelmemişse etiket "Veri bekleniyor".
+- **Ö3:** Normal bölge yayı tam `success` rengiyle (≥ 3:1).
+- **Ö4:** `TiltGauge.warningDeg` zorunlu parametre; varsayılan sayı yok.
+- **Ö5:** `shouldRepaint` bölge açısını da karşılaştırıyor.
+- **Ö7:** Rakam kalınlığı token'daki 600.
+- **Ö8:** Eşik etiketi ondalığı koruyor (10 → "10", 7,5 → "7,5").
+- **Ö1, Ö6:** bırakıldı (Ö1 bugün doğru çalışıyor ve testle korunuyor; Ö6 erişilebilirlik etiketine bayat durumu eklemek MD-5'te S2 yenilenirken).

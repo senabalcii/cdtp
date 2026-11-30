@@ -51,12 +51,15 @@ class DashboardScreen extends StatelessWidget {
                       children: <Widget>[
                         Icon(view.icon, color: view.color, size: 18),
                         const SizedBox(width: 6),
-                        Text(
-                          (hz == null || controller.status != LinkStatus.connected)
-                              ? view.label
-                              : '${view.label} · ${formatDecimal(hz, 1)} Hz',
-                          style: TextStyle(
-                              color: view.color, fontWeight: FontWeight.w600),
+                        Flexible(
+                          child: Text(
+                            (hz == null ||
+                                    controller.status != LinkStatus.connected)
+                                ? view.label
+                                : '${view.label} · ${formatDecimal(hz, 1)} Hz',
+                            style: TextStyle(
+                                color: view.color, fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ],
                     ),

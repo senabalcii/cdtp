@@ -23,7 +23,7 @@ class LiveStatusCard extends StatelessWidget {
     final Color valueColor = state.stale ? status.muted : colors.onSurface;
     final TextStyle metric = TextStyle(
       fontSize: metricFontSize,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600, // token "metric"
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
       color: valueColor,
     );
@@ -62,7 +62,10 @@ class LiveStatusCard extends StatelessWidget {
                 Icon(Icons.portable_wifi_off, color: status.muted, size: 18),
                 const SizedBox(width: 6),
                 Flexible(
-                  child: Text('Bağlantı yok – son bilinen değerler',
+                  child: Text(
+                      state.batteryPercent == null
+                          ? 'Veri bekleniyor'
+                          : 'Bağlantı yok – son bilinen değerler',
                       key: const Key('staleLabel'),
                       style: label.copyWith(color: status.muted)),
                 ),
@@ -115,7 +118,8 @@ class LiveStatusCard extends StatelessWidget {
                   tiltDeg: state.tiltDeg,
                   needleColor: tiltColor,
                   trackColor: colors.outlineVariant,
-                  zoneColor: status.success.withValues(alpha: 0.35),
+                  // Full token colour: ≥ 3:1 against the card (graphics).
+                  zoneColor: status.success,
                   warningDeg: SpecConfig.tiltWarningDeg,
                 ),
                 if (state.tiltWarning)
@@ -126,7 +130,7 @@ class LiveStatusCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                            '${SpecConfig.tiltWarningDeg.toStringAsFixed(0)}° üzeri',
+                            '${_degrees(SpecConfig.tiltWarningDeg)}° üzeri',
                             style: label.copyWith(color: status.warning)),
                       ),
                     ],
@@ -139,3 +143,8 @@ class LiveStatusCard extends StatelessWidget {
     );
   }
 }
+
+/// "10" for 10.0, "7,5" for 7.5.
+String _degrees(double value) => value == value.roundToDouble()
+    ? value.toInt().toString()
+    : value.toString().replaceAll('.', ',');
