@@ -196,6 +196,9 @@ void main() {
       expect(find.byKey(const Key('videoWarning')), findsOneWidget);
       expect(find.textContaining('Video kaydı başlamadı'), findsOneWidget);
       h.camera.failStart = false;
+      h.send();
+      await h.deliver();
+      expect(h.startEnabled, isTrue, reason: h.reason);
       await h.pressStart();
       expect(recordLabel(tester), 'KAYIT');
       expect(find.byKey(const Key('recordingErrorBanner')), findsNothing);
@@ -347,8 +350,11 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         onScreen(tester, card, 'video warning');
-        final Finder close = find.byTooltip('Kapat');
+        // Hit area of the close button (40 dp icon padded to 48 dp).
+        final Finder close = find.descendant(
+            of: card, matching: find.byType(IconButton));
         expect(tester.getSize(close).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(close).width, greaterThanOrEqualTo(48));
         final Finder notice = find.byKey(const Key('lowResolutionNotice'));
         await tester.scrollUntilVisible(notice, 80,
             scrollable: find.byType(Scrollable).first);
