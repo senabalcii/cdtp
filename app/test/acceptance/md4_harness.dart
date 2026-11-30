@@ -1,5 +1,8 @@
 // Shared set-up for the MD-4 acceptance tests (Tester, independent of the
 // developer tests in test/features/).
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:cdtp_app/core/theme/app_theme.dart';
 import 'package:cdtp_app/data/robot/address_store.dart';
 import 'package:cdtp_app/features/connection/robot_link_controller.dart';
@@ -94,4 +97,43 @@ double contrast(Color a, Color b) {
   final double hi = la > lb ? la : lb;
   final double lo = la > lb ? lb : la;
   return (hi + 0.05) / (lo + 0.05);
+}
+
+bool _robotoLoaded = false;
+
+/// Loads the real Roboto shipped with the Flutter SDK, so layout tests use
+/// real glyph widths instead of the square test font. Returns the number of
+/// font files loaded (0 when the SDK fonts are not found).
+Future<int> loadRoboto() async {
+  if (_robotoLoaded) {
+    return 1;
+  }
+  final String? root = Platform.environment['FLUTTER_ROOT'];
+  final List<Directory> candidates = <Directory>[
+    if (root != null) Directory('$root/bin/cache/artifacts/material_fonts'),
+    // flutter_tester lives in <root>/bin/cache/artifacts/engine/<platform>/.
+    Directory('${File(Platform.resolvedExecutable).parent.parent.parent.path}'
+        '/material_fonts'),
+  ];
+  for (final Directory dir in candidates) {
+    if (!dir.existsSync()) {
+      continue;
+    }
+    final List<File> files = dir
+        .listSync()
+        .whereType<File>()
+        .where((File f) =>
+            f.path.split(Platform.pathSeparator).last.startsWith('Roboto-') &&
+            f.path.endsWith('.ttf'))
+        .toList();
+    if (files.isEmpty) {
+      continue;
+    }
+    for (final File f in files) {
+      await ui.loadFontFromList(f.readAsBytesSync(), fontFamily: 'Roboto');
+    }
+    _robotoLoaded = true;
+    return files.length;
+  }
+  return 0;
 }
