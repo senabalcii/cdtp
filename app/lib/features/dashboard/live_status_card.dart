@@ -61,9 +61,11 @@ class LiveStatusCard extends StatelessWidget {
               children: <Widget>[
                 Icon(Icons.portable_wifi_off, color: status.muted, size: 18),
                 const SizedBox(width: 6),
-                Text('Bağlantı yok – son bilinen değerler',
-                    key: const Key('staleLabel'),
-                    style: label.copyWith(color: status.muted)),
+                Flexible(
+                  child: Text('Bağlantı yok – son bilinen değerler',
+                      key: const Key('staleLabel'),
+                      style: label.copyWith(color: status.muted)),
+                ),
               ],
             ),
           ),
@@ -87,10 +89,12 @@ class LiveStatusCard extends StatelessWidget {
                     children: <Widget>[
                       Icon(Icons.bolt, color: status.success, size: 20),
                       const SizedBox(width: 4),
-                      Text('Şarj oluyor',
-                          style: label.copyWith(
-                              color: status.success,
-                              fontWeight: FontWeight.w600)),
+                      Flexible(
+                        child: Text('Şarj oluyor',
+                            style: label.copyWith(
+                                color: status.success,
+                                fontWeight: FontWeight.w600)),
+                      ),
                     ],
                   ),
               ]),

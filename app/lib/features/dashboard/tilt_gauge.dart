@@ -37,6 +37,7 @@ class TiltGauge extends StatelessWidget {
   Widget build(BuildContext context) {
     final double? tilt = tiltDeg;
     return Semantics(
+      container: true,
       label: tilt == null
           ? 'Eğim göstergesi, veri yok'
           : 'Eğim göstergesi, ${tilt.toStringAsFixed(1).replaceAll('.', ',')} derece',
