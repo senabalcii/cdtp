@@ -64,6 +64,9 @@ class RobotLinkController extends ChangeNotifier {
   Timer? _retryTimer;
 
   LinkStatus get status => _status;
+
+  /// Current time on the controller's clock (follows fake time in tests).
+  DateTime get now => _now();
   HelloMessage? get hello => _hello;
   TelemetryMessage? get lastTelemetry => _lastTelemetry;
   RobotEventMessage? get lastEvent => _lastEvent;
