@@ -177,8 +177,9 @@ void main() {
           await tester.startGesture(c + const Offset(30, 0), pointer: 8);
       await tester.pump(const Duration(milliseconds: 200));
       await a.up();
-      await tester.pump(const Duration(milliseconds: 350));
-      expect(find.byType(LiveTestScreen), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 250));
+      // 0,95 s since the first touch: not yet.
+      expect(h.recorder.stops, isEmpty);
       await tester.pump(const Duration(milliseconds: 100));
       await b.up();
       await h.settle();
