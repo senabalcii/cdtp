@@ -373,6 +373,23 @@ class _MarkerLostStrip extends StatelessWidget {
     return ListenableBuilder(
       listenable: tracking,
       builder: (BuildContext context, Widget? _) {
+        if (tracking.analysisUnavailable) {
+          return Semantics(
+            liveRegion: true,
+            child: Container(
+              key: const Key('analysisUnavailableStrip'),
+              color: colors.warning,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: const Text(
+                'Görüntü analizi yapılamıyor',
+                style: TextStyle(
+                  color: Color(0xFF14171A),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        }
         if (!tracking.markerLost) {
           return const SizedBox.shrink();
         }

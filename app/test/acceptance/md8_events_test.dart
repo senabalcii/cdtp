@@ -100,7 +100,7 @@ void main() {
       expect(t.events, isEmpty);
       expect(t.isStillAt(ms(29 * frame)), isTrue);
       expect(t.isStillAt(ms(20 * frame)), isTrue);
-    }, skip: true); // MD-8 Z1
+    });
 
     test('the start position is filtered too: a bad first frame does not '
         'shift every later position', () {
@@ -112,7 +112,7 @@ void main() {
       }
       final Point2 p = t.samples.last.position!;
       expect(math.sqrt(p.x * p.x + p.y * p.y), lessThan(0.01));
-    }, skip: true); // MD-8 Z5
+    });
   });
 
   group('T1 still (1 s window ending at t, range ≤ 0,03 m)', () {
@@ -154,7 +154,7 @@ void main() {
         t.add(ms(i * frame), obs(i == 22 ? null : robotPose(0)));
       }
       expect(t.isStillAt(ms(29 * frame)), isTrue);
-    }, skip: true); // MD-8 Z2
+    });
 
     for (final String name in <String>[
       'acc_side_20_0',
@@ -236,7 +236,7 @@ void main() {
         t.add(ms(i * frame), obs(null));
       }
       expect(eventsOf(t, TrackEventKind.markerLost), isNotEmpty);
-    }, skip: true); // MD-8 Z3
+    });
   });
 
   group('measurements are time-stamped (criterion 4)', () {
@@ -309,7 +309,7 @@ void main() {
         t.add(ms(i * frame), obs(r, box: boxPose(r, i == 12 ? 0.25 : 0)));
       }
       expect(eventsOf(t, TrackEventKind.boxFallen), isEmpty);
-    }, skip: true); // MD-8 Z4
+    });
 
     for (final String depth in <String>['25', '30']) {
       for (final (String end, TrackEventKind? want) in <(String, TrackEventKind?)>[

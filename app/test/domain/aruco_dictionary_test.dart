@@ -42,11 +42,13 @@ void main() {
     }
   });
 
-  test('one wrong bit is corrected, more is not guessed', () {
+  test('no error correction: one wrong bit is not a marker', () {
+    expect(ArucoDict4x4.maxCorrectionBits, 0);
     for (int id = 0; id < 50; id++) {
       final int c = ArucoDict4x4.codes[id];
       for (int b = 0; b < 16; b++) {
-        expect(ArucoDict4x4.match(c ^ (1 << b))?.$1, id);
+        expect(ArucoDict4x4.match(c ^ (1 << b)), isNull,
+            reason: 'id $id bit $b');
       }
     }
   });

@@ -38,11 +38,16 @@ class FloorFrame {
   FloorFrame._(this.origin, this.up, this.forward, this.left);
 
   /// From the robot marker's pose at the start.
-  factory FloorFrame.fromPose(MarkerPose start, MarkerFace face) {
-    final Vec3 up = start.yAxis.normalized();
-    final Vec3 fwdCam = start.rotation * face.forwardInMarker;
-    final Vec3 fwd = (fwdCam - up * fwdCam.dot(up)).normalized();
-    return FloorFrame._(start.translation, up, fwd, up.cross(fwd));
+  factory FloorFrame.fromPose(MarkerPose start, MarkerFace face) =>
+      FloorFrame.fromAxes(start.translation, start.yAxis,
+          start.rotation * face.forwardInMarker);
+
+  /// From a start position, an up direction and the robot's forward
+  /// direction (camera coordinates); forward is projected on the floor.
+  factory FloorFrame.fromAxes(Vec3 origin, Vec3 upAxis, Vec3 forwardCam) {
+    final Vec3 up = upAxis.normalized();
+    final Vec3 fwd = (forwardCam - up * forwardCam.dot(up)).normalized();
+    return FloorFrame._(origin, up, fwd, up.cross(fwd));
   }
 
   final Vec3 origin;
@@ -120,6 +125,9 @@ enum TrackEventKind {
   /// T9: box separated from the robot by more than
   /// [SpecConfig.boxSeparationM].
   boxFallen,
+
+  /// [MotionTracker.finish]: end of tracking; closes an open marker loss.
+  trackingEnded,
 }
 
 class TrackEvent {
@@ -137,49 +145,144 @@ class TrackEvent {
 
 /// Turns per-frame marker poses into filtered floor positions and events
 /// (MD-8: T0, T1, T2, T9, T12). Pure Dart; times are test times.
+///
+/// - T0: 0,2 s median, then jumps larger than [SpecConfig.jumpRejectM]
+///   that last less than [SpecConfig.jumpRejectFor] are ignored.
+/// - The floor frame and the start position come from the median of the
+///   first [SpecConfig.positionMedianWindow] after the first sighting
+///   (review MD-8 Z5); frames until then are replayed once it is known.
+/// - T9: box distance filtered like positions; the baseline is the median
+///   of its first 0,2 s; a level counts after [SpecConfig.jumpRejectFor].
 class MotionTracker {
   MotionTracker({this.face = MarkerFace.front});
 
   final MarkerFace face;
 
   FloorFrame? _floor;
-  double? _boxBaseline;
+  final List<(Duration, FrameObservation)> _startBuffer =
+      <(Duration, FrameObservation)>[];
+  Duration? _firstSeen;
+
   final List<(Duration, Point2, double)> _raw = <(Duration, Point2, double)>[];
+  Point2? _accepted;
+  double? _acceptedHeight;
+  Duration? _jumpSince;
+
+  final List<(Duration, double)> _boxRaw = <(Duration, double)>[];
+  final List<(Duration, double)> _boxBaseRaw = <(Duration, double)>[];
+  double? _boxBaseline;
+  Duration? _boxBaselineAt;
+  int _boxLevel = 0; // 0 ok, 1 warning, 2 fallen
+  int _boxCandidate = 0;
+  Duration? _boxCandidateSince;
+
   final List<TrackSample> _samples = <TrackSample>[];
   final List<TrackEvent> _events = <TrackEvent>[];
   Duration? _lastSeen;
   bool _lostReported = false;
   bool _moved = false;
-  int _boxLevel = 0; // 0 ok, 1 warning, 2 fallen
+  bool _finished = false;
 
   FloorFrame? get floor => _floor;
   List<TrackSample> get samples => List<TrackSample>.unmodifiable(_samples);
   List<TrackEvent> get events => List<TrackEvent>.unmodifiable(_events);
 
+  /// Test time the box baseline was taken (T9); null before.
+  Duration? get boxBaselineAt => _boxBaselineAt;
+
   /// Whether the robot marker has been out of view for longer than
-  /// [SpecConfig.markerLostAfter] at [t].
+  /// [SpecConfig.markerLostAfter] at [t] (also when never seen and the
+  /// test is older than that).
   bool isLostAt(Duration t) {
-    final Duration? seen = _lastSeen;
-    return seen == null || t - seen > SpecConfig.markerLostAfter;
+    final Duration seen = _lastSeen ?? Duration.zero;
+    return t - seen > SpecConfig.markerLostAfter;
   }
 
   /// Feeds one analysis frame at test time [t].
   TrackSample add(Duration t, FrameObservation markers) {
+    if (_finished) {
+      return TrackSample(t: t, robotVisible: markers.containsKey(MarkerIds.robot));
+    }
     final MarkerPose? robot = markers[MarkerIds.robot];
-    _checkLost(t);
+    _checkLost(t, robot != null);
+    if (robot != null) {
+      if (_lostReported) {
+        _lostReported = false;
+        _events.add(TrackEvent(TrackEventKind.markerFound, t));
+      }
+      _lastSeen = t;
+    }
+    if (_floor == null) {
+      if (robot != null) {
+        _firstSeen ??= t;
+      }
+      _startBuffer.add((t, markers));
+      if (_firstSeen != null &&
+          t - _firstSeen! >= SpecConfig.positionMedianWindow) {
+        _floor = _buildFloor();
+        TrackSample? last;
+        for (final (Duration bt, FrameObservation bo) in _startBuffer) {
+          last = _process(bt, bo);
+        }
+        _startBuffer.clear();
+        return last!;
+      }
+      // Samples of these frames are added when they are replayed.
+      return TrackSample(t: t, robotVisible: robot != null);
+    }
+    return _process(t, markers);
+  }
+
+  /// Ends tracking at [end]: an open loss (or a marker never seen) is
+  /// written, then [TrackEventKind.trackingEnded].
+  void finish(Duration end) {
+    if (_finished) {
+      return;
+    }
+    _checkLost(end, false);
+    _finished = true;
+    _events.add(TrackEvent(TrackEventKind.trackingEnded, end));
+  }
+
+  FloorFrame _buildFloor() {
+    final List<MarkerPose> poses = <MarkerPose>[
+      for (final (Duration bt, FrameObservation bo) in _startBuffer)
+        if (bo[MarkerIds.robot] != null &&
+            bt - _firstSeen! <= SpecConfig.positionMedianWindow)
+          bo[MarkerIds.robot]!,
+    ];
+    Vec3 sumY = Vec3.zero;
+    Vec3 sumF = Vec3.zero;
+    for (final MarkerPose p in poses) {
+      sumY = sumY + p.yAxis;
+      sumF = sumF + p.rotation * face.forwardInMarker;
+    }
+    final Vec3 origin = _median3(<Vec3>[for (final MarkerPose p in poses) p.translation]);
+    return FloorFrame.fromAxes(origin, sumY.normalized(), sumF.normalized());
+  }
+
+  static Vec3 _median3(List<Vec3> v) => Vec3(
+        _med(v.map((Vec3 p) => p.x)),
+        _med(v.map((Vec3 p) => p.y)),
+        _med(v.map((Vec3 p) => p.z)),
+      );
+
+  static double _med(Iterable<double> values) {
+    final List<double> s = values.toList()..sort();
+    return s[s.length ~/ 2];
+  }
+
+  TrackSample _process(Duration t, FrameObservation markers) {
+    final FloorFrame floor = _floor!;
+    final MarkerPose? robot = markers[MarkerIds.robot];
     if (robot == null) {
       final TrackSample s = TrackSample(t: t, robotVisible: false);
       _samples.add(s);
       return s;
     }
-    final FloorFrame floor = _floor ??= FloorFrame.fromPose(robot, face);
-    if (_lostReported) {
-      _lostReported = false;
-      _events.add(TrackEvent(TrackEventKind.markerFound, t));
-    }
-    _lastSeen = t;
     _raw.add((t, floor.toFloor(robot.translation), floor.heightOf(robot.translation)));
-    final (Point2 pos, double height) = _median(t);
+    final (Point2 med, double medHeight) = _median(t);
+    final (Point2 pos, double height) = _rejectJumps(t, med, medHeight);
 
     if (!_moved) {
       final double d = math.sqrt(pos.x * pos.x + pos.y * pos.y);
@@ -192,20 +295,7 @@ class MotionTracker {
     double? boxOffset;
     final MarkerPose? box = markers[MarkerIds.box];
     if (box != null) {
-      final double dist = (box.translation - robot.translation).length;
-      final double base = _boxBaseline ??= dist;
-      boxOffset = (dist - base).abs();
-      final int level = boxOffset > SpecConfig.boxSeparationM
-          ? 2
-          : boxOffset > SpecConfig.boxWarningM
-              ? 1
-              : 0;
-      if (level > _boxLevel) {
-        _boxLevel = level;
-        _events.add(TrackEvent(
-            level == 2 ? TrackEventKind.boxFallen : TrackEventKind.boxWarning, t,
-            value: boxOffset));
-      }
+      boxOffset = _boxStep(t, (box.translation - robot.translation).length);
     }
 
     final TrackSample s = TrackSample(
@@ -220,55 +310,118 @@ class MotionTracker {
     return s;
   }
 
-  void _checkLost(Duration t) {
-    final Duration? seen = _lastSeen;
-    if (seen != null && !_lostReported && t - seen > SpecConfig.markerLostAfter) {
+  /// T0 second stage: hold the last accepted position while a jump larger
+  /// than [SpecConfig.jumpRejectM] has lasted less than
+  /// [SpecConfig.jumpRejectFor].
+  (Point2, double) _rejectJumps(Duration t, Point2 p, double h) {
+    final Point2? a = _accepted;
+    if (a == null || p.distanceTo(a) <= SpecConfig.jumpRejectM) {
+      _accepted = p;
+      _acceptedHeight = h;
+      _jumpSince = null;
+      return (p, h);
+    }
+    final Duration since = _jumpSince ??= t;
+    if (t - since >= SpecConfig.jumpRejectFor) {
+      _accepted = p;
+      _acceptedHeight = h;
+      _jumpSince = null;
+      return (p, h);
+    }
+    return (a, _acceptedHeight!);
+  }
+
+  /// T9 on the filtered box distance; returns the change from the baseline.
+  double? _boxStep(Duration t, double dist) {
+    final Duration from = t - SpecConfig.positionMedianWindow;
+    _boxRaw.add((t, dist));
+    _boxRaw.removeWhere(((Duration, double) r) => r.$1 < from);
+    final List<double> win = <double>[for (final (Duration, double) r in _boxRaw) r.$2];
+    if (win.length.isEven && win.length > 1) {
+      win.removeAt(0);
+    }
+    final double filtered = _med(win);
+    if (_boxBaseline == null) {
+      _boxBaseRaw.add((t, dist));
+      if (t - _boxBaseRaw.first.$1 < SpecConfig.positionMedianWindow) {
+        return null;
+      }
+      _boxBaseline = _med(_boxBaseRaw.map(((Duration, double) r) => r.$2));
+      _boxBaselineAt = _boxBaseRaw.first.$1;
+    }
+    final double offset = (filtered - _boxBaseline!).abs();
+    final int level = offset > SpecConfig.boxSeparationM
+        ? 2
+        : offset > SpecConfig.boxWarningM
+            ? 1
+            : 0;
+    if (level != _boxCandidate) {
+      _boxCandidate = level;
+      _boxCandidateSince = t;
+    }
+    if (level > _boxLevel &&
+        t - (_boxCandidateSince ?? t) >= SpecConfig.jumpRejectFor) {
+      _boxLevel = level;
+      _events.add(TrackEvent(
+          level == 2 ? TrackEventKind.boxFallen : TrackEventKind.boxWarning,
+          _boxCandidateSince!,
+          value: offset));
+    }
+    return offset;
+  }
+
+  void _checkLost(Duration t, bool seenNow) {
+    if (_lostReported || seenNow) {
+      return;
+    }
+    final Duration seen = _lastSeen ?? Duration.zero;
+    if (t - seen > SpecConfig.markerLostAfter) {
       _lostReported = true;
       _events.add(TrackEvent(TrackEventKind.markerLost, seen));
     }
   }
 
-  /// T0: median of the raw positions in the last
+  /// T0 first stage: median of the raw positions in the last
   /// [SpecConfig.positionMedianWindow], over an odd number of frames.
   (Point2, double) _median(Duration t) {
     final Duration from = t - SpecConfig.positionMedianWindow;
-    final List<(Duration, Point2, double)> win = <(Duration, Point2, double)>[
-      for (final (Duration, Point2, double) r in _raw)
-        if (r.$1 >= from) r,
-    ];
-    // Keep the buffer short.
     _raw.removeWhere(((Duration, Point2, double) r) => r.$1 < from);
+    final List<(Duration, Point2, double)> win =
+        List<(Duration, Point2, double)>.of(_raw);
     if (win.length.isEven && win.length > 1) {
       win.removeAt(0);
     }
-    double med(Iterable<double> v) {
-      final List<double> s = v.toList()..sort();
-      return s[s.length ~/ 2];
-    }
-
     return (
-      Point2(med(win.map((r) => r.$2.x)), med(win.map((r) => r.$2.y))),
-      med(win.map((r) => r.$3)),
+      Point2(_med(win.map(((Duration, Point2, double) r) => r.$2.x)),
+          _med(win.map(((Duration, Point2, double) r) => r.$2.y))),
+      _med(win.map(((Duration, Point2, double) r) => r.$3)),
     );
   }
 
   /// T1: whether the robot was still in the [SpecConfig.stillWindow]
-  /// ending at [t]: every filtered position in the window within
-  /// [SpecConfig.stillRangeM] of each other, the marker visible through the
-  /// window and the window covered by frames. Null when it cannot be
-  /// decided (marker lost, too few frames).
+  /// ending at [t]: all filtered positions seen in the window within
+  /// [SpecConfig.stillRangeM] of each other (largest pairwise distance).
+  /// Frames without the marker are skipped (gaps < 1 s, review MD-8 Z2).
+  /// Null when it cannot be decided: fewer than two sightings, the window
+  /// start or end not covered within [SpecConfig.stillCoverageGap], or a
+  /// gap between sightings longer than [SpecConfig.markerLostAfter].
   bool? isStillAt(Duration t) {
     final Duration from = t - SpecConfig.stillWindow;
     final List<TrackSample> win = <TrackSample>[
       for (final TrackSample s in _samples)
-        if (s.t >= from && s.t <= t) s,
+        if (s.t >= from && s.t <= t && s.robotVisible && s.position != null) s,
     ];
-    if (win.length < 2 || win.any((TrackSample s) => !s.robotVisible)) {
+    if (win.length < 2) {
       return null;
     }
-    // The window must really be covered: first frame near its start.
-    if (win.first.t - from > SpecConfig.markerLostAfter ~/ 4) {
+    if (win.first.t - from > SpecConfig.stillCoverageGap ||
+        t - win.last.t > SpecConfig.stillCoverageGap) {
       return null;
+    }
+    for (int i = 1; i < win.length; i++) {
+      if (win[i].t - win[i - 1].t > SpecConfig.markerLostAfter) {
+        return null;
+      }
     }
     double maxSq = 0;
     for (int i = 0; i < win.length; i++) {

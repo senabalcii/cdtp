@@ -109,7 +109,11 @@ class ArucoDetector {
         continue;
       }
       final (List<Point2>, double)? quad = largestQuad(hull);
-      if (quad == null || quad.$2 < 0.9 * polygonArea(hull)) {
+      final double hullArea = polygonArea(hull);
+      // Small markers turned in plane have octagon-like pixel hulls: the
+      // largest inner quadrilateral covers less of them (review MD-8 Z7).
+      final double minRatio = math.sqrt(hullArea) < 30 ? 0.8 : 0.9;
+      if (quad == null || quad.$2 < minRatio * hullArea) {
         continue;
       }
       // Pixel-corner coordinates → pixel-centre coordinates.

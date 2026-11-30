@@ -143,3 +143,26 @@
 - Z6 ve Z7 algılayıcıda küçük değişikliklerle çözülür.
 - Tester'ın atlanan (`skip`) 7 testi düzeltmeden sonra açılmalı.
 - Gerçek telefonda 1 m doğrulaması, 2–3 m'de titreşim ölçümü ve kare süresi ölçümü `docs/test-plans/MD-8-manual.md`'de.
+
+## Developer yanıtı
+- **Z1:** T0'a ikinci aşama eklendi. Süzülmüş konumda `SpecConfig.jumpRejectM` (0,10 m) üstü bir sıçrama `jumpRejectFor` (0,3 s) dolmadan kabul edilmez; bu süre boyunca son kabul edilen konum tutulur. Gerçek bir hareket 0,3 s sonra kabul edilir.
+- **Z2:** T1 artık görünmeyen kareleri atlıyor. Sonuç yalnız şu durumlarda belirlenemez (`null`): pencerenin başı ya da sonu `stillCoverageGap` (0,25 s) içinde karşılanmıyorsa, görülen kareler arasında 1 s'den uzun boşluk varsa ya da 2'den az görülme varsa.
+- **Z3:** Kayıp sayacı test başından başlıyor; hiç görülmeyen işaretçi `markerLost(t: 0)` üretiyor. `finish(end)` açık kaybı yazıp `trackingEnded` ekliyor; `TrackingController.end()` bunu çağırıyor.
+- **Z4:** Kutu uzaklığı da medyandan geçiyor. Taban, ilk 0,2 s'nin medyanı (`boxBaselineAt`, Ö12). Uyarı ve düşme seviyesi, aşım 0,3 s sürünce yazılıyor; olay zamanı aşımın başı.
+- **Z5:** Zemin çerçevesi ilk görülmeden sonraki 0,2 s'nin medyan konumu ve ortalama eksenleriyle kuruluyor. O ana kadarki kareler sonra sırayla işleniyor.
+- **Z6:** `maxCorrectionBits = 0` (OpenCV varsayılanı gibi).
+- **Z7:** Kenarı 30 px'ten küçük adaylarda alan oranı 0,8.
+- **Öneriler:**
+  - Ö1 ayrı sabit eklendi.
+  - Ö3 isolate'in ölmesi `onExit`/`onError` ile algılanıyor (`isClosed`).
+  - Ö7 aynı id iki kez bulunursa büyük olan seçiliyor.
+  - Ö8 `end()` sonrası sonuçlar yok sayılıyor.
+  - Ö11c kare biçimi okunamazsa "Görüntü analizi yapılamıyor" gösteriliyor.
+  - Ö12 taban zamanı saklanıyor.
+  - Ö13 15 karede bir tam tarama yapılıyor.
+- **Ertelenenler:**
+  - Ö2 tanımı PO `task-criteria.md`'ye yazacak (en büyük ikili uzaklık).
+  - Ö4, Ö5, Ö6 ve Ö14 performans konuları; telefonda ölçümden sonra ele alınacak.
+  - Ö9 kalibrasyon (MD-7, ayrı PR #10) ile çözülüyor.
+  - Ö10 T10 kamera yedeği MD-10'da yatay yer değiştirmeyle sınırlanacak.
+  - Ö11a/b: S4 her zaman koyu temada; şerit metni MD-9'da büyütülecek.

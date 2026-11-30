@@ -33,6 +33,7 @@ class FrameAnalyzer {
     this.sizes = const MarkerSizes(),
     this.detector = const ArucoDetector(),
     this.windowScale = 4.0,
+    this.fullScanEvery = 15,
   });
 
   final CameraIntrinsics intrinsics;
@@ -42,19 +43,32 @@ class FrameAnalyzer {
   /// Search window side as a multiple of the marker spread.
   final double windowScale;
 
+  /// Every this many frames the whole frame is scanned even when the
+  /// robot is in the window, so the station and the box outside it are
+  /// found too (review MD-8 Ö13).
+  final int fullScanEvery;
+  int _frames = 0;
+
   (int, int, int, int)? _window;
 
   /// Last search rectangle (x, y, w, h), or null for the full frame.
   (int, int, int, int)? get window => _window;
 
   FrameObservation analyze(GrayImage img) {
-    List<DetectedMarker> found = _detect(img, _window);
+    _frames++;
+    final bool full = fullScanEvery > 0 && _frames % fullScanEvery == 0;
+    List<DetectedMarker> found = _detect(img, full ? null : _window);
     if (_window != null &&
         !found.any((DetectedMarker m) => m.id == MarkerIds.robot)) {
       found = _detect(img, null);
     }
     final FrameObservation out = <int, MarkerPose>{};
-    for (final DetectedMarker m in found) {
+    // The same id twice (a reflection, a second print): keep the largest
+    // (review MD-8 Ö7).
+    final List<DetectedMarker> ordered = List<DetectedMarker>.of(found)
+      ..sort((DetectedMarker a, DetectedMarker b) =>
+          b.sidePx.compareTo(a.sidePx));
+    for (final DetectedMarker m in ordered) {
       final double size = sizes.of(m.id);
       if (size <= 0 || out.containsKey(m.id)) {
         continue;

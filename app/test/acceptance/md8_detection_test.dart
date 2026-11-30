@@ -73,7 +73,7 @@ void main() {
       expect(found.keys.toSet(), <int>{2});
       _checkPoses(f, found, cornerPx: 0.6, positionM: 0.03);
     }
-  }, skip: true); // MD-8 Z7
+  });
 
   test('rolled markers (90/180/270/33°) report the printed top-left first',
       () {
@@ -119,7 +119,7 @@ void main() {
           const ArucoDetector().detect(f.noisy(seed, sigma: 4));
       expect(found.map((DetectedMarker m) => m.id), isEmpty);
     }
-  }, skip: true); // MD-8 Z6
+  });
 
   test('uniform and pure-noise frames give nothing', () {
     expect(const ArucoDetector().detect(GrayImage.filled(1280, 720, 0)),

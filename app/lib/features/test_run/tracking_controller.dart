@@ -55,6 +55,18 @@ class TrackingController extends ChangeNotifier {
 
   /// Robot marker out of view for longer than [SpecConfig.markerLostAfter]
   /// (also when it was never seen after that long into the test).
+  Duration? _unreadableSince;
+
+  /// Frames cannot be analysed (unknown pixel format) for more than
+  /// [SpecConfig.markerLostAfter]: S4 says so instead of "marker not seen"
+  /// (review MD-8 Ö11).
+  bool get analysisUnavailable {
+    final Duration? since = _unreadableSince;
+    return _active &&
+        since != null &&
+        _latest - since > SpecConfig.markerLostAfter;
+  }
+
   bool get markerLost =>
       _active &&
       _latest > SpecConfig.markerLostAfter &&
@@ -76,12 +88,16 @@ class TrackingController extends ChangeNotifier {
     _tracker = MotionTracker(face: face);
     _latest = Duration.zero;
     _framesAnalysed = 0;
+    _unreadableSince = null;
     _active = true;
     _notify();
   }
 
   /// The test ended; the track stays readable.
   void end() {
+    if (_active) {
+      _tracker.finish(_latest);
+    }
     _active = false;
     _notify();
   }
@@ -96,9 +112,11 @@ class TrackingController extends ChangeNotifier {
     }
     final GrayImage? img = frame.gray;
     if (img == null) {
+      _unreadableSince ??= t;
       _notifyIfLostChanged();
       return;
     }
+    _unreadableSince = null;
     final AnalyzerHandle? handle = _handle;
     if (handle == null || _size != (img.width, img.height)) {
       _startAnalyzer(img.width, img.height);
@@ -111,7 +129,10 @@ class TrackingController extends ChangeNotifier {
     }
     final int generation = _generation;
     unawaited(result.then((FrameObservation? obs) {
-      if (obs == null || generation != _generation || _disposed) {
+      if (obs == null ||
+          generation != _generation ||
+          _disposed ||
+          !_active) {
         return;
       }
       _framesAnalysed++;
@@ -146,7 +167,7 @@ class TrackingController extends ChangeNotifier {
   bool _wasLost = false;
 
   void _notifyIfLostChanged() {
-    final bool lost = markerLost;
+    final bool lost = markerLost || analysisUnavailable;
     if (lost != _wasLost) {
       _wasLost = lost;
       _notify();
@@ -155,7 +176,7 @@ class TrackingController extends ChangeNotifier {
 
   void _notify() {
     if (!_disposed) {
-      _wasLost = markerLost;
+      _wasLost = markerLost || analysisUnavailable;
       notifyListeners();
     }
   }
