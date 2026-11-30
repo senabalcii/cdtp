@@ -55,3 +55,16 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - "Testi Bitir" 1 s basılı tutulunca çalışır (`SpecConfig.finishHoldDuration`); S4'te geri hareketi kapalı, ekran açık tutulur (`wakelock_plus`, `ScreenAwake` arayüzü).
   - G2 yönü her testten sonra sıfırlanır; bir önceki seçim varsayılan gibi kalmaz.
 - **Sonuç:** MD-6 ve MD-7 yalnız bu arayüzleri doldurur, akış değişmez. Test bitince sonuç ekranı (S5/S6) MD-10/MD-11 ile gelir; şimdilik S2'ye dönülür ve süre bildirimi gösterilir.
+
+## ADR-010 Kamera kaydı ve kare akışı (MD-6)
+- **Bağlam:** Test boyunca video kanıtı (Ö4-4) ve aynı anda ölçüm için kare akışı (≥ 15 fps) gerekiyor. CI'da kamera yok.
+- **Karar:**
+  - `camera` eklentisi; arka kamera, `ResolutionPreset.high` (720p), ses yok. Video ve analiz kareleri **aynı anda** `startVideoRecording(onAvailable:)` ile alınır (ayrı bir kare akışı açılmaz).
+  - Kamera `CameraService` arayüzü arkasında (`data/camera/`); testler sahte kamerayla çalışır. Gerçek eklenti yalnız telefonda denenebilir (manuel plan).
+  - Zaman eşleme: `FrameLog` her analiz karesine test başlangıcına göre süre verir; videonun ilk karesinin test zamanı `videoOffset` olarak saklanır (video içindeki `t` = test zamanı `videoOffset + t`).
+  - Kamera S2 açılınca açılır, S2 kapanınca ya da uygulama arka plana geçince (kayıt yoksa) bırakılır, geri gelince yeniden açılır. İzin reddi S2'de açıklama + "Ayarları aç" ile gösterilir.
+  - Her görev kaydedildiği için (O3) kamera tüm görevlerde Başlat koşuludur. Boş alan en uzun kayda (`CameraConfig.longestRecording` = 6 dk) yetmezse Başlat pasif; boş alan okunamazsa engellenmez.
+  - Boş alan ve ayarlar sayfası için küçük bir yerel kanal (`edu.yildiz.cdtp/device`, `MainActivity.kt` / `AppDelegate.swift`); ek eklenti yok.
+  - Kayıt başlamaz ya da kaydedilemezse test durmaz; S4'te uyarı şeridi çıkar (inceleme MD-5 Ö2).
+  - Saat (inceleme MD-5 Ö1): sayaç, telemetri ve kare zamanları **aynı telefon saatini** kullanmaya devam eder; ayrı bir monoton saat bu zamanları birbirinden koparırdı. Test birkaç dakika sürdüğü için saat düzeltmesi riski kabul edildi.
+- **Sonuç:** Video dosyası şimdilik eklentinin geçici klasöründe kalır; kalıcı yere taşıma ve mühürleme MD-11'de.

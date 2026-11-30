@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/camera/camera_service.dart';
+import 'data/camera/plugin_camera_service.dart';
 import 'features/connection/connection_screen.dart';
 import 'features/connection/robot_link_controller.dart';
 
@@ -12,6 +14,7 @@ class CdtpApp extends StatefulWidget {
     super.key,
     this.themeMode = ThemeMode.system,
     this.linkController,
+    this.camera,
   });
 
   final ThemeMode themeMode;
@@ -20,6 +23,10 @@ class CdtpApp extends StatefulWidget {
   /// the app creates (and disposes) one that uses WebSocket.
   final RobotLinkController? linkController;
 
+  /// Camera; tests may inject a fake. When null the app uses the camera
+  /// plugin (MD-6).
+  final CameraService? camera;
+
   @override
   State<CdtpApp> createState() => _CdtpAppState();
 }
@@ -27,6 +34,7 @@ class CdtpApp extends StatefulWidget {
 class _CdtpAppState extends State<CdtpApp> {
   late final RobotLinkController _link =
       widget.linkController ?? RobotLinkController();
+  late final CameraService _camera = widget.camera ?? PluginCameraService();
 
   @override
   void initState() {
@@ -38,6 +46,9 @@ class _CdtpAppState extends State<CdtpApp> {
   void dispose() {
     if (widget.linkController == null) {
       _link.dispose();
+    }
+    if (widget.camera == null) {
+      _camera.dispose();
     }
     super.dispose();
   }
@@ -53,7 +64,7 @@ class _CdtpAppState extends State<CdtpApp> {
       locale: const Locale('tr'),
       supportedLocales: const <Locale>[Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: ConnectionScreen(controller: _link),
+      home: ConnectionScreen(controller: _link, camera: _camera),
     );
   }
 }

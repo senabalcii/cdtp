@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Test videosunu kaydetmek ve robotun konumunu ölçmek için kamera kullanılır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Test videosunda ses kaydedilmez; kamera eklentisi bu açıklamayı ister.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Robota yerel Wi-Fi ağı üzerinden bağlanmak için gerekli.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

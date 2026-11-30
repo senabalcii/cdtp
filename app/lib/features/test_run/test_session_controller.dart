@@ -13,7 +13,17 @@ class TestSessionController extends ChangeNotifier {
     TestRecorder recorder = const NoTestRecorder(),
     DateTime Function()? now,
   })  : _recorder = recorder,
-        _now = now ?? (() => clock.now());
+        _now = now ?? (() => clock.now()) {
+    final Object r = _recorder;
+    if (r is RecorderFailures) {
+      r.onFailure = (Object e) {
+        final TestRun? run = _run;
+        if (run != null && run.isRunning) {
+          _fail('Video kaydı kesildi', e, run);
+        }
+      };
+    }
+  }
 
   /// Stopwatch refresh; matches the 0,1 s display resolution.
   static const Duration tick = Duration(milliseconds: 100);
@@ -24,6 +34,18 @@ class TestSessionController extends ChangeNotifier {
   bool _disposed = false;
 
   TestRun? _run;
+  String? _recordingError;
+
+  /// Set when the video could not be started or saved; S4 shows it.
+  /// The test itself keeps running (the decision does not depend on it,
+  /// the record will say the video is missing).
+  String? get recordingError => _recordingError;
+
+  Future<void>? _stopping;
+
+  /// Completes when the recorder has finished saving the last test (with
+  /// or without an error in [recordingError]).
+  Future<void> get lastStop => _stopping ?? Future<void>.value();
 
   /// The current test, or the last finished one.
   TestRun? get run => _run;
@@ -52,7 +74,10 @@ class TestSessionController extends ChangeNotifier {
       calibrated: calibration.isCalibrated,
     );
     _run = run;
-    unawaited(_recorder.start(run).catchError((Object _) {}));
+    _recordingError = null;
+    unawaited(_recorder.start(run).catchError((Object e) {
+      _fail('Video kaydı başlamadı', e, run);
+    }));
     _ticker?.cancel();
     _ticker = Timer.periodic(tick, (_) => _notify());
     _notify();
@@ -70,9 +95,24 @@ class TestSessionController extends ChangeNotifier {
     _run = done;
     _ticker?.cancel();
     _ticker = null;
-    unawaited(_recorder.stop(done).catchError((Object _) {}));
+    _stopping = _recorder.stop(done).catchError((Object e) {
+      _fail('Video kaydı kaydedilemedi', e, done);
+    });
     _notify();
     return done;
+  }
+
+  void _fail(String what, Object error, TestRun run) {
+    if (!identical(_run, run) && _run?.startedAt != run.startedAt) {
+      return; // A newer test is running.
+    }
+    if (_recordingError != null) {
+      return; // Keep the first problem of this test.
+    }
+    final String detail =
+        error is StateError ? error.message : 'beklenmeyen kamera hatası';
+    _recordingError = '$what: $detail';
+    _notify();
   }
 
   void _notify() {
