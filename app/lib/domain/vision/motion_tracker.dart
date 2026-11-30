@@ -162,6 +162,7 @@ class MotionTracker {
   final List<(Duration, FrameObservation)> _startBuffer =
       <(Duration, FrameObservation)>[];
   Duration? _firstSeen;
+  FloorFrame? _provisional;
 
   final List<(Duration, Point2, double)> _raw = <(Duration, Point2, double)>[];
   Point2? _accepted;
@@ -227,8 +228,21 @@ class MotionTracker {
         _startBuffer.clear();
         return last!;
       }
-      // Samples of these frames are added when they are replayed.
-      return TrackSample(t: t, robotVisible: robot != null);
+      // Samples of these frames are added when they are replayed; until
+      // then the position is given in a provisional frame from the first
+      // sighting.
+      if (robot == null) {
+        return TrackSample(t: t, robotVisible: false);
+      }
+      final FloorFrame provisional =
+          _provisional ??= FloorFrame.fromPose(robot, face);
+      return TrackSample(
+        t: t,
+        robotVisible: true,
+        position: provisional.toFloor(robot.translation),
+        headingDeg: provisional.headingDeg(robot, face),
+        height: provisional.heightOf(robot.translation),
+      );
     }
     return _process(t, markers);
   }
@@ -344,7 +358,11 @@ class MotionTracker {
     if (_boxBaseline == null) {
       _boxBaseRaw.add((t, dist));
       if (t - _boxBaseRaw.first.$1 < SpecConfig.positionMedianWindow) {
-        return null;
+        // Baseline not final yet: offset against the frames so far, no
+        // events.
+        return (filtered -
+                _med(_boxBaseRaw.map(((Duration, double) r) => r.$2)))
+            .abs();
       }
       _boxBaseline = _med(_boxBaseRaw.map(((Duration, double) r) => r.$2));
       _boxBaselineAt = _boxBaseRaw.first.$1;
