@@ -1,0 +1,91 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../domain/task/test_task.dart';
+import 'test_recorder.dart';
+
+/// Runs one test at a time: takes the start time, starts the recorder,
+/// ticks the stopwatch every 0,1 s and ends the test (MD-5).
+class TestSessionController extends ChangeNotifier {
+  TestSessionController({
+    TestRecorder recorder = const NoTestRecorder(),
+    DateTime Function()? now,
+  })  : _recorder = recorder,
+        _now = now ?? (() => clock.now());
+
+  /// Stopwatch refresh; matches the 0,1 s display resolution.
+  static const Duration tick = Duration(milliseconds: 100);
+
+  final TestRecorder _recorder;
+  final DateTime Function() _now;
+  Timer? _ticker;
+  bool _disposed = false;
+
+  TestRun? _run;
+
+  /// The current test, or the last finished one.
+  TestRun? get run => _run;
+
+  bool get isRunning => _run?.isRunning ?? false;
+
+  /// Elapsed time of the current (or last) test.
+  Duration get elapsed => _run?.elapsedAt(_now()) ?? Duration.zero;
+
+  /// Starts a test. The start time is taken first, before anything else,
+  /// so the recorder and the stopwatch share it. Throws when a test is
+  /// already running.
+  TestRun start({
+    required TaskKind task,
+    ExpectedDirection? direction,
+    required CalibrationStatus calibration,
+  }) {
+    if (isRunning) {
+      throw StateError('A test is already running');
+    }
+    final DateTime startedAt = _now();
+    final TestRun run = TestRun(
+      task: task,
+      direction: task.needsDirection ? direction : null,
+      startedAt: startedAt,
+      calibrated: calibration.isCalibrated,
+    );
+    _run = run;
+    unawaited(_recorder.start(run).catchError((Object _) {}));
+    _ticker?.cancel();
+    _ticker = Timer.periodic(tick, (_) => _notify());
+    _notify();
+    return run;
+  }
+
+  /// Ends the running test and returns it; returns the last run unchanged
+  /// when nothing is running.
+  TestRun? finish() {
+    final TestRun? current = _run;
+    if (current == null || !current.isRunning) {
+      return current;
+    }
+    final TestRun done = current.finish(_now());
+    _run = done;
+    _ticker?.cancel();
+    _ticker = null;
+    unawaited(_recorder.stop(done).catchError((Object _) {}));
+    _notify();
+    return done;
+  }
+
+  void _notify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _ticker?.cancel();
+    _ticker = null;
+    super.dispose();
+  }
+}

@@ -1,0 +1,220 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/format.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import '../../domain/link/link_monitor.dart';
+import '../../domain/task/test_task.dart';
+import '../connection/robot_link_controller.dart';
+import '../dashboard/live_panel_state.dart';
+import '../tasks/task_catalog.dart';
+import 'hold_to_finish_button.dart';
+import 'test_session_controller.dart';
+
+/// S4 Canlı Test (docs/design/screens/s4-live-test.md), MD-5 part:
+/// recording row, stopwatch, live battery / tilt / link and the protected
+/// "Testi Bitir". The camera preview (MD-6) and live criteria (MD-10) take
+/// their place later. Always dark; back is disabled while the test runs.
+/// Pops with the finished [TestRun].
+class LiveTestScreen extends StatelessWidget {
+  const LiveTestScreen({
+    super.key,
+    required this.session,
+    required this.link,
+  });
+
+  final TestSessionController session;
+  final RobotLinkController link;
+
+  void _finish(BuildContext context) {
+    final TestRun? done = session.finish();
+    Navigator.of(context).pop(done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: AppTheme.dark,
+      child: PopScope(
+        canPop: false,
+        child: Builder(builder: _buildScaffold),
+      ),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
+    final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
+    final TextTheme text = Theme.of(context).textTheme;
+    final TestRun? run = session.run;
+    final TaskInfo? info = run == null ? null : taskInfo(run.task);
+    final ExpectedDirection? direction = run?.direction;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                children: <Widget>[
+                  Row(
+                    key: const Key('recordRow'),
+                    children: <Widget>[
+                      Icon(Icons.fiber_manual_record,
+                          color: colors.danger, size: 20),
+                      const SizedBox(width: 6),
+                      Text('KAYIT',
+                          style: TextStyle(
+                              color: colors.danger,
+                              fontWeight: FontWeight.w700)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          <String>[
+                            if (info != null) info.title,
+                            if (direction != null) directionLabel(direction),
+                          ].join(' · '),
+                          key: const Key('testTitle'),
+                          style: text.titleLarge,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ListenableBuilder(
+                    listenable: link,
+                    builder: (BuildContext context, Widget? _) =>
+                        link.status == LinkStatus.lost ||
+                                link.status == LinkStatus.disconnected
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Container(
+                                  key: const Key('linkLostBanner'),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: colors.danger,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Text(
+                                    'Robot bağlantısı koptu – kayıt sürüyor',
+                                    style: TextStyle(
+                                      color: Color(0xFF14171A),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    key: const Key('cameraPreview'),
+                    height: 236,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'Kamera önizlemesi',
+                      style: TextStyle(color: colors.muted),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ListenableBuilder(
+                    listenable: session,
+                    builder: (BuildContext context, Widget? _) => Semantics(
+                      label: 'Geçen süre',
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatElapsed(session.elapsed),
+                          key: const Key('elapsed'),
+                          style: text.displayLarge,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ListenableBuilder(
+                    listenable: link,
+                    builder: (BuildContext context, Widget? _) =>
+                        _StatusLine(link: link),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: HoldToFinishButton(
+                key: const Key('finishButton'),
+                onFinished: () => _finish(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Pil · Eğim · Bağlantı (Hz)" (s4-live-test.md item 5).
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.link});
+
+  final RobotLinkController link;
+
+  @override
+  Widget build(BuildContext context) {
+    final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
+    final LivePanelState live = LivePanelState.from(
+      link.lastTelemetry,
+      link.monitor.lastTelemetryAt,
+      link.now,
+    );
+    final double? hz = link.rateHz;
+    final Color valueColor = live.stale
+        ? colors.muted
+        : Theme.of(context).colorScheme.onSurface;
+    final String linkText = switch (link.status) {
+      LinkStatus.connected =>
+        hz == null ? 'Bağlı' : '${formatDecimal(hz, 1)} Hz',
+      LinkStatus.weak => 'Zayıf',
+      LinkStatus.lost => 'Koptu',
+      LinkStatus.connecting => 'Bağlanıyor',
+      LinkStatus.disconnected => 'Bağlı değil',
+    };
+    Widget cell(String label, String value, String key, {Color? color}) =>
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(label, style: TextStyle(color: colors.muted)),
+              Text(
+                value,
+                key: Key(key),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                  color: color ?? valueColor,
+                ),
+              ),
+            ],
+          ),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        cell('Pil', live.batteryText, 'liveBattery'),
+        cell('Eğim', live.tiltText, 'liveTilt',
+            color: live.tiltWarning ? colors.warning : null),
+        cell('Bağlantı', linkText, 'liveLink',
+            color: link.status == LinkStatus.connected
+                ? colors.success
+                : link.status == LinkStatus.weak
+                    ? colors.warning
+                    : colors.danger),
+      ],
+    );
+  }
+}
