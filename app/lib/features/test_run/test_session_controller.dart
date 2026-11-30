@@ -14,7 +14,7 @@ class TestSessionController extends ChangeNotifier {
     DateTime Function()? now,
   })  : _recorder = recorder,
         _now = now ?? (() => clock.now()) {
-    final TestRecorder r = _recorder;
+    final Object r = _recorder;
     if (r is RecorderFailures) {
       r.onFailure = (Object e) {
         final TestRun? run = _run;
