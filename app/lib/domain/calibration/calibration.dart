@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import '../task/test_task.dart';
 import '../vision/frame_analyzer.dart';
 import '../vision/geometry.dart';
@@ -46,7 +44,9 @@ class Calibration {
   CalibrationStatus get status =>
       CalibrationStatus(calibratedAt: savedAt, hasStation: hasStation);
 
-  Map<String, Object?> toJson() => <String, Object?>{
+  /// Flat key → value form for the device storage (no JSON: the wire
+  /// format stays in the robot adapter, ADR-008).
+  Map<String, Object> toMap() => <String, Object>{
         'v': 1,
         'savedAt': savedAt.toIso8601String(),
         'robotMarkerSizeM': robotMarkerSizeM,
@@ -54,29 +54,23 @@ class Calibration {
         'horizontalFovDeg': horizontalFovDeg,
         if (stationPoint != null) 'stationPoint': _vec(stationPoint!),
         if (stationMarker != null) 'stationMarker': _vec(stationMarker!),
-        if (verifiedDistanceM != null) 'verifiedDistanceM': verifiedDistanceM,
+        if (verifiedDistanceM != null) 'verifiedDistanceM': verifiedDistanceM!,
       };
 
-  String encode() => jsonEncode(toJson());
-
-  /// Null when [text] is not a valid saved calibration.
-  static Calibration? decode(String? text) {
-    if (text == null) {
+  /// Null when [m] is not a valid saved calibration.
+  static Calibration? fromMap(Map<String, Object?>? m) {
+    if (m == null || m['v'] != 1) {
       return null;
     }
     try {
-      final Map<String, dynamic> j = jsonDecode(text) as Map<String, dynamic>;
-      if (j['v'] != 1) {
-        return null;
-      }
       return Calibration(
-        savedAt: DateTime.parse(j['savedAt'] as String),
-        robotMarkerSizeM: (j['robotMarkerSizeM'] as num).toDouble(),
-        face: MarkerFace.values.byName(j['face'] as String),
-        horizontalFovDeg: (j['horizontalFovDeg'] as num).toDouble(),
-        stationPoint: _readVec(j['stationPoint']),
-        stationMarker: _readVec(j['stationMarker']),
-        verifiedDistanceM: (j['verifiedDistanceM'] as num?)?.toDouble(),
+        savedAt: DateTime.parse(m['savedAt']! as String),
+        robotMarkerSizeM: (m['robotMarkerSizeM']! as num).toDouble(),
+        face: MarkerFace.values.byName(m['face']! as String),
+        horizontalFovDeg: (m['horizontalFovDeg']! as num).toDouble(),
+        stationPoint: _readVec(m['stationPoint']),
+        stationMarker: _readVec(m['stationMarker']),
+        verifiedDistanceM: (m['verifiedDistanceM'] as num?)?.toDouble(),
       );
     } catch (_) {
       return null;
@@ -89,15 +83,15 @@ class Calibration {
     if (o is! List || o.length != 3) {
       return null;
     }
-    return Vec3((o[0] as num).toDouble(), (o[1] as num).toDouble(),
-        (o[2] as num).toDouble());
+    double d(Object? v) => v is num ? v.toDouble() : double.parse(v! as String);
+    return Vec3(d(o[0]), d(o[1]), d(o[2]));
   }
 }
 
 /// Whether a 1,00 m check passes (S3 step 4: 0,95–1,05 m, ±0,05 m).
 bool isVerificationOk(double measuredM) =>
     (measuredM - CalibrationLimits.verifyDistanceM).abs() <=
-    CalibrationLimits.verifyToleranceM;
+    CalibrationLimits.verifyToleranceM + 1e-9;
 
 /// Calibration limits (MD-7, app choices).
 abstract final class CalibrationLimits {

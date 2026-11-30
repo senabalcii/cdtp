@@ -9,17 +9,21 @@ abstract class CalibrationStore {
   Future<void> save(Calibration calibration);
 }
 
-/// Stores the calibration as JSON. Never throws.
+/// Stores the calibration under `calibration.*` keys. Never throws.
 class SharedPreferencesCalibrationStore implements CalibrationStore {
   const SharedPreferencesCalibrationStore();
 
-  static const String key = 'calibration';
+  static const String prefix = 'calibration.';
 
   @override
   Future<Calibration?> load() async {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      return Calibration.decode(prefs.getString(key));
+      final Map<String, Object?> m = <String, Object?>{
+        for (final String k in prefs.getKeys())
+          if (k.startsWith(prefix)) k.substring(prefix.length): prefs.get(k),
+      };
+      return Calibration.fromMap(m);
     } catch (_) {
       return null;
     }
@@ -29,7 +33,25 @@ class SharedPreferencesCalibrationStore implements CalibrationStore {
   Future<void> save(Calibration calibration) async {
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, calibration.encode());
+      for (final String k in prefs.getKeys().toList()) {
+        if (k.startsWith(prefix)) {
+          await prefs.remove(k);
+        }
+      }
+      for (final MapEntry<String, Object> e in calibration.toMap().entries) {
+        final String key = '$prefix${e.key}';
+        final Object v = e.value;
+        if (v is int) {
+          await prefs.setInt(key, v);
+        } else if (v is double) {
+          await prefs.setDouble(key, v);
+        } else if (v is String) {
+          await prefs.setString(key, v);
+        } else if (v is List<double>) {
+          await prefs.setStringList(
+              key, <String>[for (final double d in v) d.toString()]);
+        }
+      }
     } catch (_) {
       // A lost calibration is redone on S3.
     }

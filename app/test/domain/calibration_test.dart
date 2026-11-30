@@ -15,7 +15,7 @@ void main() {
   );
 
   test('round trip through JSON', () {
-    final Calibration c = Calibration.decode(full.encode())!;
+    final Calibration c = Calibration.fromMap(full.toMap())!;
     expect(c.savedAt, full.savedAt);
     expect(c.robotMarkerSizeM, 0.098);
     expect(c.face, MarkerFace.right);
@@ -35,7 +35,7 @@ void main() {
       face: MarkerFace.front,
       horizontalFovDeg: 65,
     );
-    final Calibration back = Calibration.decode(c.encode())!;
+    final Calibration back = Calibration.fromMap(c.toMap())!;
     expect(back.stationPoint, isNull);
     expect(back.verifiedDistanceM, isNull);
     expect(back.status.hasStation, isFalse);
@@ -43,10 +43,17 @@ void main() {
   });
 
   test('broken or foreign data is ignored', () {
-    expect(Calibration.decode(null), isNull);
-    expect(Calibration.decode('not json'), isNull);
-    expect(Calibration.decode('{"v":2}'), isNull);
-    expect(Calibration.decode('{"v":1,"savedAt":"x"}'), isNull);
+    expect(Calibration.fromMap(null), isNull);
+    expect(Calibration.fromMap(<String, Object?>{}), isNull);
+    expect(Calibration.fromMap(<String, Object?>{'v': 2}), isNull);
+    expect(Calibration.fromMap(<String, Object?>{'v': 1, 'savedAt': 'x'}),
+        isNull);
+    // Vectors stored as string lists (shared_preferences) are read back.
+    final Map<String, Object?> asStored = <String, Object?>{
+      ...full.toMap(),
+      'stationPoint': <String>['0.4', '0.1', '2.1'],
+    };
+    expect(Calibration.fromMap(asStored)!.stationPoint!.z, 2.1);
   });
 
   test('1,00 m check accepts 0,95–1,05 m', () {
