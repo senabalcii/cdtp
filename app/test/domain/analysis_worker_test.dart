@@ -31,4 +31,12 @@ void main() {
     await w.close();
     expect(w.analyze(img), isNull);
   });
+
+  test('a closed worker reports it and refuses frames', () async {
+    final AnalysisWorker w = await AnalysisWorker.start(intrinsics: k);
+    expect(w.isClosed, isFalse);
+    await w.close();
+    expect(w.isClosed, isTrue);
+    expect(w.analyze(GrayImage.filled(64, 64, 100)), isNull);
+  });
 }

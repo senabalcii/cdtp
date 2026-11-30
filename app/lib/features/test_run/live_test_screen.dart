@@ -392,7 +392,9 @@ class _MarkerLostStrip extends StatelessWidget {
       builder: (BuildContext context, Widget? _) => Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (tracking.markerLost)
+          if (tracking.analysisUnavailable)
+            strip('Görüntü analizi yapılamıyor', 'analysisUnavailableStrip')
+          else if (tracking.markerLost)
             strip('İşaretçi görünmüyor', 'markerLostStrip'),
           if (tracking.stationMoved)
             strip('İstasyon ya da telefon kaydı – kalibrasyonu yenileyin',

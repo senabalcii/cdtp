@@ -6,8 +6,11 @@
 abstract final class ArucoDict4x4 {
   static const int gridSize = 4;
 
-  /// Bits that may be wrong and still match (OpenCV maxCorrectionBits).
-  static const int maxCorrectionBits = 1;
+  /// Bits that may be wrong and still match. 0 like OpenCV's default
+  /// (errorCorrectionRate 0,6 gives 0 bits for 4×4_50): with 1 bit,
+  /// markers of other families (e.g. AprilTag) were read as ids (review
+  /// MD-8 Z6).
+  static const int maxCorrectionBits = 0;
 
   static const List<int> codes = <int>[
     46386, 3994, 13101, 39238, 21662, 31181, 40494, 50418, 65242, 53078, //

@@ -26,6 +26,9 @@ class AnalysisWorker {
       _main,
       _Init(receive.sendPort, intrinsics, sizes),
       debugName: 'aruco-analysis',
+      // The isolate dying sends this; see [_onMessage] (review MD-8 Ö3).
+      onExit: receive.sendPort,
+      onError: receive.sendPort,
     );
     final Completer<SendPort> ready = Completer<SendPort>();
     late final StreamSubscription<dynamic> first;
@@ -57,6 +60,10 @@ class AnalysisWorker {
 
   bool get isBusy => _pending != null;
 
+  /// The worker stopped (closed or the isolate died); [analyze] returns
+  /// null from now on.
+  bool get isClosed => _closed;
+
   /// Analyses one frame (the pixels are copied into a transferable buffer).
   /// Returns null when the worker is busy or closed.
   Future<FrameObservation?>? analyze(GrayImage img) {
@@ -76,6 +83,14 @@ class AnalysisWorker {
   }
 
   void _onMessage(dynamic m) {
+    if (m == null || m is List) {
+      // onExit (null) or onError ([error, stack]): the isolate is gone or
+      // broken. A failed analysis is sent as the string 'none' instead.
+      _closed = true;
+      _pending?.complete(null);
+      _pending = null;
+      return;
+    }
     final Completer<FrameObservation?>? c = _pending;
     _pending = null;
     if (c == null) {
@@ -128,7 +143,7 @@ void _main(_Init init) {
         final Uint8List data = m.pixels.materialize().asUint8List();
         init.reply.send(analyzer.analyze(GrayImage(m.width, m.height, data)));
       } catch (_) {
-        init.reply.send(null);
+        init.reply.send('none');
       }
     }
   });
