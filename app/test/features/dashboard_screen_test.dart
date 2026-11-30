@@ -46,6 +46,7 @@ void main() {
 
   testWidgets('shows battery, charging and tilt from telemetry',
       (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
     await pumpDashboard(tester);
     robot.last.telemetry(1, charging: true);
     await deliver(tester);
@@ -57,6 +58,7 @@ void main() {
     expect(find.byKey(const Key('staleLabel')), findsNothing);
     expect(find.bySemanticsLabel('Eğim göstergesi, -1,8 derece'), findsOneWidget);
     await finish(tester);
+    semantics.dispose();
   });
 
   testWidgets('each new telemetry updates the card within 200 ms',
@@ -124,11 +126,13 @@ void main() {
   });
 
   testWidgets('before any data: dashes and no needle', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
     await pumpDashboard(tester);
     expect(textOf(tester, 'batteryValue'), '—');
     expect(textOf(tester, 'tiltValue'), '—');
     expect(find.bySemanticsLabel('Eğim göstergesi, veri yok'), findsOneWidget);
     await finish(tester);
+    semantics.dispose();
   });
 
   testWidgets('figures are large (36 sp) for reading from 1.5 m',

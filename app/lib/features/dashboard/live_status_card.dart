@@ -74,8 +74,12 @@ class LiveStatusCard extends StatelessWidget {
               tile(children: <Widget>[
                 Text('Pil', style: label),
                 const SizedBox(height: 4),
-                Text(state.batteryText,
-                    key: const Key('batteryValue'), style: metric),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(state.batteryText,
+                      key: const Key('batteryValue'), style: metric),
+                ),
                 const SizedBox(height: 4),
                 if (state.charging)
                   Row(
@@ -94,9 +98,13 @@ class LiveStatusCard extends StatelessWidget {
               tile(children: <Widget>[
                 Text('Eğim', style: label),
                 const SizedBox(height: 4),
-                Text(state.tiltText,
-                    key: const Key('tiltValue'),
-                    style: metric.copyWith(color: tiltColor)),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(state.tiltText,
+                      key: const Key('tiltValue'),
+                      style: metric.copyWith(color: tiltColor)),
+                ),
                 const SizedBox(height: 4),
                 TiltGauge(
                   key: const Key('tiltGauge'),

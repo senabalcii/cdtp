@@ -14,7 +14,7 @@ class TiltGauge extends StatelessWidget {
     required this.zoneColor,
     this.range = 30,
     this.warningDeg = 10,
-    this.size = const Size(140, 76),
+    this.maxWidth = 140,
   });
 
   /// Current tilt; null draws no needle (no data).
@@ -24,7 +24,8 @@ class TiltGauge extends StatelessWidget {
   final Color zoneColor;
   final double range;
   final double warningDeg;
-  final Size size;
+  /// The gauge takes the available width up to this, keeping its shape.
+  final double maxWidth;
 
   /// Needle angle in radians from straight up, clamped to the gauge.
   static double needleAngle(double tiltDeg, double range) {
@@ -39,15 +40,22 @@ class TiltGauge extends StatelessWidget {
       label: tilt == null
           ? 'Eğim göstergesi, veri yok'
           : 'Eğim göstergesi, ${tilt.toStringAsFixed(1).replaceAll('.', ',')} derece',
-      child: CustomPaint(
-        size: size,
-        painter: _TiltGaugePainter(
-          angle: tilt == null ? null : needleAngle(tilt, range),
-          zoneHalfAngle: needleAngle(warningDeg, range),
-          needleColor: needleColor,
-          trackColor: trackColor,
-          zoneColor: zoneColor,
-        ),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width = constraints.maxWidth.isFinite
+              ? math.min(constraints.maxWidth, maxWidth)
+              : maxWidth;
+          return CustomPaint(
+            size: Size(width, width * 0.55),
+            painter: _TiltGaugePainter(
+              angle: tilt == null ? null : needleAngle(tilt, range),
+              zoneHalfAngle: needleAngle(warningDeg, range),
+              needleColor: needleColor,
+              trackColor: trackColor,
+              zoneColor: zoneColor,
+            ),
+          );
+        },
       ),
     );
   }
