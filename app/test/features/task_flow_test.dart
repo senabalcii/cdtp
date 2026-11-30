@@ -90,6 +90,7 @@ void main() {
   Future<void> tapCard(WidgetTester tester, TaskKind kind) async {
     final Finder card = find.byKey(Key('taskCard-${kind.name}'));
     await tester.ensureVisible(card);
+    await tester.pump();
     await tester.tap(card);
     await tester.pump();
   }
