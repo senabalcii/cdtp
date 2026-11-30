@@ -42,3 +42,10 @@
 - Sonuç bildirimi 4 s boyunca Başlat düğmesini örtüyor; ikinci test testi bu yüzden 6 s bekliyor (inceleme Ö3).
 - Bir sonraki G2 testinde önceki yön seçili kalıyor (inceleme Ö4) — kriter "seçilir" dediği için kaldı sayılmadı.
 - Otomatik bitiş (G1 32 s) ve zaman aşımları henüz yok (MD-13/MD-10); S2b bunları yazıyor (inceleme Ö11).
+
+## Yeniden kontrol (Developer düzeltmeleri `d362983`)
+- `md5_recheck_test.dart` (12 test) eklendi; ilk 68 MD-5 testi değişmeden geçiyor. CI `68b0742`: analyze temiz, **+358: All tests passed!**
+- **Z1 (ekran açık):** S4 açılınca açık tutma bir kez açılıyor, 90 s boyunca ve bağlantı kopukken açık kalıyor, bitişte ve ekranlar kapanınca bırakılıyor → **Geçti** (otomatik). Gerçek telefonda kontrol: manuel plan adım 6.
+- **Ö3, Ö4, Ö6, Ö13** düzeltmeleri yeniden test edildi → **Geçti**. Ö3: bildirim Başlat'ı örtmüyor, yeni test hemen açılıyor. Ö4: her G2 testinde yön yeniden isteniyor. Ö6: geçersiz `TestRun` reddediliyor. Ö13: etiket "1 saniye"; çoklu dokunuş süreyi yeniden başlatmıyor, bütün parmaklar kalkınca çubuk sıfırlanıyor.
+- Ara başarısız koşular (`f692349`, `5071f48`) testteki hatalardan kaynaklandı (bağlantı beslenmiyordu, SnackBar kutusu kenar boşluğunu da kapsıyor). Bu sırada küçük bir bulgu çıktı: 2,0× yazıda bildirim, "Robot bağlı değil" satırının üstüne 17,5 dp biniyor (inceleme Ö14, engel değil).
+- **Sonuç:** Otomatik testlerde K1–K8 ve Z1 geçti. Kalan tek iş manuel plan (`docs/test-plans/MD-5-manual.md`) ve Sena'nın onayı. **Birleştirilmedi.**

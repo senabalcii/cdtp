@@ -79,3 +79,24 @@ _(Developer doldurur.)_
 - **Ö3** yüzen SnackBar · **Ö4** G2 yönü test başlayınca sıfırlanıyor · **Ö6** `ArgumentError` · **Ö7** kopma şeridi `liveRegion` · **Ö8** durum değerleri `FittedBox` · **Ö10** "yaklaşık 1 m" yerine `SpecConfig` aralığı · **Ö12** yeniden dışa aktarma kaldırıldı · **Ö13** `formatSeconds` + çoklu dokunuşta çubuk sıfırlanmıyor.
 - PO notu: `task-criteria.md` G3 tablosundaki 0,03 m → 0,01 m düzeltildi (T7 ile aynı).
 - **Ertelenenler:** Ö1 (monoton saat) ve Ö2 (kayıt hatası durumu) MD-6'da kamera kaydıyla birlikte; Ö5 (kurulum durumunun uygulama düzeyine taşınması) MD-7'de kalibrasyonla; Ö9 eşikler MD-8/MD-10'da (ADR-009 metni düzeltildi); Ö11 otomatik bitiş/zaman aşımı MD-13/MD-10'da.
+
+## Yeniden inceleme (`d362983`)
+
+- **İncelenen:** `867537076e..d362983` (Developer düzeltmeleri) + Tester yeniden kontrol testleri `app/test/acceptance/md5_recheck_test.dart` (12 test).
+- **Z1 giderildi.** `screen_awake.dart`: `ScreenAwake` arayüzü + `WakelockScreenAwake` (`wakelock_plus`, eklenti hatası yutuluyor; ekranın kararması testi durdurmamalı — doğru tercih). `LiveTestScreen` artık `StatefulWidget`: `initState`'te `enable`, `dispose`'da `disable` (`live_test_screen.dart:43-52`). `dispose` hem "Testi Bitir" ile çıkışı hem test sürerken ekranların kapanmasını kapsıyor. Tester doğruladı: S2'de çağrı yok; S4 açılınca bir kez "on"; 90 s boyunca ek çağrı yok; bağlantı kopukken de açık; bitişte "off"; ikinci testte yine "on"; test sürerken ekranlar kapanınca "off"; gerçek eklentiyle (testte eklenti yok) S4 hatasız açılıyor. Gerçek telefonda ekranın kararmaması manuel planın 6. adımında kalıyor.
+- **Öneri düzeltmeleri, gerileme yok:**
+  - Ö3: Yüzen SnackBar; 390×844 (1,0×) ve 320×568 (2,0×) ekranlarda Başlat düğmesinin üstünde kalıyor, bildirim görünürken yeni test hemen başlatılabiliyor.
+  - Ö4: Yön test başlarken sıfırlanıyor. Çalışan testin yönü (kayıt ve S4 başlığı) korunuyor, sonraki G2 testi "Beklenen yönü seçin" ile yeniden seçim istiyor.
+  - Ö6: `TestRun` G2'de yönsüz ve G1'de yönlü kaydı `ArgumentError` ile reddediyor, `finish` yönü koruyor.
+  - Ö7: Kopma şeridinde `liveRegion` var.
+  - Ö8: `FittedBox` eklendi; S4 2,0× taşma testleri yine geçiyor.
+  - Ö10: Metin `SpecConfig` aralığından üretiliyor.
+  - Ö12: Gereksiz dışa aktarma kaldırıldı, analyze temiz.
+  - Ö13: Etiket "Testi Bitir, bitirmek için 1 saniye basılı tutun". İkinci parmak süreyi yeniden başlatmıyor, ilk parmak kalkınca basılı tutma sürüyor ve toplam 1 s'de bitiyor; bütün parmaklar kalkınca çubuk sıfırlanıyor.
+  - PO notu (0,01 m) düzeltildi.
+- **Ertelenenler kabul edildi.** Ö1 (monoton sayaç) ve Ö2 (kayıt hatası durumu) MD-6'da, Ö5 MD-7'de, Ö9 MD-8/MD-10'da (ADR-009 metni düzeltildi), Ö11 MD-13/MD-10'da yapılacak. **Ö2, MD-6 incelemesinde zorunlu bulgu olacak.**
+- **Yeni küçük öneriler (engel değil):**
+  - **Ö14** (`dashboard_screen.dart`, `margin: EdgeInsets.fromLTRB(16, 0, 16, 120)`): Sabit 120 dp, düğmenin altında neden satırı yokken yetiyor. Test bittiğinde bağlantı da kopmuşsa 320×568 ve 2,0× yazıda bildirim "Robot bağlı değil" satırını 4 s örtüyor (ölçüm: 17,5 dp üst üste binme). Düğme o anda zaten pasif. Düzeltme: alt alanın yüksekliğini ölçüp ona göre boşluk bırakmak ya da bildirimi üstte göstermek.
+  - **Ö15** (`hold_to_finish_button.dart`, `formatSeconds(...).replaceAll(' s', ' saniye')`): Biçim değişirse kırılabilir. Doğrudan `'${formatDecimal(...)} saniye'` yazmak daha sağlam.
+- **CI:** `68b0742`, `flutter analyze` temiz, `flutter test` → **+358: All tests passed!**
+- **Karar: Onaylandı.** Zorunlu bulgu kalmadı; madde `Testte`'ye geçebilir. Birleştirme için manuel plan (`docs/test-plans/MD-5-manual.md`) ve Sena'nın onayı bekleniyor.
