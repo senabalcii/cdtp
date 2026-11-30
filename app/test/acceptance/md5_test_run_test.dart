@@ -77,6 +77,8 @@ void main() {
       await h.tapCard(TaskKind.staticBalance);
       final DateTime t0 = h.now;
       await tester.tap(find.text('Testi Başlat'));
+      // The new route is built offstage in its first frame.
+      await tester.pump();
       await tester.pump();
       expect(h.elapsed, '00:00.0');
       final Set<String> seen = <String>{};
@@ -131,20 +133,21 @@ void main() {
   });
 
   group('MD-5 K5: protected "Testi Bitir"', () {
-    testWidgets('tap and 0,9 s hold do not finish; 1 s hold finishes',
+    testWidgets('tap and 0,95 s hold do not finish; 1 s hold finishes',
         (WidgetTester tester) async {
       final Md5Harness h = await running(tester);
       await tester.tap(find.byKey(const Key('finishButton')));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(LiveTestScreen), findsOneWidget);
 
-      await h.hold(const Duration(milliseconds: 900));
+      await h.hold(const Duration(milliseconds: 950));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(LiveTestScreen), findsOneWidget);
       expect(h.recorder.stops, isEmpty);
 
       final DateTime before = h.now;
-      await h.hold(const Duration(milliseconds: 1000));
+      // Completes on the first frame after 1,0 s (strictly greater).
+      await h.hold(const Duration(milliseconds: 1020));
       await h.settle();
       expect(find.byType(LiveTestScreen), findsNothing);
       expect(h.recorder.stops, hasLength(1));
@@ -244,6 +247,7 @@ void main() {
       // Wait for the result snack bar to go away (it covers the button).
       await h.runFor(const Duration(seconds: 6));
       await tester.tap(find.text('Testi Başlat'));
+      await tester.pump();
       await tester.pump();
       expect(h.elapsed, '00:00.0');
       await h.settle();

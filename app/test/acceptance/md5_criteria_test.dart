@@ -148,7 +148,6 @@ void main() {
         expect(inPage(find.byKey(const Key('directionSelector'))),
             kind == TaskKind.guidance ? findsOneWidget : findsNothing);
         await scrollIn(tester, kind, inPage(find.text('Geçmek için hepsi sağlanmalı')));
-        double lastY = -1e9;
         for (final _C c in e.criteria) {
           final Finder name = inPage(find.text(c.$1));
           await scrollIn(tester, kind, name);
@@ -159,15 +158,15 @@ void main() {
               findsOneWidget, reason: '${c.$1} threshold');
           expect(find.descendant(of: card, matching: find.text(c.$3)),
               findsOneWidget, reason: '${c.$1} tag');
-          final double y = tester.getTopLeft(name).dy +
-              tester
-                  .state<ScrollableState>(find.descendant(
-                      of: page, matching: find.byType(Scrollable)))
-                  .position
-                  .pixels;
-          expect(y, greaterThan(lastY), reason: 'order of ${c.$1}');
-          lastY = y;
         }
+        // Order on screen = order in the element tree (all cards built).
+        final List<String> shown = inPage(find.byType(Text))
+            .evaluate()
+            .map((Element el) => (el.widget as Text).data ?? '')
+            .where((String t) => e.criteria.any((_C c) => c.$1 == t))
+            .toList();
+        expect(shown, e.criteria.map((_C c) => c.$1).toList(),
+            reason: 'criteria order');
         await scrollIn(tester, kind, inPage(find.byKey(const Key('commonRules'))));
         await scrollIn(tester, kind, inPage(find.byKey(const Key('timeoutRow'))));
         expect(inPage(find.textContaining(e.timeout)), findsOneWidget);

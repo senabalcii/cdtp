@@ -152,7 +152,12 @@ class Md5Harness {
 
   Future<void> tapCard(TaskKind kind) async {
     final Finder card = find.byKey(Key('taskCard-${kind.name}'));
-    await tester.ensureVisible(card);
+    // Cards below the fold are not built yet (lazy ListView): scroll from
+    // the top until the card is visible.
+    final Finder list = find.byType(Scrollable).first;
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pump();
+    await tester.scrollUntilVisible(card, 80, scrollable: list);
     await tester.pump();
     await tester.tap(card);
     await tester.pump();
