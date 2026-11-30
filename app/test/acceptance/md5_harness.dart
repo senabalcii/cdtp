@@ -6,6 +6,7 @@ import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/features/connection/robot_link_controller.dart';
 import 'package:cdtp_app/features/dashboard/dashboard_screen.dart';
 import 'package:cdtp_app/features/tasks/test_setup_controller.dart';
+import 'package:cdtp_app/features/test_run/screen_awake.dart';
 import 'package:cdtp_app/features/test_run/test_recorder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,17 @@ class SpyRecorder implements TestRecorder {
   Future<void> stop(TestRun run) async => stops.add((run, _now()));
 }
 
+/// Records wakelock calls instead of calling the platform plugin.
+class FakeScreenAwake implements ScreenAwake {
+  final List<String> calls = <String>[];
+
+  @override
+  void enable() => calls.add('on');
+
+  @override
+  void disable() => calls.add('off');
+}
+
 /// S2 on a fake robot; time follows the test clock.
 class Md5Harness {
   Md5Harness(this.tester);
@@ -57,6 +69,7 @@ class Md5Harness {
     ThemeData? theme,
     Size logicalSize = const Size(390, 844),
     double textScale = 1.0,
+    ScreenAwake? screenAwake,
   }) async {
     tester.view.physicalSize = logicalSize * 3;
     tester.view.devicePixelRatio = 3;
@@ -76,7 +89,12 @@ class Md5Harness {
             .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
-      home: DashboardScreen(controller: link, setup: setup, recorder: recorder),
+      home: DashboardScreen(
+        controller: link,
+        setup: setup,
+        recorder: recorder,
+        screenAwake: screenAwake ?? FakeScreenAwake(),
+      ),
     ));
     if (connect) {
       link.connect(md5Endpoint);
