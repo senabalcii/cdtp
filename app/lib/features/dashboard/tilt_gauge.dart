@@ -40,13 +40,13 @@ class TiltGauge extends StatelessWidget {
       label: tilt == null
           ? 'Eğim göstergesi, veri yok'
           : 'Eğim göstergesi, ${tilt.toStringAsFixed(1).replaceAll('.', ',')} derece',
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double width = constraints.maxWidth.isFinite
-              ? math.min(constraints.maxWidth, maxWidth)
-              : maxWidth;
-          return CustomPaint(
-            size: Size(width, width * 0.55),
+      // ConstrainedBox + AspectRatio (not LayoutBuilder) so the gauge also
+      // works inside IntrinsicHeight.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: AspectRatio(
+          aspectRatio: 1 / 0.55,
+          child: CustomPaint(
             painter: _TiltGaugePainter(
               angle: tilt == null ? null : needleAngle(tilt, range),
               zoneHalfAngle: needleAngle(warningDeg, range),
@@ -54,8 +54,8 @@ class TiltGauge extends StatelessWidget {
               trackColor: trackColor,
               zoneColor: zoneColor,
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
