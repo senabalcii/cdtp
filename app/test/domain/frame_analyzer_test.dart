@@ -24,7 +24,9 @@ void main() {
     expect(obs.keys.toSet(), <int>{0, 1, 2});
     expect((obs[0]!.translation - const Vec3(0, 0.1, 2.0)).length, lessThan(0.02));
     expect((obs[1]!.translation - const Vec3(0.6, 0.15, 2.2)).length, lessThan(0.02));
-    expect((obs[2]!.translation - const Vec3(0, -0.05, 2.0)).length, lessThan(0.02));
+    // The 6 cm box marker is only ~22 px wide at 2 m: depth is less exact;
+    // T9 only needs changes of 0,10 m.
+    expect((obs[2]!.translation - const Vec3(0, -0.05, 2.0)).length, lessThan(0.05));
   });
 
   test('unknown markers are ignored', () {
