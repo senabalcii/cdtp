@@ -256,7 +256,7 @@ void main() {
     await finish(tester);
   });
 
-  test('K5: source guard — only the adapter's ping reaches the socket', () {
+  test('K5: source guard — only the adapter ping reaches the socket', () {
     final List<File> files = Directory('lib')
         .listSync(recursive: true)
         .whereType<File>()
