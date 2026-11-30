@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'camera_service.dart';
+import 'frame_to_gray.dart';
 
 /// [CameraService] on the `camera` plugin: back camera, 720p, no audio.
 /// `startVideoRecording(onAvailable:)` gives the analysis frames while the
@@ -178,6 +179,7 @@ class PluginCameraService extends ChangeNotifier
         width: image.width,
         height: image.height,
         image: image,
+        gray: grayFromCameraImage(image),
       )),
     );
     if (generation != _generation || !identical(controller, _controller)) {

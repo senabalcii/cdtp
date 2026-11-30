@@ -1,5 +1,6 @@
 import 'package:cdtp_app/data/camera/camera_service.dart';
 import 'package:cdtp_app/data/device/device_services.dart';
+import 'package:cdtp_app/domain/vision/gray_image.dart';
 import 'package:flutter/widgets.dart';
 
 /// Camera double: status is set by the test, frames are pushed by hand.
@@ -81,10 +82,11 @@ class FakeCameraService extends ChangeNotifier
   }
 
   /// Delivers one frame stamped with the current time.
-  void frame() => _onFrame?.call(CameraFrame(
+  void frame({GrayImage? gray}) => _onFrame?.call(CameraFrame(
         receivedAt: _now(),
-        width: 1280,
-        height: 720,
+        width: gray?.width ?? 1280,
+        height: gray?.height ?? 720,
+        gray: gray,
       ));
 
   @override
