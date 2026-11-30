@@ -47,8 +47,8 @@ Kendi işini kendi onaylamak yok: Reviewer ve Tester adımları, Developer adım
 ## Teknik temel (bkz. `docs/decisions.md`)
 
 - **Flutter** (Android + iOS), Dart. Uygulama kodu `app/` altında.
-- Robot bağlantısı **Wi-Fi + WebSocket**, JSON mesajlar, 1 Hz telemetri. Sözleşme: `docs/protocol.md`.
-- Gerçek robot yokken **sahte robot (mock server)** ile geliştirilir: `tools/mock_robot/`.
+- Robot bağlantısı **Wi-Fi** üzerinden. Bağlantı adresi, portu ve yolu kodda tanımlı değildir; uygulamadaki **Bağlantı ayarları** ekranından girilir. Mesaj biçimi robot ekibinindir; uygulamada tek bir adaptör dosyasında (`app/lib/data/robot/robot_protocol.dart`) karşılanır (ADR-008). Robot tarafı için protokol önerisi yazılmaz; odak uygulamadır.
+- Gerçek robot yokken **sahte robot (mock server)** ile geliştirilir: `tools/mock_robot/`. Sahte robotun mesaj biçimi yalnız test için bir yer tutucudur.
 - Kamera takibi robot üzerindeki **ArUco işaretçisi** ile.
 
 ## Kurallar

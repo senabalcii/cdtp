@@ -7,6 +7,7 @@ import '../../core/robot_config.dart';
 import '../../data/robot/address_store.dart';
 import '../../data/robot/robot_connection.dart';
 import '../../data/robot/robot_messages.dart';
+import '../../data/robot/robot_protocol.dart';
 import '../../domain/link/clock_sync.dart';
 import '../../domain/link/link_monitor.dart';
 
@@ -21,13 +22,16 @@ class RobotLinkController extends ChangeNotifier {
     LinkMonitor? monitor,
     ClockSync? clockSync,
     DateTime Function()? now,
+    RobotProtocol protocol = const JsonRobotProtocol(),
   })  : _connector = connector ?? connectWebSocket,
+        _protocol = protocol,
         _now = now ?? (() => clock.now()),
         _store = store ?? const SharedPreferencesAddressStore(),
         monitor = monitor ?? LinkMonitor(),
         clockSync = clockSync ?? ClockSync();
 
   final RobotConnector _connector;
+  final RobotProtocol _protocol;
 
   /// Time source; `package:clock` by default. Widget tests pass the test
   /// binding's clock, which follows `tester.pump`.
@@ -36,8 +40,12 @@ class RobotLinkController extends ChangeNotifier {
   final LinkMonitor monitor;
   final ClockSync clockSync;
 
-  /// Text for the address field.
-  String addressText = RobotConfig.defaultHost;
+  /// Saved robot endpoint (`ws://host:port/path`), or empty when the user has
+  /// not entered one yet. There is no default (ADR-008).
+  String addressText = '';
+
+  /// True when a valid endpoint has been saved.
+  bool get hasEndpoint => parseRobotAddress(addressText) != null;
   Uri? _address;
 
   LinkStatus _status = LinkStatus.disconnected;
@@ -68,25 +76,48 @@ class RobotLinkController extends ChangeNotifier {
   /// Telemetry rate over the last 10 s, or null before two messages.
   double? get rateHz => monitor.rateHzAt(_now());
 
-  /// Loads the address used last time into [addressText].
+  /// Loads the endpoint saved in the settings into [addressText].
   Future<void> loadSavedAddress() async {
     final String? saved = await _store.load();
-    if (saved != null && saved.isNotEmpty && !_wanted && !_disposed) {
-      addressText = saved;
+    final Uri? uri = saved == null ? null : parseRobotAddress(saved);
+    if (uri != null && addressText.isEmpty && !_wanted && !_disposed) {
+      addressText = uri.toString();
       notifyListeners();
     }
   }
+
+  /// Saves a new endpoint from the settings screen. Returns false (and sets
+  /// [errorText]) when it is not valid. Not allowed while connected.
+  bool setAddress(String input) {
+    if (_wanted) {
+      return false;
+    }
+    final Uri? uri = parseRobotAddress(input);
+    if (uri == null) {
+      _errorText = _invalidAddress;
+      notifyListeners();
+      return false;
+    }
+    addressText = uri.toString();
+    _errorText = null;
+    unawaited(_store.save(addressText));
+    notifyListeners();
+    return true;
+  }
+
+  static const String _invalidAddress =
+      'Geçersiz bağlantı ayarı. Adres ve port gerekli, ör. 10.0.0.5:9000/yol';
 
   /// Starts connecting to [input]. Returns false when the address is invalid.
   bool connect(String input) {
     final Uri? uri = parseRobotAddress(input);
     if (uri == null) {
-      _errorText = 'Geçersiz adres. Örnek: 192.168.4.1 ya da 192.168.4.1:8765';
+      _errorText = _invalidAddress;
       notifyListeners();
       return false;
     }
     _address = uri;
-    addressText = input.trim();
+    addressText = uri.toString();
     _errorText = null;
     if (!_wanted) {
       // New session started by the user: forget the previous one.
@@ -172,7 +203,7 @@ class RobotLinkController extends ChangeNotifier {
     final DateTime now = _now();
     final RobotMessage message;
     try {
-      message = parseRobotMessage(raw);
+      message = _protocol.decode(raw);
     } on ProtocolException {
       monitor.onMalformed();
       notifyListeners();
@@ -216,8 +247,7 @@ class RobotLinkController extends ChangeNotifier {
       return;
     }
     try {
-      connection.sendText(
-          OutgoingMessages.ping(_now().millisecondsSinceEpoch));
+      connection.sendText(_protocol.encodePing(_now().millisecondsSinceEpoch));
     } catch (_) {
       // A broken socket is detected by the stream closing.
     }

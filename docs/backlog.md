@@ -22,7 +22,8 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
-| MD-16 | Sahte robot: protokol v0.2 (yön açısı, şarj olayı, saat eşlemesi) | P0 | Ö4-1, G3 | Bitti |
+| MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
+| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | İncelemede |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -47,7 +48,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-1 (dolaylı)
 - **Hikâye:** Geliştirici ve tester olarak robot donanımı olmadan protokolü birebir taklit eden bir sunucu istiyorum, böylece uygulamayı robot hazır olmadan geliştirip test edebilelim.
 - **Kabul kriterleri:**
-  - [ ] `docs/protocol.md` v0.1'e uygun `hello` ve 1 Hz `telemetry` gönderir, `ping`'e `pong` döner.
+  - [ ] Test için yer tutucu biçimde `hello` ve 1 Hz `telemetry` gönderir, `ping`'e `pong` döner.
   - [ ] Senaryolar komut satırından seçilebilir: normal, 3 s kopma, bozuk JSON, şarj başlangıcı, yüksek eğim/düşme.
   - [ ] Bilgisayarda tek komutla çalışır; telefon aynı ağdan bağlanabilir.
 - **Bağımlılık:** –
@@ -58,12 +59,12 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Şartname:** Ö4-1, 5.2 (bağlantı doğrulama, 2 s kopmama)
 - **Hikâye:** Test yapan kullanıcı olarak robota Wi-Fi üzerinden bağlanıp bağlantının sağlıklı olduğunu görmek istiyorum, böylece teste güvenle başlayabileyim.
 - **Kabul kriterleri:**
-  - [ ] Robot adresi girilebilir ve hatırlanır (varsayılan `192.168.4.1:8765`).
+  - [ ] Robot adresi girilebilir ve hatırlanır (MD-17 ile: varsayılan yok, Ayarlar ekranından).
   - [ ] Bağlantı durumu ekranda: Bağlı / Zayıf (>1,5 s veri yok) / Koptu (>2 s).
   - [ ] Kopmada otomatik yeniden bağlanma; mock'un 3 s kopma senaryosunda 2 s içinde "Koptu" görünür, sunucu dönünce kendiliğinden "Bağlı" olur.
   - [ ] Gelen mesaj sıklığı (Hz) ve kayıp `seq` sayısı görünür.
   - [ ] Uygulamada robota hareket komutu gönderen bir kontrol yoktur.
-- **Bağımlılık:** MD-1, MD-2. Gerçek robot için elektronik ekibinin protokolü uygulaması.
+- **Bağımlılık:** MD-1, MD-2.
 - **Not (inceleme Ö4):** S1'de hata kartı + "Tekrar dene", buton içi dönen gösterge ve ayrı port alanı henüz yok; MD-4 ile ekranlar yenilenirken eklenecek.
 
 ### MD-4 Canlı şarj ve eğim paneli
@@ -164,7 +165,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] `docs/test-plans/task-criteria-scenarios.md`'deki senaryoların tamamı birim testi olarak geçer (sınır değerler dahil: G2 0,79 / 0,80 / 1,20 / 1,21 m; G3 Δ 5,0 / 5,1 s; G1 29,9 / 30,0 s; T10 44,9 / 45,0°).
 - **Bağımlılık:** MD-4, MD-8, MD-9
 - **Kararlar (Sena, 23.11.2026):** Kutu durumu kutu işaretçisiyle otomatik (önceki "kullanıcı işaretler" kararının yerine); yön açısı telemetriden; şarj başlangıcı olay mesajından; şartnameden sıkı eşikler yalnız bilgi.
-- **Bağımlılık (ek):** MD-16; elektronik ekibinin protokol v0.2'yi uygulaması.
+- **Bağımlılık (ek):** MD-16. Robotun gerçek mesaj biçimi adaptörde karşılanır (ADR-008).
 
 ### MD-11 Değiştirilemez test kaydı ve rapor
 - **Durum:** Tasarlandı
@@ -223,11 +224,11 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Final öncesi Flutter sürümü CI'da sabitlenir ve `pubspec.yaml` SDK alt sınırı gerçek sürüme çekilir (şartname 4.1 dondurma) — MD-1 incelemesi Ö4.
 - **Bağımlılık:** MD-1
 
-### MD-16 Sahte robot: protokol v0.2
+### MD-16 Sahte robot: yön açısı, şarj olayı, saat eşlemesi
 - **Durum:** Bitti
 - **Öncelik:** P0
 - **Şartname:** Ö4-1, G3 (Ö3-3 ölçümü)
-- **Hikâye:** Geliştirici ve tester olarak sahte robotun protokol v0.2'yi (yön açısı, anında şarj olayı, saat eşlemesi) uygulamasını istiyorum, böylece kriterler v2'yi robot olmadan test edebilelim.
+- **Hikâye:** Geliştirici ve tester olarak sahte robotun yön açısı, anında şarj olayı ve saat eşlemesi verisi göndermesini istiyorum, böylece kriterler v2'yi robot olmadan test edebilelim.
 - **Kabul kriterleri:**
   - [ ] Telemetride `yaw_deg`; yeni senaryo `turn` (90° dönüş) ve `drive` (ileri 1 m, dur).
   - [ ] `charging` değiştiği anda `event` (`charging_started` / `charging_stopped`) mesajı, doğru `t_ms` ile.
@@ -235,3 +236,17 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Mevcut 17 test ve yeni testler geçer.
 - **Bağımlılık:** MD-2
 - **Not:** Sena'nın 23.11.2026 kararlarından doğdu (kriterler v2).
+
+### MD-17 Bağlantı ayarları ekranı ve protokol adaptörü
+- **Durum:** İncelemede
+- **Öncelik:** P0
+- **Şartname:** Ö4-1
+- **Hikâye:** Test yapan kullanıcı olarak robotun bağlantı bilgilerini (adres, port, yol) uygulamanın ayarlarından girmek istiyorum, böylece uygulama robot ekibinin seçtiği uç noktaya, kodda değişiklik yapmadan bağlanabilsin.
+- **Kabul kriterleri:**
+  - [ ] Kodda varsayılan IP, port ya da yol yok; ilk açılışta adres boş, "Bağlan" pasif ve "Bağlantı ayarlarını gir" görünür.
+  - [ ] Ayarlar ekranı: Adres, Port (1–65535), Yol (isteğe bağlı, boşsa `/`); hatalı alanlar Türkçe hata ile gösterilir, kaydedilmez.
+  - [ ] Kaydedilen uç nokta S1'de görünür, cihazda saklanır, sonraki açılışta yüklenir; geçersiz eski kayıt yok sayılır.
+  - [ ] Bağlıyken ayarlar değiştirilemez.
+  - [ ] Mesaj biçimi tek adaptörde (`RobotProtocol`): uygulamanın geri kalanı biçimden bağımsız; adaptör yalnız ping kodlayabilir.
+- **Bağımlılık:** MD-3
+- **Not:** Sena'nın 30.11.2026 kararından doğdu (ADR-008).

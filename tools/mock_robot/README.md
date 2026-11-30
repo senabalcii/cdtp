@@ -1,6 +1,6 @@
 # Sahte Robot (Mock Robot)
 
-`docs/protocol.md` **v0.2**'yi birebir uygulayan WebSocket sunucusu: 1 Hz telemetri (`yaw_deg` dahil), anında şarj olayları (`charging_started` / `charging_stopped`), saat eşlemesi için `pong.robot_t_ms`. Robot donanımı olmadan uygulamayı geliştirmek ve test etmek için.
+Uygulamayı robot olmadan geliştirmek ve test etmek için WebSocket sunucusu. **Mesaj biçimi yalnız test için bir yer tutucudur**; gerçek robotun biçimi robot ekibinindir ve uygulamada adaptörde karşılanır (ADR-008). Gönderdikleri: 1 Hz telemetri (`yaw_deg` dahil), anında şarj olayları (`charging_started` / `charging_stopped`), saat eşlemesi için `pong.robot_t_ms`. Robot donanımı olmadan uygulamayı geliştirmek ve test etmek için.
 
 ## Kurulum
 ```bash
@@ -13,7 +13,7 @@ python tools/mock_robot/mock_robot.py                       # normal, 0.0.0.0:87
 python tools/mock_robot/mock_robot.py --scenario dropout    # senaryo seç
 python tools/mock_robot/mock_robot.py --list                # senaryoları listele
 ```
-Telefon bilgisayarla aynı Wi-Fi ağındaysa uygulamada robot adresi olarak bilgisayarın yerel IP'sini girin (ör. `192.168.1.34`).
+Uygulamada **Bağlantı ayarları**'na: Adres = bilgisayarın yerel IP'si (Android emülatöründe `10.0.2.2`), Port = `8765`, Yol = `/telemetry`.
 
 ## Davranış
 Tek bir sanal robot vardır: `seq`, `t_ms`, pil ve senaryo saati ilk bağlantıyla başlar ve istemci kopup yeniden bağlansa da devam eder (gerçek robot gibi). Birden çok istemci aynı veriyi alır.

@@ -5,7 +5,7 @@
 ## Bileşenler
 - Başlık: "Robota Bağlan"
 - Bilgi kutusu: "Telefonu robotun Wi-Fi ağına (CDTP-ROBOT-…) bağlayın."
-- Adres alanı: varsayılan `192.168.4.1`, port `8765` (gelişmiş bölümde). Son kullanılan adres hatırlanır.
+- Bağlantı adresi kartı: kayıtlı uç nokta (`ws://adres:port/yol`) ya da "Henüz girilmedi". Adres alanı S1'de yok; sağ üstte **Ayarlar** (dişli) ve adres yoksa "Bağlantı ayarlarını gir" butonu → **Bağlantı ayarları** ekranı (Adres, Port, Yol; varsayılan değer yok). MD-17, ADR-008.
 - Birincil buton: **Bağlan** (64 dp).
 - Durum kartı (bağlantı denemesinden sonra görünür):
   - Durum: ● Bağlı / ◐ Zayıf / ✕ Koptu / ⟳ Bağlanıyor

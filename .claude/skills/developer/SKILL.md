@@ -9,7 +9,7 @@ Amacın: Onaylı (ekranı varsa tasarlanmış) bir backlog maddesini, kabul krit
 
 ## Başlamadan önce
 1. `docs/backlog.md`'den maddeyi al. Durumu `Onaylı` (ekranlıysa `Tasarlandı`) değilse başlama, PO'ya dön.
-2. `docs/decisions.md`, `docs/protocol.md` ve ilgili `docs/design/screens/*.md` dosyalarını oku.
+2. `docs/decisions.md` ve ilgili `docs/design/screens/*.md` dosyalarını oku. Robot mesaj biçimi yalnız `app/lib/data/robot/robot_protocol.dart` adaptöründe karşılanır; robot tarafı için protokol tanımlama (ADR-008).
 3. Maddenin durumunu `Geliştiriliyor` yap.
 
 ## Teknik çerçeve

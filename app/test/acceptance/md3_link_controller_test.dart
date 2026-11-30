@@ -126,7 +126,7 @@ void main() {
         () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(1);
         async.flushMicrotasks();
@@ -148,7 +148,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
         final Timeline tl = Timeline(c);
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         // Telemetry at odd moments so it is not aligned with the 100 ms tick.
         robot.last.telemetry(1);
@@ -173,7 +173,7 @@ void main() {
         () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(1);
         async.flushMicrotasks();
@@ -198,7 +198,7 @@ void main() {
     test('malformed frames of every kind are counted, never crash', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(1);
         async.flushMicrotasks();
@@ -237,7 +237,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
         final Timeline tl = Timeline(c);
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         for (int i = 0; i < 12; i++) {
           if (robot.connections.isNotEmpty) {
@@ -256,7 +256,7 @@ void main() {
     test('robot sends only malformed telemetry: Koptu stays after 2 s', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         final List<LinkStatus> sampled = <LinkStatus>[];
         for (int i = 0; i < 12; i++) {
@@ -279,7 +279,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
         final Timeline tl = Timeline(c);
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.hello();
         int seq = 1;
@@ -318,7 +318,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
         final Timeline tl = Timeline(c);
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.hello();
         for (int seq = 1; seq <= 4; seq++) {
@@ -383,7 +383,7 @@ void main() {
           ..down = true
           ..delay = RobotConfig.connectTimeout;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.elapse(const Duration(seconds: 20));
         expect(robot.maxInFlight, 1);
         final int perAttempt = RobotConfig.connectTimeout.inMilliseconds +
@@ -399,7 +399,7 @@ void main() {
         () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(1);
         async.flushMicrotasks();
@@ -415,7 +415,7 @@ void main() {
     test('seq gaps are counted across reconnects', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         for (int seq = 1; seq <= 3; seq++) {
           robot.last.telemetry(seq);
@@ -442,7 +442,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.manual = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         expect(c.status, LinkStatus.connecting);
         c.disconnect();
@@ -465,11 +465,11 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.manual = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         c.disconnect();
         async.flushMicrotasks();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         expect(robot.pending.length, 2);
 
@@ -497,7 +497,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.manual = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         c.disconnect();
         robot.pending.single.completeError(StateError('refused'));
@@ -515,7 +515,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.manual = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         c.dispose();
         expect(async.pendingTimers, isEmpty);
@@ -534,7 +534,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.manual = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         c.dispose();
         robot.pending.single.completeError(StateError('refused'));
@@ -549,7 +549,7 @@ void main() {
       fakeAsync((FakeAsync async) {
         robot.down = true;
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         expect(async.pendingTimers, isNotEmpty);
         c.dispose();
@@ -562,7 +562,7 @@ void main() {
     test('dispose while connected closes the socket and stops pings', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(1);
         async.flushMicrotasks();
@@ -582,7 +582,7 @@ void main() {
     test('status is Bağlanıyor, not Koptu, before the first data', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         for (int seq = 1; seq <= 3; seq++) {
           robot.last.telemetry(seq);
@@ -590,7 +590,7 @@ void main() {
         }
         c.disconnect();
         async.elapse(const Duration(seconds: 60));
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         expect(c.status, LinkStatus.connecting);
         async.elapse(const Duration(milliseconds: 500));
@@ -603,7 +603,7 @@ void main() {
         'counted as lost, and no dropout is recorded', () {
       fakeAsync((FakeAsync async) {
         final RobotLinkController c = make();
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         for (int seq = 1; seq <= 3; seq++) {
           robot.last.telemetry(seq);
@@ -611,7 +611,7 @@ void main() {
         }
         c.disconnect();
         async.elapse(const Duration(seconds: 60));
-        c.connect('192.168.4.1');
+        c.connect('192.168.4.1:8765/telemetry');
         async.flushMicrotasks();
         robot.last.telemetry(64);
         async.flushMicrotasks();

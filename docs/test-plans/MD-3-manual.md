@@ -19,8 +19,8 @@
 ## Adımlar
 | # | Ne yapılır | Beklenen |
 |---|---|---|
-| 1 | Uygulamayı ilk kez açın. | "Robota Bağlan" ekranı; adres alanında `192.168.4.1`. Metinler Türkçe. |
-| 2 | Adres alanına dizüstünün IP'sini yazın (ör. `192.168.1.23`), **Bağlan**'a basın. | iOS'ta yerel ağ izni sorulur → İzin ver; gerekçe metni Türkçe olmalı ("Robota yerel Wi-Fi ağı üzerinden bağlanmak için gerekli."). Kısa süre "Bağlanıyor…", ardından 2 s içinde yeşil **✓ Bağlı**. Robot: `mock-robot`, Firmware: `mock-1.0`. |
+| 1 | Uygulamayı ilk kez açın. | "Robota Bağlan" ekranı; bağlantı adresi "Henüz girilmedi", **Bağlan** pasif. Metinler Türkçe. |
+| 2 | Ayarlar'da (dişli) Adres = dizüstünün IP'si (ör. `192.168.1.23`), Port = `8765`, Yol = `/telemetry` girip **Kaydet**, sonra **Bağlan**'a basın. | iOS'ta yerel ağ izni sorulur → İzin ver; gerekçe metni Türkçe olmalı ("Robota yerel Wi-Fi ağı üzerinden bağlanmak için gerekli."). Kısa süre "Bağlanıyor…", ardından 2 s içinde yeşil **✓ Bağlı**. Robot: `mock-robot`, Firmware: `mock-1.0`. |
 | 3 | 10 s bekleyin. | Veri sıklığı "1,0 Hz" (0,9–1,1), Kayıp mesaj "0". |
 | 4 | Dizüstünde sahte robotu **Ctrl+C** ile durdurun; kronometreyi o anda başlatın. | En geç ~2 s içinde turuncu **Zayıf – veri gecikiyor**, ardından kırmızı **Koptu** (son veriden itibaren 2 s, Ctrl+C'den itibaren en fazla ~3 s). Uygulama donmaz, çökmez. |
 | 5 | Ctrl+C'den **3 s** sonra robotu aynı komutla yeniden başlatın. Hiçbir şeye dokunmayın. | Birkaç saniye içinde kendiliğinden **Bağlı**. Kayıp mesaj "0" kalır (yeni başlayan robot `seq`'e 1'den başlar). |
@@ -30,9 +30,9 @@
 | 9 | Telefonun Wi-Fi'ını kapatıp 5 s sonra açın (robot çalışıyor). | Wi-Fi kapalıyken "Koptu"; açılınca kendiliğinden "Bağlı". |
 | 10 | Uygulamayı ekranı kapatıp 1 dk arka planda bırakın, sonra açın. | Ya "Bağlı"ya döner ya da "Koptu" görünüp kendiliğinden toparlanır. Çökme yok. (Gözlem; davranışı not edin.) |
 | 11 | **Bağlantıyı kes**'e basın, 1 dk bekleyin, **Bağlan**'a basın. | "Bağlanıyor…" → "Bağlı"; Kayıp mesaj 0'dan başlar, artmaz (inceleme Z1 düzeltildi). |
-| 12 | Uygulamayı tamamen kapatın (son uygulamalardan kaydırın) ve yeniden açın. | Adres alanında en son yazdığınız IP (adım 2) görünür. |
-| 13 | Adrese `abc def` yazıp **Bağlan**. | "Geçersiz adres. Örnek: 192.168.4.1 ya da 192.168.4.1:8765"; bağlanma denenmez. |
-| 14 | Adrese yanlış ama geçerli bir IP yazın (ör. `192.168.1.250`), **Bağlan**. | ~3 s sonra "Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin."; uygulama denemeye devam eder; **Bağlantıyı kes** ile durdurulabilir. |
+| 12 | Uygulamayı tamamen kapatın (son uygulamalardan kaydırın) ve yeniden açın. | S1'de adım 2'de kaydedilen adres görünür. |
+| 13 | Ayarlar'da Adres = `abc def`, Port = `99999` girip **Kaydet**. | Alanların altında Türkçe hata; kaydedilmez, ekran açık kalır. |
+| 14 | Ayarlar'da yanlış ama geçerli bir IP (ör. `192.168.1.250`), Port = `8765`, Yol = `/telemetry` girip **Kaydet**, sonra **Bağlan**. | ~3 s sonra "Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin."; uygulama denemeye devam eder; **Bağlantıyı kes** ile durdurulabilir. |
 | 15 | Tüm ekranları gezin (S1 her durum, Ana Panel). | Robotu hareket ettiren hiçbir buton/kaydırıcı/joystick yok (İleri, Geri, Sağa, Sola, Dur vb.). |
 | 16 | Telefonun yazı boyutunu en büyüğe alın, S1'i açın. | Yazılar kesilmez, ekran kaydırılabilir, butonlar parmakla rahat basılır. |
 

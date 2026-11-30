@@ -8,4 +8,3 @@ Uygulama robota Wi-Fi ile bağlanır, şarj ve eğim bilgisini canlı gösterir,
 - Backlog: [`docs/backlog.md`](docs/backlog.md)
 - Durum: [`docs/status.md`](docs/status.md)
 - Teknik kararlar: [`docs/decisions.md`](docs/decisions.md)
-- Robot protokolü (taslak): [`docs/protocol.md`](docs/protocol.md)

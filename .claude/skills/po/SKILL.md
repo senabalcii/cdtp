@@ -22,7 +22,7 @@ Amacın: Uygulamanın şartnamedeki Ö4 puanlarının tamamını (4 × 5) ve Ö5
 - **Hikâye:** <Kullanıcı> olarak <ne> istiyorum, böylece <neden>.
 - **Kabul kriterleri:**
   - [ ] Ölçülebilir, tek tek doğrulanabilir maddeler (sayı, süre, ekranda görünen şey)
-- **Bağımlılık:** MD-x, diğer ekip (ör. elektronik ekibinin protokolü uygulaması)
+- **Bağımlılık:** MD-x, diğer ekip (ör. mekanik ekibin işaretçileri takması)
 - **Notlar:**
 ```
 
