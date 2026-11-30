@@ -80,9 +80,6 @@ Etkinlikten başlatırken gerekmez; ayarlar ayrı görevde açılır, bazı ciha
 `_recording = false` yapıp `stopVideoRecording` çağırmadan `dispose` ediyor; dosya yarım kalabilir. Önce `try { await controller.stopVideoRecording(); }` denenmeli.
 
 ## Developer yanıtı
-_(Developer doldurur.)_
-
-## Developer yanıtı
 - **Z1 giderildi:**
   - Kayıt test sırasında kesilirse (`isRecording` düşer, eklenti hatası) `CameraTestRecorder` bunu `RecorderFailures.onFailure` ile oturuma bildirir; S4'te "Video kaydı kesildi" şeridi çıkar.
   - `stop` kesilen kayıtta hata verir.
@@ -105,3 +102,46 @@ _(Developer doldurur.)_
 - **Ertelenenler:**
   - Ö4 (arka plandaki duraklama aralıkları) MD-11'de kayda yazılacak.
   - Ö6 (kareleri UI dışında işleme) MD-8'de arka plan isolate'i ile yapılacak.
+
+## Yeniden inceleme (`67b9d91`)
+
+- **İncelenen:** `8871d09..67b9d91` (Developer düzeltmeleri: `1ff495e`, `288281d`, `67b9d91`), yerel kod dahil; Tester yeniden kontrol testleri `app/test/acceptance/md6_recheck_test.dart` (21 test).
+- **Z1 giderildi.**
+  - `CameraTestRecorder` artık kameranın `isRecording` düşüşünü dinliyor (`_onCamera`) ve `RecorderFailures.onFailure` ile oturuma bildiriyor. S4'te "Video kaydı kesildi" şeridi ve "KAYIT YOK" çıkıyor, sayaç sürüyor.
+  - `stop` kesilen kayıtta hata veriyor. Oturum ilk sorunu koruyor (`_fail` ikinci hatayı yazmıyor).
+  - S2 `lastStop`'u bekleyip kapatılabilir `videoWarning` kartını gösteriyor. Kart bir sonraki testte temizleniyor.
+  - Test bittikten sonraki kesilme bildirilmiyor (doğru).
+  - Tester doğruladı: kaydetme hatası, kesilme, başlamama, sonraki iyi test, ham hata metni yok.
+- **Z2 giderildi.**
+  - Kamera yalnız `hidden`/`paused`'da bırakılıyor ve yalnız gerçek arka plan ya da "Ayarları aç" sonrası `resumed`'da açılıyor. Android izin penceresi (yalnız `inactive → resumed`) artık kamerayı yeniden açmıyor.
+  - Reddedilmiş durumda gerçek bir arka plan dönüşünde bir kez daha soruluyor; bu beklenen davranış, döngü değil.
+  - iOS'ta sistem uyarısı (yalnız `inactive`) kamerayı bırakmıyor; AVFoundation oturumu kendisi kesip sürdürüyor. Sorun yok.
+  - Tester doğruladı: pencere kapanışı döngü yapmıyor, arka planda kayıt sürüyor ve yeniden açılmıyor, kayıt yokken bırakılıp geri açılıyor, depolama her dönüşte yeniden ölçülüyor.
+- **Öneri düzeltmeleri, gerileme yok:**
+  - Ö1: nesil sayacı; `close` sonrası biten `open` denetleyiciyi bırakıyor, durum `idle` kalıyor.
+  - Ö2: `StateError` dışındaki hatalar "beklenmeyen kamera hatası" olarak gösteriliyor.
+  - Ö3: 720p altı için S2'de uyarı var; Başlat engellenmiyor. 720p'nin tam sınırında uyarı çıkmıyor, iki yönde de.
+  - Ö5: "KAYIT" / "KAYIT YOK" kameradan dinleniyor.
+  - Ö7: kart `liveRegion`.
+  - Ö10: süre `SpecConfig`'ten türetiliyor (6 dk, 640 MB değişmedi).
+  - Ö11: kayıt başlarken kapanırsa `startRecording` hata veriyor.
+  - Ö12: `close` önce `stopVideoRecording` deniyor.
+  - Reddedilmiş kartta ikinci "Tekrar dene" var. Açılamadı kartında tek düğme var.
+  - 320×568, 2,0× yazı, açık + koyu: iki düğmeli kart `Wrap` ile sığıyor, video uyarı kartı ve düşük çözünürlük notu taşmıyor, kapatma düğmesinin hit alanı ≥ 48 dp. "KAYIT YOK" uzun görev başlığıyla taşmıyor.
+- **Yerel kod:**
+  - `AppDelegate.swift:16-40`: `do { … }` (catch'siz) Swift'te yalnız bir kapsam bloğudur; geçerli ve derlenir. `engineBridge.applicationRegistrar.messenger()` Flutter UIScene belgesindeki yolla aynı. Kanal nesnesi yerel değişken, ama işleyici messenger'a kayıtlı kalıyor (belge örneğiyle aynı). `do` gereksiz, istenirse kaldırılabilir.
+  - `MainActivity.kt:23-27`: bayrak kaldırıldı, `Intent(...)` ifadesi doğru kapanıyor; etkinlik içinden `startActivity` yeterli.
+- **Yeni öneriler (birleşmeyi engellemez):**
+  - **Ö13 — Android'de kayıt ortasında kesilme eklentiden gelmiyor** (`plugin_camera_service.dart:106-115`).
+    - `camera_android_camerax` beklenmeyen `VideoRecordEventFinalize`'ı (örn. depolama doldu) yalnız kendi kuyruğuna koyuyor. `CameraController.value.isRecordingVideo` yalnız `stopVideoRecording`'de `false` oluyor; `errorDescription` ise yalnız **ilk** `onCameraError`'dan doluyor.
+    - Yani `_onController` Android'de bu durumu göremez. `stop` kısalmış dosyanın yolunu döndürür ve test "videolu" görünür.
+    - Ön koşul olarak depolama kapısı bunu seyrekleştiriyor. Bu, Z1'de önerdiğim (b) yolunun eklenti sınırı.
+    - Öneri: MD-11'de dosya süresi (ya da boyutu) test süresiyle karşılaştırılsın, fark > 2 s ise kayıt "kesik" işaretlensin. Manuel plan adım 12 bunu yakalar.
+  - **Ö14 — Kesilme algılandıktan sonra denetleyici "kayıtta" kalıyor** (`plugin_camera_service.dart:106-115`, `camera_test_recorder.dart:89-91`).
+    - Kesilme algılanınca `_recording = false` yapılıyor ama `stopVideoRecording` çağrılmıyor. `stop` da kesilmede `camera.stopRecording`'i atlıyor.
+    - `CameraController.value.isRecordingVideo` `true` kaldığı için aynı S2 ziyaretindeki sonraki testler "Video kaydı başlamadı" ile başlar ("A video recording is already started"). Bu görünür bir durum, sessiz değil; arka plana gidip gelince ya da S2'den çıkınca düzelir.
+    - Ayrıca `hasError` yapışkan: daha önceki bir kamera hatası, kayıt sırasında gelen bir dönüş/yön bildiriminde yanlış "kesildi" uyarısına yol açar. Bu durumda `stop` sağlam videoyu da kapatmaz.
+    - Öneri: `_onController` kesilmeyi algılayınca `unawaited(c.stopVideoRecording().catchError(...))` ile denetleyiciyi sıfırlasın. Hata karşılaştırması kayıt başındaki `errorDescription`'a göre yapılsın (yalnız **yeni** hata).
+  - **Ö15 — Belge:** inceleme dosyasında boş "Developer yanıtı" başlığı yinelenmişti; Tester kaldırdı.
+- **Ertelenenler kabul:** Ö4 (MD-11), Ö6 (MD-8).
+- **Karar: Onaylandı (zorunlu bulgu yok).** Madde `Testte`. Ö13/Ö14 MD-11 öncesi ele alınmalı. Birleştirme, gerçek telefonda manuel planın (`docs/test-plans/MD-6-manual.md`, özellikle adım 2–3, 6–8, 10, 12) Sena tarafından uygulanmasını bekliyor.

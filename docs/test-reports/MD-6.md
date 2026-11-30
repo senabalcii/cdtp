@@ -32,3 +32,18 @@
 ## Manuel test
 
 `docs/test-plans/MD-6-manual.md` — 14 adım, Android ve iPhone ayrı sütun: izin ver/reddet/ayarlardan ver, canlı önizleme, **720p** ve **fps** (`ffprobe`), **başlatma gecikmesi** (videonun ilk karesindeki kronometre), **arka plan/ön plan** (kayıt sürerken ve yokken), **6 dk 10 s** kesintisiz kayıt, **düşük depolama** (< 640 MB) ve kayıt sırasında dolan depolama, kamerayı başka uygulamanın alması, büyük yazı ve ekran okuyucu.
+
+## Yeniden kontrol (`11e7e2f`)
+
+- **Kod:** Developer düzeltmeleri `67b9d91`. Önceden atlanan 3 test (Z1 ×2, Z2) artık `skip`'siz geçiyor.
+- **Eklenen:** `md6_recheck_test.dart` (21 test).
+  - Z2: yalnız `inactive` kamerayı bırakmıyor; reddedilmişken gerçek arka plandan sonra bir kez soruluyor, pencere kapanışı döngü yapmıyor; kayıt sürerken arka plan.
+  - Reddedilmiş kartta "Tekrar dene" (≥ 48 dp; hâlâ ret → kart kalıyor; izin verilmiş → kart kalkıyor, Başlat etkin).
+  - Z1: kesilmede S4 şeridi + "KAYIT YOK" + sayaç sürüyor; S2 uyarı kartı ilk hatayı koruyor ve "Kapat" ile kalkıyor; kaydetme hatası kartı; başarısız başlangıçtan sonraki iyi test uyarısız; ham istisna metni yok; bitişten sonraki kesilme bildirilmiyor.
+  - Ö3: 480p'de uyarı (Başlat engellenmiyor), 1280×720 ve 720×1280'de uyarı yok, ret kartı varken uyarı yok.
+  - Ö10: 6 dk = 300 + 5 + 55 s, 640 MB.
+  - 320×568, 2,0× yazı, açık/koyu: iki düğmeli kart, video uyarı kartı, düşük çözünürlük notu, "KAYIT YOK" satırı taşmıyor.
+  - Kamera kartı `liveRegion`.
+- **İlk koşu** (`70325da`) 3 test kaldı. İkisi kurulum hatasıydı: ikinci testten önce telemetri gönderilmediği için bağlantı "Koptu"ya düşmüştü. Üçüncüsünde ölçüm yanlıştı: `Tooltip`'in 40 dp ikon boyutuna bakılmıştı, `IconButton` hit alanı ise 48 dp. Hiçbiri ürün hatası değil.
+- **CI `11e7e2f`:** `flutter analyze` → "No issues found!", `flutter test` → **+441: All tests passed!** (atlanan yok). MD-6 Tester testleri **60/60 geçti**.
+- **Karar:** Otomatik test edilebilen kriterlerin hepsi geçti; madde `Testte`. Ö13 (Android'de kesilme sinyali yok) ve Ö14 (kesilme sonrası denetleyici durumu) CI'da sahte kamerayla görülemez; manuel plan adım 12 ve MD-11'de ele alınacak. **Birleştirilmedi:** manuel test (Android + iPhone) bekliyor.

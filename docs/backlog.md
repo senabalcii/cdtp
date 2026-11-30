@@ -12,7 +12,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-3 | Robota bağlanma ve bağlantı takibi | P0 | Ö4-1, 5.2 | Bitti |
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Bitti |
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Bitti |
-| MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Geliştiriliyor |
+| MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Testte |
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Tasarlandı |
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Tasarlandı |
@@ -96,7 +96,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-3, MD-4, MD-6
 
 ### MD-6 Kamera kaydı ve kare akışı
-- **Durum:** Geliştiriliyor (inceleme Z1, Z2: `docs/reviews/MD-6.md`)
+- **Durum:** Testte (inceleme onaylı; manuel test bekliyor: `docs/test-plans/MD-6-manual.md`)
 - **Öncelik:** P0
 - **Şartname:** Ö4-2, Ö4-4 (video kaydı)
 - **Hikâye:** Test yapan kullanıcı olarak test boyunca videonun kaydedilmesini ve aynı anda görüntünün analiz edilmesini istiyorum, böylece hem kanıt hem ölçüm elde edileyim.
