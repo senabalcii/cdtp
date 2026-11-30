@@ -72,7 +72,7 @@ void main() {
         final Finder card = find.byKey(Key('taskCard-${kind.name}'));
         await tester.ensureVisible(card);
         await tester.pump();
-        if (containsSemantics(isSelected: true)
+        if (isSemantics(isSelected: true)
             .matches(tester.getSemantics(card), <dynamic, dynamic>{})) {
           selected++;
         }

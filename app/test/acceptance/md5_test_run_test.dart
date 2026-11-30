@@ -5,6 +5,7 @@
 import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/features/test_run/live_test_screen.dart';
 import 'package:cdtp_app/features/test_run/test_session_controller.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
