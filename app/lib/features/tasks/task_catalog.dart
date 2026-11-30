@@ -1,3 +1,4 @@
+import '../../core/camera_config.dart';
 import '../../core/format.dart';
 import '../../core/spec_config.dart';
 import '../../domain/task/test_task.dart';
@@ -89,6 +90,10 @@ String directionLabel(ExpectedDirection d) => switch (d) {
 String startBlockText(StartBlock block) => switch (block) {
       StartBlock.notConnected => 'Robot bağlı değil',
       StartBlock.noTask => 'Görev seçin',
+      StartBlock.cameraDenied => 'Kamera izni yok',
+      StartBlock.cameraNotReady => 'Kamera hazır değil',
+      StartBlock.lowStorage => 'Depolama yetersiz: en az '
+          '${(CameraConfig.minFreeBytes / 1000000).round()} MB boş alan gerekli',
       StartBlock.calibrationRequired => 'Kalibrasyon gerekli',
       StartBlock.stationRequired => 'Kalibrasyonda istasyon noktası gerekli',
       StartBlock.noDirection => 'Beklenen yönü seçin',

@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Robot link over Wi-Fi (MD-3); needed in release builds too. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Test video and marker tracking (MD-6). No audio is recorded. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="true"/>
     <application
         android:label="cdtp_app"
         android:name="${applicationName}"

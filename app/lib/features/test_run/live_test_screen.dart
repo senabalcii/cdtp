@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/camera/camera_service.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
 import '../connection/robot_link_controller.dart';
@@ -23,6 +24,7 @@ class LiveTestScreen extends StatefulWidget {
     required this.session,
     required this.link,
     this.screenAwake = const WakelockScreenAwake(),
+    this.camera,
   });
 
   final TestSessionController session;
@@ -30,6 +32,9 @@ class LiveTestScreen extends StatefulWidget {
 
   /// Keeps the screen on from opening until closing S4.
   final ScreenAwake screenAwake;
+
+  /// Source of the live preview (MD-6); a placeholder when null.
+  final CameraService? camera;
 
   @override
   State<LiveTestScreen> createState() => _LiveTestScreenState();
@@ -49,6 +54,34 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
   void dispose() {
     widget.screenAwake.disable();
     super.dispose();
+  }
+
+  Widget _preview(StatusColors colors) {
+    final CameraService? cam = widget.camera;
+    final Widget placeholder = Text(
+      'Kamera önizlemesi yok',
+      style: TextStyle(color: colors.muted),
+    );
+    if (cam == null) {
+      return placeholder;
+    }
+    return ListenableBuilder(
+      listenable: cam,
+      builder: (BuildContext context, Widget? _) {
+        final Widget? preview = cam.buildPreview();
+        return preview == null
+            ? placeholder
+            : FittedBox(
+                key: const Key('livePreview'),
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: cam.videoSize?.height ?? 720,
+                  height: cam.videoSize?.width ?? 1280,
+                  child: preview,
+                ),
+              );
+      },
+    );
   }
 
   void _finish(BuildContext context) {
@@ -133,18 +166,46 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                               )
                             : const SizedBox.shrink(),
                   ),
+                  ListenableBuilder(
+                    listenable: session,
+                    builder: (BuildContext context, Widget? _) {
+                      final String? error = session.recordingError;
+                      if (error == null) {
+                        return const SizedBox.shrink();
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Container(
+                            key: const Key('recordingErrorBanner'),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: colors.warning,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '$error. Test sürüyor; rapor videosuz olacak.',
+                              style: const TextStyle(
+                                color: Color(0xFF14171A),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 12),
-                  Container(
-                    key: const Key('cameraPreview'),
-                    height: 236,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      'Kamera önizlemesi',
-                      style: TextStyle(color: colors.muted),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      key: const Key('cameraPreview'),
+                      height: 236,
+                      alignment: Alignment.center,
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      child: _preview(colors),
                     ),
                   ),
                   const SizedBox(height: 16),

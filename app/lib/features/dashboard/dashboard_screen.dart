@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/camera_config.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/camera/camera_service.dart';
+import '../../data/device/device_services.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
 import '../connection/connection_screen.dart';
@@ -9,17 +14,20 @@ import '../connection/robot_link_controller.dart';
 import '../tasks/task_catalog.dart';
 import '../tasks/task_criteria_screen.dart';
 import '../tasks/test_setup_controller.dart';
+import '../test_run/camera_test_recorder.dart';
 import '../test_run/live_test_screen.dart';
 import '../test_run/screen_awake.dart';
 import '../test_run/test_recorder.dart';
 import '../test_run/test_session_controller.dart';
+import 'camera_notice.dart';
 import 'live_panel_state.dart';
 import 'live_status_card.dart';
 import 'task_selection.dart';
 
 /// S2 Ana Panel / Görev Seçimi (docs/design/screens/s2-dashboard.md).
 /// MD-4: link badge and live battery / tilt card. MD-5: calibration row,
-/// task cards, expected direction and "Testi Başlat" → S4.
+/// task cards, expected direction and "Testi Başlat" → S4. MD-6: camera
+/// opened here (permission, storage check), video recorded during S4.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
@@ -27,6 +35,8 @@ class DashboardScreen extends StatefulWidget {
     this.setup,
     this.recorder = const NoTestRecorder(),
     this.screenAwake = const WakelockScreenAwake(),
+    this.camera,
+    this.device = const ChannelDeviceServices(),
   });
 
   final RobotLinkController controller;
@@ -40,17 +50,29 @@ class DashboardScreen extends StatefulWidget {
   /// Keeps the screen on during S4.
   final ScreenAwake screenAwake;
 
+  /// Camera for the test video and the analysis frames. The app always
+  /// passes one; when null (flow tests only) no camera is required and
+  /// [recorder] is used.
+  final CameraService? camera;
+
+  /// Free storage and app settings.
+  final DeviceServices device;
+
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> {
+class _DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
   RobotLinkController get controller => widget.controller;
+  CameraService? get camera => widget.camera;
 
   late final TestSetupController _setup =
       widget.setup ?? TestSetupController();
+  late final CameraTestRecorder? _cameraRecorder =
+      camera == null ? null : CameraTestRecorder(camera!);
   late final TestSessionController _session = TestSessionController(
-    recorder: widget.recorder,
+    recorder: _cameraRecorder ?? widget.recorder,
     now: () => controller.now,
   );
 
@@ -58,7 +80,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Listenable.merge(<Listenable>[controller, _setup]);
 
   @override
+  void initState() {
+    super.initState();
+    final CameraService? cam = camera;
+    if (cam != null) {
+      WidgetsBinding.instance.addObserver(this);
+      cam.addListener(_syncCamera);
+      _syncCamera();
+      unawaited(cam.open());
+      unawaited(_checkStorage());
+    }
+  }
+
+  void _syncCamera() {
+    final CameraService? cam = camera;
+    if (cam == null) {
+      return;
+    }
+    _setup.setCamera(switch (cam.status) {
+      CameraStatus.ready => CameraCheck.ok,
+      CameraStatus.denied => CameraCheck.denied,
+      _ => CameraCheck.notReady,
+    });
+  }
+
+  Future<void> _checkStorage() async {
+    final int? free = await widget.device.freeBytes();
+    if (mounted) {
+      // Unknown free space does not block: the recording itself reports
+      // a failure (S4 banner).
+      _setup.setStorageOk(free == null || free >= CameraConfig.minFreeBytes);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final CameraService? cam = camera;
+    if (cam == null) {
+      return;
+    }
+    if (state == AppLifecycleState.resumed) {
+      unawaited(cam.open());
+      unawaited(_checkStorage());
+    } else if ((state == AppLifecycleState.inactive ||
+            state == AppLifecycleState.paused) &&
+        !cam.isRecording) {
+      // Android requires releasing the camera in the background. A running
+      // recording is left alone; if the system stops it, S4 reports it.
+      unawaited(cam.close());
+    }
+  }
+
+  @override
   void dispose() {
+    final CameraService? cam = camera;
+    if (cam != null) {
+      WidgetsBinding.instance.removeObserver(this);
+      cam.removeListener(_syncCamera);
+      unawaited(cam.close());
+    }
+    _cameraRecorder?.dispose();
     _session.dispose();
     if (widget.setup == null) {
       _setup.dispose();
@@ -84,11 +165,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           session: _session,
           link: controller,
           screenAwake: widget.screenAwake,
+          camera: camera,
         ),
       ),
     );
     if (!mounted || done == null) {
       return;
+    }
+    if (camera != null) {
+      unawaited(_checkStorage());
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       key: const Key('testFinishedSnack'),
@@ -175,6 +260,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 16),
                       LiveStatusCard(state: live),
+                      if (camera != null)
+                        CameraNotice(
+                          camera: camera!,
+                          onOpenSettings: widget.device.openAppSettings,
+                        ),
                       const SizedBox(height: 16),
                       CalibrationRow(
                         calibration: _setup.calibration,

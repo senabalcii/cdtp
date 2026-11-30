@@ -87,6 +87,40 @@ void main() {
       }
     });
 
+    test('camera and storage come after the task, before calibration', () {
+      StartBlock? b(CameraCheck c, bool storage) => startBlockFor(
+            linkUsable: true,
+            task: TaskKind.guidance,
+            direction: null,
+            calibration: CalibrationStatus.none,
+            camera: c,
+            storageOk: storage,
+          );
+      expect(b(CameraCheck.denied, false), StartBlock.cameraDenied);
+      expect(b(CameraCheck.notReady, false), StartBlock.cameraNotReady);
+      expect(b(CameraCheck.ok, false), StartBlock.lowStorage);
+      expect(b(CameraCheck.ok, true), StartBlock.calibrationRequired);
+      expect(
+          startBlockFor(
+            linkUsable: true,
+            task: null,
+            direction: null,
+            calibration: CalibrationStatus.none,
+            camera: CameraCheck.denied,
+          ),
+          StartBlock.noTask);
+      // Static balance is recorded too, so it also needs the camera.
+      expect(
+          startBlockFor(
+            linkUsable: true,
+            task: TaskKind.staticBalance,
+            direction: null,
+            calibration: CalibrationStatus.none,
+            camera: CameraCheck.notReady,
+          ),
+          StartBlock.cameraNotReady);
+    });
+
     test('direction is ignored for other tasks', () {
       expect(block(task: TaskKind.staticBalance), isNull);
     });

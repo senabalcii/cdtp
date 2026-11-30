@@ -12,6 +12,29 @@ class TestSetupController extends ChangeNotifier {
   TaskKind? _task;
   ExpectedDirection? _direction;
   CalibrationStatus _calibration;
+  CameraCheck _camera = CameraCheck.ok;
+  bool _storageOk = true;
+
+  /// Camera readiness (MD-6). Stays [CameraCheck.ok] when the screen runs
+  /// without a camera (tests of the flow only).
+  CameraCheck get camera => _camera;
+
+  /// Whether there is room for the longest recording (MD-6).
+  bool get storageOk => _storageOk;
+
+  void setCamera(CameraCheck camera) {
+    if (camera != _camera) {
+      _camera = camera;
+      notifyListeners();
+    }
+  }
+
+  void setStorageOk(bool ok) {
+    if (ok != _storageOk) {
+      _storageOk = ok;
+      notifyListeners();
+    }
+  }
 
   TaskKind? get task => _task;
   ExpectedDirection? get direction => _direction;
@@ -47,6 +70,8 @@ class TestSetupController extends ChangeNotifier {
         task: task ?? _task,
         direction: _direction,
         calibration: _calibration,
+        camera: _camera,
+        storageOk: _storageOk,
       );
 }
 

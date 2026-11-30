@@ -24,6 +24,12 @@ class TestSessionController extends ChangeNotifier {
   bool _disposed = false;
 
   TestRun? _run;
+  String? _recordingError;
+
+  /// Set when the video could not be started or saved; S4 shows it.
+  /// The test itself keeps running (the decision does not depend on it,
+  /// the record will say the video is missing).
+  String? get recordingError => _recordingError;
 
   /// The current test, or the last finished one.
   TestRun? get run => _run;
@@ -52,7 +58,10 @@ class TestSessionController extends ChangeNotifier {
       calibrated: calibration.isCalibrated,
     );
     _run = run;
-    unawaited(_recorder.start(run).catchError((Object _) {}));
+    _recordingError = null;
+    unawaited(_recorder.start(run).catchError((Object e) {
+      _fail('Video kaydı başlamadı', e, run);
+    }));
     _ticker?.cancel();
     _ticker = Timer.periodic(tick, (_) => _notify());
     _notify();
@@ -70,9 +79,21 @@ class TestSessionController extends ChangeNotifier {
     _run = done;
     _ticker?.cancel();
     _ticker = null;
-    unawaited(_recorder.stop(done).catchError((Object _) {}));
+    unawaited(_recorder.stop(done).catchError((Object e) {
+      _fail('Video kaydı kaydedilemedi', e, done);
+    }));
     _notify();
     return done;
+  }
+
+  void _fail(String what, Object error, TestRun run) {
+    if (!identical(_run, run) && _run?.startedAt != run.startedAt) {
+      return; // A newer test is running.
+    }
+    final String detail =
+        error is StateError ? error.message : error.toString();
+    _recordingError = '$what: $detail';
+    _notify();
   }
 
   void _notify() {

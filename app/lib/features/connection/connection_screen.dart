@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/camera/camera_service.dart';
 import '../../domain/link/link_monitor.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../settings/connection_settings_screen.dart';
@@ -10,9 +11,12 @@ import 'robot_link_controller.dart';
 /// S1 Bağlantı (docs/design/screens/s1-connection.md, MD-3, MD-17).
 /// The endpoint is entered on the connection settings screen.
 class ConnectionScreen extends StatefulWidget {
-  const ConnectionScreen({super.key, required this.controller});
+  const ConnectionScreen({super.key, required this.controller, this.camera});
 
   final RobotLinkController controller;
+
+  /// Passed on to S2 (MD-6).
+  final CameraService? camera;
 
   @override
   State<ConnectionScreen> createState() => _ConnectionScreenState();
@@ -23,7 +27,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
 
   void _openDashboard() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (BuildContext context) => DashboardScreen(controller: _link),
+      builder: (BuildContext context) => DashboardScreen(controller: _link, camera: widget.camera),
     ));
   }
 

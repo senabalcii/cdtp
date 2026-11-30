@@ -46,10 +46,16 @@ class CalibrationStatus {
   bool get isCalibrated => calibratedAt != null;
 }
 
+/// Camera state as far as starting a test is concerned (MD-6).
+enum CameraCheck { ok, notReady, denied }
+
 /// Why "Testi Başlat" is disabled, in the order the reasons are checked.
 enum StartBlock {
   notConnected,
   noTask,
+  cameraDenied,
+  cameraNotReady,
+  lowStorage,
   calibrationRequired,
   stationRequired,
   noDirection,
@@ -63,12 +69,26 @@ StartBlock? startBlockFor({
   required TaskKind? task,
   required ExpectedDirection? direction,
   required CalibrationStatus calibration,
+  CameraCheck camera = CameraCheck.ok,
+  bool storageOk = true,
 }) {
   if (!linkUsable) {
     return StartBlock.notConnected;
   }
   if (task == null) {
     return StartBlock.noTask;
+  }
+  // Every task is recorded (O3), so the camera is needed for all of them.
+  switch (camera) {
+    case CameraCheck.denied:
+      return StartBlock.cameraDenied;
+    case CameraCheck.notReady:
+      return StartBlock.cameraNotReady;
+    case CameraCheck.ok:
+      break;
+  }
+  if (!storageOk) {
+    return StartBlock.lowStorage;
   }
   if (task.needsCalibration && !calibration.isCalibrated) {
     return StartBlock.calibrationRequired;
