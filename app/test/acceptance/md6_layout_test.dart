@@ -59,7 +59,9 @@ void main() {
             textScale: 2.0);
         expect(tester.takeException(), isNull);
         final Finder card = find.byKey(const Key('cameraNotice'));
-        await tester.ensureVisible(card);
+        // Below the fold at x2.0: the lazy ListView builds it on scroll.
+        await tester.scrollUntilVisible(card, 80,
+            scrollable: find.byType(Scrollable).first);
         await tester.pump();
         expect(tester.takeException(), isNull);
         final Finder action = find.byKey(const Key('cameraNoticeAction'));

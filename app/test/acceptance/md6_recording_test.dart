@@ -313,6 +313,8 @@ void main() {
       await h.pressStart();
       h.device.free = 100 * 1000 * 1000;
       await h.holdFinish();
+      h.send();
+      await h.deliver();
       expect(h.startEnabled, isFalse, reason: 'checked after the test');
       expect(h.reason, startsWith('Depolama yetersiz'));
       h.device.free = 5 * 1000 * 1000 * 1000;
