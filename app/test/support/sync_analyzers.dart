@@ -7,6 +7,9 @@ import 'package:cdtp_app/features/test_run/tracking_controller.dart';
 /// Synchronous analysis on the test isolate.
 class SyncAnalyzers {
   int created = 0;
+
+  /// Set to false to simulate a dead worker.
+  bool alive = true;
   int closed = 0;
 
   Future<AnalyzerHandle> create(int w, int h, MarkerSizes sizes) async {
@@ -21,6 +24,7 @@ class SyncAnalyzers {
       close: () async {
         closed++;
       },
+      isAlive: () => alive,
     );
   }
 }

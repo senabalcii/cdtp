@@ -229,3 +229,15 @@
 - Z1–Z7 düzeldi.
 - Yeni iki zorunlu bulgu var (Z8, Z9). İkisi de küçük ve yerel değişikliklerle çözülür.
 - Madde `Geliştiriliyor`'da kalıyor. Düzeltmeden sonra `md8_recheck_test.dart`'taki 3 atlanan test açılmalı.
+
+## Developer yanıtı (2)
+- **Z8:** Başlangıç penceresi yeniden işlenirken sıçrama süzgeci (0, 0)'dan başlıyor; başlangıç zaten medyan olduğundan ilk bozuk kare tek başına kabul edilmiyor.
+- **Z9:**
+  - İşaretçi ilk kez görülmeden önceki kareler hemen görünmez örnek olarak yazılıyor.
+  - `finish()` tampondaki kareleri de işliyor (0,2 s dolmamış olsa bile).
+- **Ö3:**
+  - `AnalyzerHandle.isAlive` eklendi.
+  - Ölen işçi yeniden başlatılıyor. 3 denemeden sonra S4'te "Görüntü analizi yapılamıyor" gösteriliyor; yeni bir test sayacı sıfırlıyor.
+- **Ö18:** İşçinin hazır olması için 5 s zaman aşımı var; aşılırsa bir sonraki karede yeniden deneniyor.
+- **Ertelenenler:**
+  - Ö15 (kare aralığına göre sıçrama sınırı) ve Ö16, Ö17 telefon ölçümünden sonra ele alınacak. Yeni testlerde sonuçlar doğru çıkıyor, yalnız gecikme var.

@@ -113,4 +113,25 @@ void main() {
     expect(s.closed, 1);
     c.dispose();
   });
+
+  test('a dead worker is restarted; after a few tries S4 is told', () async {
+    final SyncAnalyzers s = SyncAnalyzers();
+    final TrackingController c = TrackingController(analyzerFactory: s.create);
+    c.begin();
+    c.onFrame(f(withRobot), Duration.zero);
+    await flush();
+    c.onFrame(f(withRobot), const Duration(milliseconds: 66));
+    await flush();
+    expect(c.framesAnalysed, 1);
+    s.alive = false;
+    for (int i = 2; i < 20; i++) {
+      c.onFrame(f(withRobot), Duration(milliseconds: 66 * i));
+      await flush();
+    }
+    expect(s.created, TrackingController.maxRestarts + 2);
+    expect(c.analysisUnavailable, isTrue);
+    c.begin();
+    expect(c.analysisUnavailable, isFalse);
+    c.dispose();
+  });
 }

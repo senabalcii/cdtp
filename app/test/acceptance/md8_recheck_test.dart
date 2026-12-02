@@ -120,7 +120,7 @@ void main() {
       expect(eventsOf(t, TrackEventKind.moveStarted), isEmpty);
       expect(t.samples.last.position!.x.abs(), lessThan(0.01));
       expect(t.isStillAt(ms(29 * 66)), isTrue);
-    }, skip: true); // MD-8 Z8
+    });
 
     test('every frame of the start window becomes a time-stamped sample, '
         'in the final floor frame', () {
@@ -148,7 +148,7 @@ void main() {
       t.finish(ms(30 * 66));
       expect(t.samples, hasLength(30));
       expect(t.samples.last.robotVisible, isTrue);
-    }, skip: true); // MD-8 Z9
+    });
 
     test('a marker never seen still leaves time-stamped (invisible) samples',
         () {
@@ -160,7 +160,7 @@ void main() {
       expect(eventsOf(t, TrackEventKind.markerLost).single.t, Duration.zero);
       expect(eventsOf(t, TrackEventKind.trackingEnded), hasLength(1));
       expect(t.samples, hasLength(30));
-    }, skip: true); // MD-8 Z9
+    });
   });
 
   group('T12 at the end of tracking (Z3 fix)', () {

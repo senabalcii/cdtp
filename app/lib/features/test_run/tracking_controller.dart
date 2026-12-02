@@ -15,7 +15,11 @@ import '../../domain/vision/motion_tracker.dart';
 typedef FrameAnalyzeFn = Future<FrameObservation?>? Function(GrayImage img);
 
 /// A running analysis and how to stop it.
-typedef AnalyzerHandle = ({FrameAnalyzeFn analyze, Future<void> Function() close});
+typedef AnalyzerHandle = ({
+  FrameAnalyzeFn analyze,
+  Future<void> Function() close,
+  bool Function() isAlive,
+});
 
 /// Creates the analysis for frames of a given size.
 typedef AnalyzerFactory = Future<AnalyzerHandle> Function(
@@ -56,6 +60,10 @@ class TrackingController extends ChangeNotifier {
   /// Robot marker out of view for longer than [SpecConfig.markerLostAfter]
   /// (also when it was never seen after that long into the test).
   Duration? _unreadableSince;
+  int _restarts = 0;
+
+  /// Worker restarts after which the analysis is reported unavailable.
+  static const int maxRestarts = 3;
 
   /// Frames cannot be analysed (unknown pixel format) for more than
   /// [SpecConfig.markerLostAfter]: S4 says so instead of "marker not seen"
@@ -63,8 +71,8 @@ class TrackingController extends ChangeNotifier {
   bool get analysisUnavailable {
     final Duration? since = _unreadableSince;
     return _active &&
-        since != null &&
-        _latest - since > SpecConfig.markerLostAfter;
+        (_restarts > maxRestarts ||
+            (since != null && _latest - since > SpecConfig.markerLostAfter));
   }
 
   bool get markerLost =>
@@ -89,6 +97,7 @@ class TrackingController extends ChangeNotifier {
     _latest = Duration.zero;
     _framesAnalysed = 0;
     _unreadableSince = null;
+    _restarts = 0;
     _active = true;
     _notify();
   }
@@ -119,7 +128,19 @@ class TrackingController extends ChangeNotifier {
     _unreadableSince = null;
     final AnalyzerHandle? handle = _handle;
     if (handle == null || _size != (img.width, img.height)) {
-      _startAnalyzer(img.width, img.height);
+      if (_restarts <= maxRestarts) {
+        _startAnalyzer(img.width, img.height);
+      }
+      _notifyIfLostChanged();
+      return;
+    }
+    if (!handle.isAlive()) {
+      // The worker died (review MD-8 Ö3): start a new one, give up after
+      // a few tries and say so on S4.
+      _handle = null;
+      _size = null;
+      _restarts++;
+      _notifyIfLostChanged();
       return;
     }
     final Future<FrameObservation?>? result = handle.analyze(img);
@@ -204,6 +225,10 @@ class TrackingController extends ChangeNotifier {
       ),
       sizes: sizes,
     );
-    return (analyze: worker.analyze, close: worker.close);
+    return (
+      analyze: worker.analyze,
+      close: worker.close,
+      isAlive: () => !worker.isClosed,
+    );
   }
 }
