@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: apk-${{ github.ref }}
@@ -42,3 +42,17 @@ jobs:
           name: cdtp-apk
           path: cdtp-*.apk
           retention-days: 14
+      # On release/ branches the APK is also attached to a pre-release in
+      # this (private) repository, so it can be downloaded straight to the
+      # phone from the Releases page.
+      - name: Attach APK to a pre-release
+        if: startsWith(github.ref, 'refs/heads/release/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          tag="deneme-${{ github.run_number }}"
+          cp cdtp-${{ github.sha }}.apk cdtp-deneme.apk
+          gh release create "$tag" cdtp-deneme.apk --prerelease \
+            --target "${{ github.sha }}" --title "Deneme sürümü ${{ github.run_number }}" \
+            --notes "Telefona kurulabilir Android sürümü (debug). Dal: ${{ github.ref_name }}, commit ${{ github.sha }}."
