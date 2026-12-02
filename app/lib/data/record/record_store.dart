@@ -33,8 +33,10 @@ class StoredRecord {
 
 /// Where finished tests are sealed (MD-11); tests use a memory sink.
 abstract interface class RecordSink {
-  @override
   Future<StoredRecord> seal(Map<String, Object?> content, {String? videoPath});
+
+  /// All records, checked (S7, MD-12).
+  Future<List<StoredRecord>> readAll();
 }
 
 /// Append-only store of sealed test records (ADR-004, MD-11).
@@ -50,7 +52,7 @@ class RecordStore implements RecordSink {
   /// Directory of the app's files; the store uses `<root>/records`.
   final Future<Directory> Function() _root;
 
-  static const String genesis = '0' * 64;
+  static final String genesis = '0' * 64;
 
   Future<Directory> _dir() async {
     final Directory d = Directory('${(await _root()).path}/records');
@@ -65,6 +67,7 @@ class RecordStore implements RecordSink {
   /// Seals [content] (and the video at [videoPath], if any) as the next
   /// record. Returns the stored record. Throws when the files cannot be
   /// written (the caller reports "kayıt üretilemedi", O3).
+  @override
   Future<StoredRecord> seal(
     Map<String, Object?> content, {
     String? videoPath,
@@ -107,6 +110,7 @@ class RecordStore implements RecordSink {
 
   /// All records in order, each checked: its own hash, its video's hash
   /// and the link to the previous record.
+  @override
   Future<List<StoredRecord>> readAll() async {
     final Directory dir = await _dir();
     final List<File> files = <File>[

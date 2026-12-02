@@ -11,6 +11,7 @@ import '../../data/camera/camera_service.dart';
 import '../../data/record/record_store.dart';
 import '../../data/device/device_services.dart';
 import '../../domain/calibration/calibration.dart';
+import '../../domain/evaluation/auto_end.dart';
 import '../../domain/evaluation/eval_input.dart';
 import '../../domain/evaluation/eval_result.dart';
 import '../../domain/evaluation/evaluator.dart';
@@ -21,6 +22,7 @@ import '../calibration/calibration_controller.dart';
 import '../calibration/calibration_screen.dart';
 import '../connection/connection_screen.dart';
 import '../connection/robot_link_controller.dart';
+import '../history/history_screen.dart';
 import '../result/payload_screen.dart';
 import '../result/result_screen.dart';
 import '../tasks/task_catalog.dart';
@@ -253,6 +255,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           screenAwake: widget.screenAwake,
           camera: camera,
           tracking: _tracking,
+          autoEnd: _tracking == null ? null : _checkAutoEnd,
         ),
       ),
     );
@@ -281,6 +284,40 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   late final TestDataLog _log = TestDataLog(controller);
+
+  /// MD-14: number of tests in a rehearsal (Ö5, 4 independent runs).
+  static const int rehearsalRuns = 4;
+
+  /// Rehearsal session id (start time) while one is running.
+  String? _rehearsalId;
+  final List<bool> _rehearsalResults = <bool>[];
+
+  void _toggleRehearsal(bool on) {
+    setState(() {
+      _rehearsalId = on ? controller.now.toIso8601String() : null;
+      _rehearsalResults.clear();
+    });
+  }
+
+  /// MD-13: live end rule on the current data (null while it goes on).
+  AutoEndReason? _checkAutoEnd() {
+    final TestRun? run = _session.run;
+    final TrackingController? tracking = _tracking;
+    if (run == null || !run.isRunning || tracking == null) {
+      return null;
+    }
+    // G1 ends at 32 s even without camera frames.
+    if (run.task != TaskKind.staticBalance && tracking.framesAnalysed == 0) {
+      return null;
+    }
+    return checkAutoEnd(buildEvalInput(
+      run: run,
+      tracker: tracking.tracker,
+      log: _log,
+      stationPoint: _calibration?.stationPoint,
+      now: _session.elapsed,
+    ));
+  }
 
   late final RecordSink _records = widget.recordSink ??
       RecordStore(getApplicationDocumentsDirectory);
@@ -353,6 +390,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           input: input,
           events: tracking.tracker.events,
           recording: _recordingInfo(),
+          rehearsal: _rehearsalId == null
+              ? null
+              : <String, Object?>{
+                  'session': _rehearsalId,
+                  'n': _rehearsalResults.length + 1,
+                },
         ),
         videoPath: _cameraRecorder?.result?.videoPath,
       );
@@ -368,6 +411,32 @@ class _DashboardScreenState extends State<DashboardScreen>
       builder: (BuildContext context) =>
           ResultScreen(run: done, evaluation: sealed, record: record),
     ));
+    if (_rehearsalId != null && record != null) {
+      _rehearsalResults.add(sealed.passed);
+      if (_rehearsalResults.length >= rehearsalRuns && mounted) {
+        final int ok = _rehearsalResults.where((bool p) => p).length;
+        setState(() {
+          _rehearsalId = null;
+          _rehearsalResults.clear();
+        });
+        await showDialog<void>(
+          context: context,
+          builder: (BuildContext context) => AlertDialog(
+            key: const Key('rehearsalSummary'),
+            title: const Text('Prova bitti'),
+            content: Text('$ok/$rehearsalRuns Geçti'),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Tamam'),
+              ),
+            ],
+          ),
+        );
+      } else if (mounted) {
+        setState(() {});
+      }
+    }
   }
 
   /// Video problem of the last test, shown on S2 until dismissed.
@@ -419,7 +488,20 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget build(BuildContext context) {
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Ana Panel')),
+      appBar: AppBar(
+        title: const Text('Ana Panel'),
+        actions: <Widget>[
+          IconButton(
+            key: const Key('historyButton'),
+            tooltip: 'Geçmiş',
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (BuildContext context) =>
+                  HistoryScreen(records: _records),
+            )),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -505,6 +587,17 @@ class _DashboardScreenState extends State<DashboardScreen>
                       ),
                       const SizedBox(height: 16),
                       TaskList(setup: _setup, onOpenCriteria: _openCriteria),
+                      if (camera != null)
+                        SwitchListTile(
+                          key: const Key('rehearsalSwitch'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(_rehearsalId == null
+                              ? 'Final provası ($rehearsalRuns tekrar)'
+                              : 'Prova: ${_rehearsalResults.length}/'
+                                  '$rehearsalRuns test yapıldı'),
+                          value: _rehearsalId != null,
+                          onChanged: _toggleRehearsal,
+                        ),
                     ],
                   );
                 },

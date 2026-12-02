@@ -301,11 +301,11 @@ class _Evaluator {
           measured: '≥ ${_s(hold)}', threshold: threshold);
     }
     // [B] values.
-    final (Duration? late, _, _) = _fall(hold, input.end + _tiny);
-    if (late != null) {
+    final (Duration? lateFall, _, _) = _fall(hold, input.end + _tiny);
+    if (lateFall != null) {
       _row('G1.late', '${_s(hold)} sonrası', EvalTag.info,
           EvalSource.telemetry, EvalStatus.info,
-          measured: '${_s(late)}\'de düştü');
+          measured: '${_s(lateFall)}\'de düştü');
     }
     double maxTilt = 0;
     for (final TelemetrySample s in input.telemetry) {

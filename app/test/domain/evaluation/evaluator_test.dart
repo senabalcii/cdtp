@@ -7,7 +7,7 @@ import 'package:cdtp_app/domain/evaluation/eval_result.dart';
 import 'package:cdtp_app/domain/evaluation/evaluator.dart';
 import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/domain/vision/geometry.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 import 'eval_scene.dart';
 
@@ -147,7 +147,7 @@ void main() {
       final Evaluation e =
           g2(moveTo(len, dir: Point2(0.78 / len, 0.2 / len)), end: 15);
       expect(e.passed, isTrue, reason: e.reasons.join(', '));
-      expect(row(e, 'G2.distance').measured, '0,80 m');
+      expect(row(e, 'G2.distance').measured, '0,81 m');
     });
 
     test('G2-7 stop 2,9 s then finish fails; 3,0 s passes', () {

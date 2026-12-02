@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/camera/camera_service.dart';
+import '../../domain/evaluation/auto_end.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
 import '../connection/robot_link_controller.dart';
@@ -28,6 +31,7 @@ class LiveTestScreen extends StatefulWidget {
     this.screenAwake = const WakelockScreenAwake(),
     this.camera,
     this.tracking,
+    this.autoEnd,
   });
 
   final TestSessionController session;
@@ -42,6 +46,15 @@ class LiveTestScreen extends StatefulWidget {
   /// Marker tracking (MD-8): "İşaretçi görünmüyor" over the preview.
   final TrackingController? tracking;
 
+  /// Live end rule (MD-13), checked every [autoEndCheckEvery]; null
+  /// while the test goes on.
+  final AutoEndReason? Function()? autoEnd;
+
+  static const Duration autoEndCheckEvery = Duration(milliseconds: 500);
+
+  /// How long "Görev tamamlandı" stays before the result (s4 design).
+  static const Duration autoEndNotice = Duration(seconds: 3);
+
   @override
   State<LiveTestScreen> createState() => _LiveTestScreenState();
 }
@@ -50,14 +63,39 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
   TestSessionController get session => widget.session;
   RobotLinkController get link => widget.link;
 
+  Timer? _autoTimer;
+  Timer? _noticeTimer;
+  AutoEndReason? _autoEnded;
+
   @override
   void initState() {
     super.initState();
     widget.screenAwake.enable();
+    if (widget.autoEnd != null) {
+      _autoTimer = Timer.periodic(LiveTestScreen.autoEndCheckEvery, (_) {
+        if (_autoEnded != null || !session.isRunning) {
+          return;
+        }
+        final AutoEndReason? r = widget.autoEnd!();
+        if (r != null) {
+          _autoTimer?.cancel();
+          // The end time is the moment the rule was met.
+          final TestRun? done = session.finish();
+          setState(() => _autoEnded = r);
+          _noticeTimer = Timer(LiveTestScreen.autoEndNotice, () {
+            if (mounted) {
+              Navigator.of(context).pop(done);
+            }
+          });
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
+    _noticeTimer?.cancel();
     widget.screenAwake.disable();
     super.dispose();
   }
@@ -91,6 +129,9 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
   }
 
   void _finish(BuildContext context) {
+    if (_autoEnded != null) {
+      return; // Already ended; the result follows.
+    }
     final TestRun? done = session.finish();
     Navigator.of(context).pop(done);
   }
@@ -166,6 +207,33 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                               )
                             : const SizedBox.shrink(),
                   ),
+                  if (_autoEnded != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Container(
+                          key: const Key('autoEndBanner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _autoEnded == AutoEndReason.completed
+                                ? colors.success
+                                : colors.warning,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            _autoEnded == AutoEndReason.completed
+                                ? 'Görev tamamlandı'
+                                : 'Zaman aşımı – test bitti',
+                            style: const TextStyle(
+                              color: Color(0xFF14171A),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ListenableBuilder(
                     listenable: session,
                     builder: (BuildContext context, Widget? _) {
