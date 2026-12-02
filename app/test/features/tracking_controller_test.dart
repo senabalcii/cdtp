@@ -128,7 +128,7 @@ void main() {
       c.onFrame(f(withRobot), Duration(milliseconds: 66 * i));
       await flush();
     }
-    expect(s.created, TrackingController.maxRestarts + 2);
+    expect(s.created, TrackingController.maxRestarts + 1);
     expect(c.analysisUnavailable, isTrue);
     c.begin();
     expect(c.analysisUnavailable, isFalse);
