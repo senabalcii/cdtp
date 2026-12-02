@@ -18,10 +18,10 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | İncelemede |
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | İncelemede |
 | MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | İncelemede |
-| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
+| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | İncelemede |
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | İncelemede |
-| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
-| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
+| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | İncelemede |
+| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | İncelemede |
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
 | MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti |
 
@@ -181,7 +181,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Tasarım notu (inceleme W3):** S6'nın Kaldı, G4 ve "ölçülemedi" / "yaklaşık şarj anı" varyantları geliştirmeden önce çizilecek.
 
 ### MD-12 Geçmiş testler ve dışa aktarma
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** Ö4-4 (dolaylı)
 - **Hikâye:** Ekip üyesi olarak geçmiş testleri listeleyip raporu PDF ve JSON olarak paylaşmak istiyorum, böylece proje raporunda kullanabileyim.
@@ -204,7 +204,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-10
 
 ### MD-14 Final provası modu
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** Ö5 (4 bağımsız tekrar)
 - **Hikâye:** Ekip olarak bütünleşik görevi 4 kez arka arkaya kaydedip özetini görmek istiyorum, böylece final gününe hazır olalım.
@@ -213,7 +213,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-15 Test cihazına kurulum
-- **Durum:** Onaylı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** –
 - **Hikâye:** Ekip üyesi olarak uygulamayı kendi telefonuma kolayca kurmak istiyorum, böylece her sürümü deneyebileyim.

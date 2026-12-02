@@ -12,6 +12,7 @@ Map<String, Object?> recordContent({
   required EvalInput input,
   List<TrackEvent> events = const <TrackEvent>[],
   Map<String, Object?>? recording,
+  Map<String, Object?>? rehearsal,
 }) {
   int ms(Duration d) => d.inMilliseconds;
   return <String, Object?>{
@@ -66,6 +67,7 @@ Map<String, Object?> recordContent({
     'chargeStartsMs': <int>[for (final Duration d in input.chargeStarts) ms(d)],
     'linkDrops': _drops(input.telemetry, input.end),
     'recording': recording,
+    'rehearsal': rehearsal,
   };
 }
 
