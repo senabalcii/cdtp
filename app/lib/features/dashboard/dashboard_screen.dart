@@ -9,18 +9,24 @@ import '../../data/calibration/calibration_store.dart';
 import '../../data/camera/camera_service.dart';
 import '../../data/device/device_services.dart';
 import '../../domain/calibration/calibration.dart';
+import '../../domain/evaluation/eval_input.dart';
+import '../../domain/evaluation/eval_result.dart';
+import '../../domain/evaluation/evaluator.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
 import '../calibration/calibration_controller.dart';
 import '../calibration/calibration_screen.dart';
 import '../connection/connection_screen.dart';
 import '../connection/robot_link_controller.dart';
+import '../result/payload_screen.dart';
+import '../result/result_screen.dart';
 import '../tasks/task_catalog.dart';
 import '../tasks/task_criteria_screen.dart';
 import '../tasks/test_setup_controller.dart';
 import '../test_run/camera_test_recorder.dart';
 import '../test_run/live_test_screen.dart';
 import '../test_run/screen_awake.dart';
+import '../test_run/test_data_log.dart';
 import '../test_run/test_recorder.dart';
 import '../test_run/test_session_controller.dart';
 import '../test_run/tracking_controller.dart';
@@ -200,6 +206,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   @override
   void dispose() {
+    _log.end();
     final CameraService? cam = camera;
     if (cam != null) {
       WidgetsBinding.instance.removeObserver(this);
@@ -221,11 +228,12 @@ class _DashboardScreenState extends State<DashboardScreen>
       return;
     }
     _tracking?.begin();
-    _session.start(
+    final TestRun started = _session.start(
       task: task,
       direction: _setup.direction,
       calibration: _setup.calibration,
     );
+    _log.begin(started.startedAt);
     _setup.onTestStarted();
     setState(() => _videoWarning = null);
     final TestRun? done = await Navigator.of(context).push<TestRun>(
@@ -241,6 +249,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
     );
     _tracking?.end();
+    _log.end();
     if (!mounted || done == null) {
       return;
     }
@@ -260,6 +269,51 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (mounted) {
       setState(() => _videoWarning = _session.recordingError);
     }
+    await _showResult(done);
+  }
+
+  late final TestDataLog _log = TestDataLog(controller);
+
+  /// MD-10: evaluate the finished test; S5 when the box was uncertain,
+  /// then S6. Only when the camera analysed frames: without them there is
+  /// nothing to measure (flow without camera, or analysis unavailable).
+  Future<void> _showResult(TestRun done) async {
+    final TrackingController? tracking = _tracking;
+    if (!mounted || tracking == null || tracking.framesAnalysed == 0) {
+      return;
+    }
+    PayloadDeclaration? declaration;
+    Evaluation? evaluation;
+    while (evaluation == null) {
+      try {
+        evaluation = evaluateTest(buildEvalInput(
+          run: done,
+          tracker: tracking.tracker,
+          log: _log,
+          stationPoint: _calibration?.stationPoint,
+          declaration: declaration,
+        ));
+      } on DeclarationRequired {
+        if (!mounted) {
+          return;
+        }
+        declaration = await Navigator.of(context).push<PayloadDeclaration>(
+          MaterialPageRoute<PayloadDeclaration>(
+            builder: (BuildContext context) => const PayloadScreen(),
+          ),
+        );
+        if (declaration == null) {
+          return;
+        }
+      }
+    }
+    if (!mounted) {
+      return;
+    }
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      builder: (BuildContext context) =>
+          ResultScreen(run: done, evaluation: evaluation!),
+    ));
   }
 
   /// Video problem of the last test, shown on S2 until dismissed.

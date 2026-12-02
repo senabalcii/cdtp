@@ -16,7 +16,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | İncelemede |
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | İncelemede |
-| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Tasarlandı |
+| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | İncelemede |
 | MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Tasarlandı |
 | MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
@@ -150,7 +150,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-8
 
 ### MD-10 Görev değerlendirme motoru
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
