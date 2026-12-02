@@ -153,6 +153,9 @@ void main() {
     const Set<String> adapter = <String>{
       'lib/data/robot/robot_protocol.dart',
       'lib/data/robot/robot_messages.dart',
+      // The sealed test record is JSON by design (ADR-004, MD-11); it is
+      // not a robot wire format.
+      'lib/data/record/record_codec.dart',
     };
     final Map<String, String> source = <String, String>{
       for (final File f in Directory('lib')
