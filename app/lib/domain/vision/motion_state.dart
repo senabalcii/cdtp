@@ -103,7 +103,7 @@ MotionState classifyMotion(
       direction = left >= 0 ? MoveDirection.left : MoveDirection.right;
     }
   } else if (turning) {
-    direction = (turn ?? 0) > 0 ? MoveDirection.left : MoveDirection.right;
+    direction = turn > 0 ? MoveDirection.left : MoveDirection.right;
   }
 
   final MotionKind kind = recovering

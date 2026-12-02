@@ -3,7 +3,7 @@ import 'package:cdtp_app/domain/evaluation/eval_input.dart';
 import 'package:cdtp_app/domain/evaluation/eval_result.dart';
 import 'package:cdtp_app/domain/record/record_content.dart';
 import 'package:cdtp_app/domain/task/test_task.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 void main() {
   final TestRun run = TestRun(

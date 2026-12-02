@@ -7,7 +7,7 @@ import 'package:cdtp_app/domain/evaluation/eval_result.dart';
 import 'package:cdtp_app/domain/evaluation/evaluator.dart';
 import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/domain/vision/geometry.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart' hide Evaluation;
 
 import 'eval_scene.dart';
 
