@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/camera/camera_service.dart';
 import '../../domain/calibration/calibration.dart';
-import '../../domain/vision/motion_tracker.dart';
 import 'calibration_controller.dart';
 
 /// S3 Kalibrasyon (docs/design/screens/s3-calibration.md, MD-7). Pops with
@@ -170,24 +169,6 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                       'arası bir sayı girin';
             }),
           ),
-          const SizedBox(height: 16),
-          Text('İşaretçi robotun hangi yüzünde?', style: text.labelLarge),
-          const SizedBox(height: 6),
-          SegmentedButton<MarkerFace>(
-            key: const Key('faceSelector'),
-            showSelectedIcon: false,
-            segments: const <ButtonSegment<MarkerFace>>[
-              ButtonSegment<MarkerFace>(value: MarkerFace.front, label: Text('Ön')),
-              ButtonSegment<MarkerFace>(value: MarkerFace.back, label: Text('Arka')),
-              ButtonSegment<MarkerFace>(value: MarkerFace.left, label: Text('Sol')),
-              ButtonSegment<MarkerFace>(value: MarkerFace.right, label: Text('Sağ')),
-            ],
-            selected: <MarkerFace>{c.face},
-            onSelectionChanged: (Set<MarkerFace> s) => c.setFace(s.first),
-          ),
-          const SizedBox(height: 6),
-          Text('İleri/Geri yönü buna göre hesaplanır.',
-              style: TextStyle(color: colors.muted)),
         ];
       case CalibrationStep.station:
         return <Widget>[

@@ -89,3 +89,14 @@ Ayrıntı ve düzeltme önerileri: `docs/reviews/MD-8.md`. Her biri `skip: true`
 - açık temada okunabilirlik.
 
 Sena, MD-15 kurulumundan sonra uygulayacak.
+
+## Yeniden kontrol (CI `b87418e`, Developer `e2b23e5` üzerine)
+
+- `flutter test` → **+563 ~3: All tests passed!**
+- Z1–Z7 için atlanan 7 test açıldı ve hepsi geçiyor.
+- Yeni `md8_recheck_test.dart`: 11 test, 8'i geçti, 3'ü atlandı.
+  - Gerçek hareket ölçümleri: 0,5 m/s ve 1 m/s'de 15 fps'te T2 gecikmesi 100–133 ms; 8 fps'te 50 ms; 4 fps'te 550 ms ve 25 cm basamak (Ö15). Son konum her durumda ±5 mm, robot sonda hareketsiz.
+  - Kayıp işaretçi 1,0 m hareketten sonra 0,33 s içinde kabul ediliyor.
+  - Kutu tabanı bozuk ilk kareye dayanıklı; gerçek düşme bulunuyor.
+- **Kalanlar:** Z8 (bozuk ilk kare → sahte T2) ve Z9 (`finish` başlangıç tamponunu atıyor). Ayrıntı: `docs/reviews/MD-8.md` "Yeniden inceleme".
+- Madde `Geliştiriliyor`'da kalıyor.

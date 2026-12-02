@@ -214,19 +214,16 @@ class MotionTracker {
       _lastSeen = t;
     }
     if (_floor == null) {
-      if (robot != null) {
-        _firstSeen ??= t;
+      if (robot == null && _firstSeen == null) {
+        // Not seen yet: an invisible sample right away (review MD-8 Z9).
+        final TrackSample s = TrackSample(t: t, robotVisible: false);
+        _samples.add(s);
+        return s;
       }
+      _firstSeen ??= t;
       _startBuffer.add((t, markers));
-      if (_firstSeen != null &&
-          t - _firstSeen! >= SpecConfig.positionMedianWindow) {
-        _floor = _buildFloor();
-        TrackSample? last;
-        for (final (Duration bt, FrameObservation bo) in _startBuffer) {
-          last = _process(bt, bo);
-        }
-        _startBuffer.clear();
-        return last!;
+      if (t - _firstSeen! >= SpecConfig.positionMedianWindow) {
+        return _replayStart()!;
       }
       // Samples of these frames are added when they are replayed; until
       // then the position is given in a provisional frame from the first
@@ -254,8 +251,29 @@ class MotionTracker {
       return;
     }
     _checkLost(end, false);
+    // Sightings of less than 0,2 s before the end still become samples
+    // (review MD-8 Z9).
+    if (_floor == null && _startBuffer.isNotEmpty) {
+      _replayStart();
+    }
     _finished = true;
     _events.add(TrackEvent(TrackEventKind.trackingEnded, end));
+  }
+
+  /// Builds the floor frame from the start buffer and processes the
+  /// buffered frames; returns the last sample.
+  TrackSample? _replayStart() {
+    _floor = _buildFloor();
+    // The start position is already a median: begin the jump filter there
+    // (review MD-8 Z8).
+    _accepted = const Point2(0, 0);
+    _acceptedHeight = 0;
+    TrackSample? last;
+    for (final (Duration bt, FrameObservation bo) in _startBuffer) {
+      last = _process(bt, bo);
+    }
+    _startBuffer.clear();
+    return last;
   }
 
   FloorFrame _buildFloor() {

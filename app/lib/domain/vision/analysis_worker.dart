@@ -40,7 +40,18 @@ class AnalysisWorker {
         rest.add(m);
       }
     });
-    final SendPort send = await ready.future;
+    final SendPort send;
+    try {
+      // An isolate that dies before it answers must not block forever
+      // (review MD-8 Ö18).
+      send = await ready.future.timeout(const Duration(seconds: 5));
+    } catch (_) {
+      isolate.kill(priority: Isolate.immediate);
+      await first.cancel();
+      await rest.close();
+      receive.close();
+      rethrow;
+    }
     final AnalysisWorker w = AnalysisWorker._(isolate, send, rest.stream);
     w._cleanup = () async {
       await first.cancel();

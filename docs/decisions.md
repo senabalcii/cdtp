@@ -85,3 +85,17 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - Kamera iç parametreleri şimdilik varsayılan 65° yatay görüş açısından hesaplanıyor (`CameraConfig.defaultHorizontalFovDeg`). Cihaz değerleri ve 1 m doğrulaması MD-7'de gelecek.
   - Telefonda kare başına süre ölçülmedi. Isolate ve pencereleme ile 15 fps hedefleniyor; telefon denemesinde ölçülecek.
   - Kutu işaretçisi (6 cm) 2 m'de ~22 px olduğundan derinliği ±3–5 cm oynar. T9 yalnız 0,10/0,20 m'lik değişime baktığı için yeterli.
+
+## ADR-012 Kalibrasyon (MD-7)
+- **Bağlam:** Mesafe ve yön ölçümleri için işaretçi boyutu, kamera görüş açısı ve (G3/G4 için) istasyon noktası gerekiyor.
+- **Karar:**
+  - S3 dört adımdan oluşur: yerleştir → boyut → istasyon → 1 m doğrulama. Kamera bu ekranda kayıt yapmadan kare akışıyla (`startFrameStream`) çalışır.
+  - **Görüş açısı:**
+    - Android'de lens odak uzaklığı ve sensör boyutundan hesaplanır.
+    - iOS'ta `activeFormat.videoFieldOfView` kullanılır.
+    - Okunamazsa varsayılan 65° kullanılır.
+    - Kameraya yatay hareketlerde mesafe görüş açısından neredeyse bağımsızdır. Kameraya doğru hareketlerde ise görüş açısı hatası mesafeye aynı oranda yansır; bunu 1 m doğrulaması gösterir.
+  - **İstasyon noktası (T6):** robot istasyondayken son 0,5 s'nin medyanı alınır. İstasyon işaretçisinin konumu da saklanır. Test sırasında bu konum 5 cm'den fazla kayarsa S4'te "İstasyon ya da telefon kaydı" uyarısı çıkar.
+  - **İşaretçi yüzü:** her zaman robotun **ön** yüzü (Sena, 02.12.2026). M5 cevabı farklı olursa kodda değişir.
+  - **Saklama:** kalibrasyon cihazda `shared_preferences`'ta, ayrı anahtarlarla tutulur. JSON kullanılmaz; JSON yalnız robot adaptöründe bulunur.
+- **Sonuç:** Uygulama yeniden açılınca son kalibrasyon yüklenir ve saati gösterilir; telefon yerinden oynatıldıysa kalibrasyon yenilenmelidir. İvmeölçerle telefonun hareket ettiğini algılama yerine istasyon işaretçisinin kayması kullanıldı; ek eklenti gerekmez.

@@ -33,7 +33,9 @@ class CalibrationController extends ChangeNotifier {
         _now = now ?? (() => clock.now()),
         _sizeM = previous?.robotMarkerSizeM ??
             CalibrationLimits.defaultMarkerSizeM,
-        _face = previous?.face ?? MarkerFace.front;
+        // The marker is on the robot's front face (Sena, 02.12.2026);
+        // kept in the calibration so it can change if M5 says otherwise.
+        _face = MarkerFace.front;
 
   final CameraService camera;
   final DeviceServices device;
@@ -49,7 +51,7 @@ class CalibrationController extends ChangeNotifier {
 
   CalibrationStep _step = CalibrationStep.place;
   double _sizeM;
-  MarkerFace _face;
+  final MarkerFace _face;
   double _fov = CameraConfig.defaultHorizontalFovDeg;
   bool _fovFromDevice = false;
 
@@ -259,16 +261,6 @@ class CalibrationController extends ChangeNotifier {
       _notify();
     }
     return true;
-  }
-
-  void setFace(MarkerFace face) {
-    if (face != _face) {
-      _face = face;
-      _verifyFrame = null;
-      _verifyStart = null;
-      _measuredM = null;
-      _notify();
-    }
   }
 
   /// T6: records the docked robot's marker position (median of the last

@@ -166,7 +166,8 @@ void main() {
     }
     expect(t.events.single.kind, TrackEventKind.markerLost);
     expect(t.events.single.t, Duration.zero);
-    expect(t.samples, isEmpty, reason: 'no floor frame without a sighting');
+    expect(t.samples, hasLength(20));
+    expect(t.samples.every((TrackSample s) => !s.robotVisible), isTrue);
   });
 
   test('finish writes an open loss and ends tracking', () {
