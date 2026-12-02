@@ -9,6 +9,7 @@ import '../../domain/task/test_task.dart';
 import '../connection/robot_link_controller.dart';
 import '../dashboard/live_panel_state.dart';
 import '../tasks/task_catalog.dart';
+import '../../domain/vision/motion_state.dart';
 import 'hold_to_finish_button.dart';
 import 'screen_awake.dart';
 import 'test_session_controller.dart';
@@ -236,6 +237,11 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                       ),
                     ),
                   ),
+                  if (widget.tracking != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    _MotionBadges(
+                        tracking: widget.tracking!, link: link, colors: colors),
+                  ],
                   const SizedBox(height: 16),
                   ListenableBuilder(
                     listenable: link,
@@ -401,6 +407,79 @@ class _MarkerLostStrip extends StatelessWidget {
                 'stationMovedStrip'),
         ],
       ),
+    );
+  }
+}
+
+/// "Hareket" and "Yön" badges next to the stopwatch (s4-live-test.md
+/// item 3, MD-9).
+class _MotionBadges extends StatelessWidget {
+  const _MotionBadges({
+    required this.tracking,
+    required this.link,
+    required this.colors,
+  });
+
+  final TrackingController tracking;
+  final RobotLinkController link;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[tracking, link]),
+      builder: (BuildContext context, Widget? _) {
+        final LivePanelState live = LivePanelState.from(
+          link.lastTelemetry,
+          link.monitor.lastTelemetryAt,
+          link.now,
+        );
+        final MotionState m = classifyMotion(
+          tracking.tracker.samples,
+          tracking.latest,
+          tiltDeg: live.stale ? null : live.tiltDeg,
+        );
+        Widget badge(String title, String? value, String key) => Expanded(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.muted),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title, style: TextStyle(color: colors.muted)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value ?? '—',
+                        key: Key(key),
+                        maxLines: 1,
+                        style: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+        return Semantics(
+          container: true,
+          label: 'Hareket: ${m.kind?.label ?? 'bilinmiyor'}, '
+              'Yön: ${m.direction?.label ?? 'yok'}',
+          excludeSemantics: true,
+          child: Row(
+            children: <Widget>[
+              badge('Hareket', m.kind?.label, 'motionBadge'),
+              const SizedBox(width: 8),
+              badge('Yön', m.direction?.label, 'directionBadge'),
+            ],
+          ),
+        );
+      },
     );
   }
 }
