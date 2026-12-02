@@ -76,8 +76,9 @@ EvalInput buildEvalInput({
   required TestDataLog log,
   Vec3? stationPoint,
   PayloadDeclaration? declaration,
+  Duration? now,
 }) {
-  final Duration end = run.elapsedAt(run.endedAt ?? run.startedAt);
+  final Duration end = now ?? run.elapsedAt(run.endedAt ?? run.startedAt);
   Duration? boxFallen;
   for (final TrackEvent e in tracker?.events ?? const <TrackEvent>[]) {
     if (e.kind == TrackEventKind.boxFallen) {

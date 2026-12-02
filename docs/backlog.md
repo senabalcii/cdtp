@@ -19,7 +19,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | İncelemede |
 | MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | İncelemede |
 | MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
-| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
+| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | İncelemede |
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
@@ -191,7 +191,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-13 Otomatik bitiş koşulu tespiti
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.

@@ -11,6 +11,7 @@ import '../../data/camera/camera_service.dart';
 import '../../data/record/record_store.dart';
 import '../../data/device/device_services.dart';
 import '../../domain/calibration/calibration.dart';
+import '../../domain/evaluation/auto_end.dart';
 import '../../domain/evaluation/eval_input.dart';
 import '../../domain/evaluation/eval_result.dart';
 import '../../domain/evaluation/evaluator.dart';
@@ -253,6 +254,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           screenAwake: widget.screenAwake,
           camera: camera,
           tracking: _tracking,
+          autoEnd: _tracking == null ? null : _checkAutoEnd,
         ),
       ),
     );
@@ -281,6 +283,26 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   late final TestDataLog _log = TestDataLog(controller);
+
+  /// MD-13: live end rule on the current data (null while it goes on).
+  AutoEndReason? _checkAutoEnd() {
+    final TestRun? run = _session.run;
+    final TrackingController? tracking = _tracking;
+    if (run == null || !run.isRunning || tracking == null) {
+      return null;
+    }
+    // G1 ends at 32 s even without camera frames.
+    if (run.task != TaskKind.staticBalance && tracking.framesAnalysed == 0) {
+      return null;
+    }
+    return checkAutoEnd(buildEvalInput(
+      run: run,
+      tracker: tracking.tracker,
+      log: _log,
+      stationPoint: _calibration?.stationPoint,
+      now: _session.elapsed,
+    ));
+  }
 
   late final RecordSink _records = widget.recordSink ??
       RecordStore(getApplicationDocumentsDirectory);
