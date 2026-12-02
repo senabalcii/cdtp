@@ -8,6 +8,8 @@ import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/features/connection/robot_link_controller.dart';
 import 'package:cdtp_app/features/dashboard/dashboard_screen.dart';
 import 'package:cdtp_app/features/tasks/test_setup_controller.dart';
+import 'package:cdtp_app/features/result/payload_screen.dart';
+import 'package:cdtp_app/features/result/result_screen.dart';
 import 'package:cdtp_app/features/test_run/live_test_screen.dart';
 import 'package:cdtp_app/features/test_run/screen_awake.dart';
 import 'package:cdtp_app/features/test_run/tracking_controller.dart';
@@ -259,6 +261,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 66));
     await tester.pump();
     expect(find.byKey(const Key('markerLostStrip')), findsNothing);
+    await finish(tester);
+  });
+
+  Future<void> holdFinish(WidgetTester tester) async {
+    final TestGesture g = await tester
+        .startGesture(tester.getCenter(find.byKey(const Key('finishButton'))));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 450));
+    await g.up();
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  testWidgets('MD-10: a finished test is evaluated and S6 shows the decision',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage withBox = renderScene(480, 270, k, const <SceneMarker>[
+      SceneMarker(0, 0.10, Vec3(0, 0, 1.2)),
+      SceneMarker(2, 0.06, Vec3(0, -0.13, 1.2)),
+    ]);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 12; i++) {
+      camera.frame(gray: withBox);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    await holdFinish(tester);
+    expect(find.byType(LiveTestScreen), findsNothing);
+    expect(find.byType(ResultScreen), findsOneWidget);
+    // Ended by hand long before 30 s: KALDI.
+    expect(tester.widget<Text>(find.byKey(const Key('decisionText'))).data,
+        '✕ KALDI');
+    await finish(tester);
+  });
+
+  testWidgets('MD-10: box marker never seen → S5 declaration → S6',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage robotOnly = renderScene(480, 270, k,
+        const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0, 0, 1.2))]);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 40; i++) {
+      camera.frame(gray: robotOnly);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    await holdFinish(tester);
+    expect(find.byType(PayloadScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('payload-onBoard')));
+    await tester.pump();
+    expect(find.byKey(const Key('payloadConfirmText')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('payloadConfirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.textContaining('kullanıcı beyanı'), findsWidgets);
     await finish(tester);
   });
 }

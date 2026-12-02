@@ -42,6 +42,13 @@ class TelemetryMessage extends RobotMessage {
   final String? state;
 }
 
+/// Names the adapter gives to robot events and states (ADR-008); the rest
+/// of the app compares against these, never against raw strings.
+abstract final class RobotNames {
+  static const String chargingStarted = 'charging_started';
+  static const String fallenState = 'fallen';
+}
+
 /// Instant event, e.g. `charging_started` (robot team format).
 class RobotEventMessage extends RobotMessage {
   const RobotEventMessage({required this.name, required this.robotTimeMs});

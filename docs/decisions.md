@@ -99,3 +99,17 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - **İşaretçi yüzü:** her zaman robotun **ön** yüzü (Sena, 02.12.2026). M5 cevabı farklı olursa kodda değişir.
   - **Saklama:** kalibrasyon cihazda `shared_preferences`'ta, ayrı anahtarlarla tutulur. JSON kullanılmaz; JSON yalnız robot adaptöründe bulunur.
 - **Sonuç:** Uygulama yeniden açılınca son kalibrasyon yüklenir ve saati gösterilir; telefon yerinden oynatıldıysa kalibrasyon yenilenmelidir. İvmeölçerle telefonun hareket ettiğini algılama yerine istasyon işaretçisinin kayması kullanıldı; ek eklenti gerekmez.
+
+## ADR-013 Değerlendirme motoru (MD-10)
+- **Bağlam:** Geçti/Kaldı kararı `docs/task-criteria.md` v2.4'e göre verilmeli; jüri "Geçti" derken uygulama "Kaldı" dememeli.
+- **Karar:**
+  - Motor saf Dart'ta tek bir fonksiyondur: `evaluateTest(EvalInput)` (`lib/domain/evaluation/`). Girdisi:
+    - Kamera örnekleri: T0 süzgecinden geçmiş zemin konumu, yön açısı, yükseklik, kutunun görülüp görülmediği.
+    - Telemetri: telefona geliş zamanı, eğim, şarj, düşme durumu.
+    - Şarj başlangıç olayları (telefon saatine çevrilmiş), izleyicinin T9 düşme anı, zemin koordinatında istasyon noktası ve S5 beyanı.
+  - Çıktı: her kriter için ölçülen değer, eşik, kaynak, etiket ve sonuç; ayrıca karar, gerekçeler ve G4 adım zamanları. Karar yalnız [Ş]/[U] satırlarından çıkar; "ölçülemedi" Kaldı demektir.
+  - Ölçüm sonu, otomatik bitiş kuralıyla (G2: ≥ 0,80 m'de 3 s durma; G3/G4: şarjdan sonra istasyonda durma, en geç +5 s) hesaplanır. MD-13 bu anı canlı olarak kullanacak; şimdilik test elle bitirilse de değerlendirme bu ana göre yapılır.
+  - T10 kamera yedeği, telemetri boşluklarında (T11) işaretçinin ≥ 0,15 m alçalmasıdır. Boşluğu kamera da görmediyse sonuç "ölçülemedi" olur.
+  - Kutu işaretçisi 2 s'den uzun görünmezse (ya da hiç görülmezse) S5 açılır. Beyan olmadan rapor üretilmez (`DeclarationRequired`). Kameranın gördüğü düşme beyandan önce gelir.
+  - Değerlendirme yalnız kamera kare analiz ettiyse yapılır; aksi halde S6 açılmaz (kamera yoksa ölçecek veri de yoktur).
+- **Sonuç:** S6 şimdilik karar, gerekçeler ve kriter tablosunu gösterir. Mühür, video ve paylaşım MD-11'de gelecek.

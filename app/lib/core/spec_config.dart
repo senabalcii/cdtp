@@ -98,6 +98,10 @@ abstract final class SpecConfig {
   /// [markerLostAfter] [U].
   static const Duration stillCoverageGap = Duration(milliseconds: 250);
 
+  /// O2: the box is "belirsiz" when its marker is out of view longer than
+  /// this; the user then declares it on S5 [U].
+  static const Duration boxUncertainAfter = Duration(seconds: 2);
+
   /// T10 camera fallback: the robot has fallen when its marker drops this
   /// far below its start height, in metres [U] (used by MD-10).
   static const double cameraFallDropM = 0.15;
