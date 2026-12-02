@@ -2,6 +2,12 @@
 
 _Son güncelleme: 23.11.2026, 22:40_
 
+## 02.12.2026 akşam – deneme sürümü
+- **Telefona kurulabilir Android sürümü:** GitHub Releases → "Deneme sürümü 4" (`cdtp-deneme.apk`), dal `release/try-1`. Rehber: `docs/deneme-rehberi.md`, yazdırılacak işaretçiler: `docs/cdtp-isaretciler.pdf`.
+- **İçerik:** MD-7 ile MD-15 arasındaki işler yığılı dallarda (PR #9–#14). Hepsi CI'da analyze ve test temiz (release/try-1). Bağımsız inceleme: MD-8 iki tur yapıldı, düzeltmeler hazır. MD-7 ve MD-9–MD-15 için inceleme henüz yapılmadı.
+- **CI notu:** `pull_request` olayları Actions'ta tetiklenmiyor; `push` olayları çalışıyor. Bu yüzden `app` iş akışı artık feature/ ve release/ dallarına her gönderimde de çalışıyor.
+- **Açık:** PDF rapor (Türkçe yazı tipi), iOS derlemesi (Apple hesabı ve Mac), gerçek telefonda ölçümler (MD-6/MD-8 manuel planları).
+
 ## Biten
 - Roller, iş akışı, şartname özeti, ADR-001…006, protokol taslağı v0.1.
 - Backlog MD-1…MD-15 onaylandı.
