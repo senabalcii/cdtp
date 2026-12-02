@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/fake_camera.dart';
 import '../support/fake_robot.dart';
 import '../support/marker_render.dart';
+import '../support/memory_records.dart';
 import '../support/sync_analyzers.dart';
 
 const String _endpoint = 'ws://10.0.0.7:8765/telemetry';
@@ -37,6 +38,7 @@ void main() {
   late TestSetupController setup;
   late FakeCameraService camera;
   late FakeDeviceServices device;
+  late MemoryRecords records;
 
   Future<void> deliver(WidgetTester tester) async {
     await tester.pump();
@@ -66,6 +68,7 @@ void main() {
       now: () => tester.binding.clock.now(),
     );
     device = FakeDeviceServices(free: free);
+    records = MemoryRecords();
     link = RobotLinkController(
       connector: robot.connect,
       store: MemoryAddressStore(_endpoint),
@@ -79,6 +82,7 @@ void main() {
         camera: camera,
         device: device,
         analyzerFactory: analyzerFactory,
+        recordSink: records,
         screenAwake: _NoAwake(),
       ),
     ));
@@ -297,6 +301,8 @@ void main() {
     // Ended by hand long before 30 s: KALDI.
     expect(tester.widget<Text>(find.byKey(const Key('decisionText'))).data,
         '✕ KALDI');
+    expect(records.records, hasLength(1));
+    expect(find.textContaining('mühürlü'), findsOneWidget);
     await finish(tester);
   });
 
