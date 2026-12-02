@@ -15,7 +15,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Bitti |
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | İncelemede |
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
-| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Tasarlandı |
+| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | İncelemede |
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Tasarlandı |
 | MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Tasarlandı |
 | MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
@@ -138,7 +138,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-2, 5.2 (hareket: hareket ediyor / dönüyor / statik denge / toparlanma; yön: ileri / geri / sağ / sol)
 - **Hikâye:** Test yapan kullanıcı olarak robotun ne yaptığını ekranda anlık görmek istiyorum, böylece jüri hareketin doğru algılandığını görsün.
