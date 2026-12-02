@@ -68,3 +68,20 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - Kayıt başlamaz ya da kaydedilemezse test durmaz; S4'te uyarı şeridi çıkar (inceleme MD-5 Ö2).
   - Saat (inceleme MD-5 Ö1): sayaç, telemetri ve kare zamanları **aynı telefon saatini** kullanmaya devam eder; ayrı bir monoton saat bu zamanları birbirinden koparırdı. Test birkaç dakika sürdüğü için saat düzeltmesi riski kabul edildi.
 - **Sonuç:** Video dosyası şimdilik eklentinin geçici klasöründe kalır; kalıcı yere taşıma ve mühürleme MD-11'de.
+
+## ADR-011 ArUco takibi saf Dart ile (MD-8)
+- **Bağlam:** İşaretçi algılama ve poz için OpenCV bağlaması (`opencv_dart`) yerel kütüphane indiriyor. CI'da (Linux, Flutter test) çalıştırmak ve doğrulamak zor; uygulama boyutunu da büyütüyor.
+- **Karar:** `DICT_4X4_50` algılayıcı ve poz çözümü saf Dart (`lib/domain/vision/`):
+  - **Algılama:** uyarlamalı eşik (integral görüntü) → karanlık bileşenler → dışbükey zarf → en büyük dörtgen → kenar normalinde yarım-yoğunluk geçişiyle alt-piksel kenarlar → 6×6 hücre çözümü → sözlük eşleşmesi (≤ 1 bit düzeltme, 4 dönme).
+  - **Poz:** homografi ayrıştırması ve ardından yeniden izdüşüm hatası üzerinde Gauss–Newton.
+  - **Zemin çerçevesi:** testin başındaki robot işaretçisinden kurulur. Yukarı yön, işaretçinin y ekseni; ileri yön, işaretçinin takıldığı yüze göre belirlenir (`MarkerFace`, ekip-talepleri M5; varsayılan ön yüz).
+  - **İzleyici:** T0 (0,2 s medyan), T1 (1 s pencerede en büyük ikili uzaklık ≤ 0,03 m), T2, T9, T12.
+  - **Arka plan:** analiz kalıcı bir isolate'te çalışır. İşçi meşgulken gelen kare atlanır, böylece analiz geride kalmaz. Robot bulunduktan sonra yalnız çevresindeki pencere taranır.
+- **Doğrulama:**
+  - **OpenCV fikstürleri:** `test/fixtures/aruco/` altındaki OpenCV ile üretilmiş görüntülerde köşe hatası < 0,5 px, konum hatası < 1 cm.
+  - **Yapay hareket:** Dart'ta çizilen sahnelerde 1,0 m harekette hata < 5 cm.
+  - **Gerçek video:** telefonla gerçek videoda doğrulama MD-15 kurulumuyla yapılacak.
+- **Sonuç:**
+  - Kamera iç parametreleri şimdilik varsayılan 65° yatay görüş açısından hesaplanıyor (`CameraConfig.defaultHorizontalFovDeg`). Cihaz değerleri ve 1 m doğrulaması MD-7'de gelecek.
+  - Telefonda kare başına süre ölçülmedi. Isolate ve pencereleme ile 15 fps hedefleniyor; telefon denemesinde ölçülecek.
+  - Kutu işaretçisi (6 cm) 2 m'de ~22 px olduğundan derinliği ±3–5 cm oynar. T9 yalnız 0,10/0,20 m'lik değişime baktığı için yeterli.

@@ -14,6 +14,11 @@ abstract final class CameraConfig {
   /// Margin on top of the task rules in [longestRecording].
   static const Duration recordingMargin = Duration(seconds: 55);
 
+  /// Horizontal field of view assumed for the analysis frames until the
+  /// camera is calibrated (MD-7), degrees; typical for a phone's main
+  /// camera in 16:9 video.
+  static const double defaultHorizontalFovDeg = 65.0;
+
   /// Minimum video height (720p).
   static const int minVideoHeight = 720;
 

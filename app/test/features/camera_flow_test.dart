@@ -1,17 +1,23 @@
 import 'package:cdtp_app/core/theme/app_theme.dart';
 import 'package:cdtp_app/data/camera/camera_service.dart';
 import 'package:cdtp_app/data/robot/address_store.dart';
+import 'package:cdtp_app/domain/vision/geometry.dart';
+import 'package:cdtp_app/domain/vision/gray_image.dart';
+import 'package:cdtp_app/domain/vision/marker_pose.dart';
 import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/features/connection/robot_link_controller.dart';
 import 'package:cdtp_app/features/dashboard/dashboard_screen.dart';
 import 'package:cdtp_app/features/tasks/test_setup_controller.dart';
 import 'package:cdtp_app/features/test_run/live_test_screen.dart';
 import 'package:cdtp_app/features/test_run/screen_awake.dart';
+import 'package:cdtp_app/features/test_run/tracking_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_camera.dart';
 import '../support/fake_robot.dart';
+import '../support/marker_render.dart';
+import '../support/sync_analyzers.dart';
 
 const String _endpoint = 'ws://10.0.0.7:8765/telemetry';
 
@@ -45,6 +51,7 @@ void main() {
     CameraStatus openResult = CameraStatus.ready,
     int? free = 10 * 1000 * 1000 * 1000,
     bool failStart = false,
+    AnalyzerFactory? analyzerFactory,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -69,6 +76,7 @@ void main() {
         setup: setup,
         camera: camera,
         device: device,
+        analyzerFactory: analyzerFactory,
         screenAwake: _NoAwake(),
       ),
     ));
@@ -223,6 +231,34 @@ void main() {
     await tester.pump();
     expect(camera.status, CameraStatus.ready);
     expect(reason(tester), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('S4 shows "İşaretçi görünmüyor" after 1 s without the marker',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage seen = renderScene(480, 270, k,
+        const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0, 0, 1.2))]);
+    final GrayImage empty = GrayImage.filled(480, 270, 150);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 5; i++) {
+      camera.frame(gray: seen);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    expect(find.byKey(const Key('markerLostStrip')), findsNothing);
+    for (int i = 0; i < 20; i++) {
+      camera.frame(gray: empty);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    expect(find.byKey(const Key('markerLostStrip')), findsOneWidget);
+    expect(find.text('İşaretçi görünmüyor'), findsOneWidget);
+    camera.frame(gray: seen);
+    await tester.pump(const Duration(milliseconds: 66));
+    await tester.pump();
+    expect(find.byKey(const Key('markerLostStrip')), findsNothing);
     await finish(tester);
   });
 }

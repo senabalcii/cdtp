@@ -19,6 +19,7 @@ import '../test_run/live_test_screen.dart';
 import '../test_run/screen_awake.dart';
 import '../test_run/test_recorder.dart';
 import '../test_run/test_session_controller.dart';
+import '../test_run/tracking_controller.dart';
 import 'camera_notice.dart';
 import 'live_panel_state.dart';
 import 'live_status_card.dart';
@@ -37,6 +38,7 @@ class DashboardScreen extends StatefulWidget {
     this.screenAwake = const WakelockScreenAwake(),
     this.camera,
     this.device = const ChannelDeviceServices(),
+    this.analyzerFactory,
   });
 
   final RobotLinkController controller;
@@ -58,6 +60,10 @@ class DashboardScreen extends StatefulWidget {
   /// Free storage and app settings.
   final DeviceServices device;
 
+  /// Marker analysis for the tracker (MD-8); a background isolate when
+  /// null. Tests pass a synchronous one.
+  final AnalyzerFactory? analyzerFactory;
+
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
@@ -69,8 +75,12 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   late final TestSetupController _setup =
       widget.setup ?? TestSetupController();
-  late final CameraTestRecorder? _cameraRecorder =
-      camera == null ? null : CameraTestRecorder(camera!);
+  late final TrackingController? _tracking = camera == null
+      ? null
+      : TrackingController(analyzerFactory: widget.analyzerFactory);
+  late final CameraTestRecorder? _cameraRecorder = camera == null
+      ? null
+      : (CameraTestRecorder(camera!)..onFrame = _tracking!.onFrame);
   late final TestSessionController _session = TestSessionController(
     recorder: _cameraRecorder ?? widget.recorder,
     now: () => controller.now,
@@ -168,6 +178,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       unawaited(cam.close());
     }
     _cameraRecorder?.dispose();
+    _tracking?.dispose();
     _session.dispose();
     if (widget.setup == null) {
       _setup.dispose();
@@ -180,6 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (task == null || _setup.blockFor(controller.status) != null) {
       return;
     }
+    _tracking?.begin();
     _session.start(
       task: task,
       direction: _setup.direction,
@@ -195,9 +207,11 @@ class _DashboardScreenState extends State<DashboardScreen>
           link: controller,
           screenAwake: widget.screenAwake,
           camera: camera,
+          tracking: _tracking,
         ),
       ),
     );
+    _tracking?.end();
     if (!mounted || done == null) {
       return;
     }

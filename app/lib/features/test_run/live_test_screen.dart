@@ -12,6 +12,7 @@ import '../tasks/task_catalog.dart';
 import 'hold_to_finish_button.dart';
 import 'screen_awake.dart';
 import 'test_session_controller.dart';
+import 'tracking_controller.dart';
 
 /// S4 Canlı Test (docs/design/screens/s4-live-test.md), MD-5 part:
 /// recording row, stopwatch, live battery / tilt / link and the protected
@@ -25,6 +26,7 @@ class LiveTestScreen extends StatefulWidget {
     required this.link,
     this.screenAwake = const WakelockScreenAwake(),
     this.camera,
+    this.tracking,
   });
 
   final TestSessionController session;
@@ -35,6 +37,9 @@ class LiveTestScreen extends StatefulWidget {
 
   /// Source of the live preview (MD-6); a placeholder when null.
   final CameraService? camera;
+
+  /// Marker tracking (MD-8): "İşaretçi görünmüyor" over the preview.
+  final TrackingController? tracking;
 
   @override
   State<LiveTestScreen> createState() => _LiveTestScreenState();
@@ -199,7 +204,20 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                       alignment: Alignment.center,
                       color:
                           Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: _preview(colors),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          Center(child: _preview(colors)),
+                          if (widget.tracking != null)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              child: _MarkerLostStrip(
+                                  tracking: widget.tracking!, colors: colors),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -338,6 +356,59 @@ class _RecordLabel extends StatelessWidget {
     return ListenableBuilder(
       listenable: cam,
       builder: (BuildContext context, Widget? _) => label(cam.isRecording),
+    );
+  }
+}
+
+/// Orange strip over the preview while the robot marker is out of view
+/// for more than 1 s (s4-live-test.md "İşaretçi kayıp", T12).
+class _MarkerLostStrip extends StatelessWidget {
+  const _MarkerLostStrip({required this.tracking, required this.colors});
+
+  final TrackingController tracking;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: tracking,
+      builder: (BuildContext context, Widget? _) {
+        if (tracking.analysisUnavailable) {
+          return Semantics(
+            liveRegion: true,
+            child: Container(
+              key: const Key('analysisUnavailableStrip'),
+              color: colors.warning,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: const Text(
+                'Görüntü analizi yapılamıyor',
+                style: TextStyle(
+                  color: Color(0xFF14171A),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          );
+        }
+        if (!tracking.markerLost) {
+          return const SizedBox.shrink();
+        }
+        return Semantics(
+          liveRegion: true,
+          child: Container(
+            key: const Key('markerLostStrip'),
+            color: colors.warning,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: const Text(
+              'İşaretçi görünmüyor',
+              style: TextStyle(
+                color: Color(0xFF14171A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

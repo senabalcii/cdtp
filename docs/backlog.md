@@ -14,7 +14,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Bitti |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Bitti |
 | MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
-| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Tasarlandı |
+| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Tasarlandı |
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Tasarlandı |
 | MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Tasarlandı |
@@ -123,7 +123,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6, MD-8
 
 ### MD-8 ArUco ile konum, mesafe ve yön takibi
-- **Durum:** Tasarlandı
+- **Durum:** Geliştiriliyor (inceleme: 7 zorunlu bulgu, `docs/reviews/MD-8.md`; test: `docs/test-reports/MD-8.md`)
 - **Öncelik:** P0
 - **Şartname:** Ö4-2
 - **Hikâye:** Değerlendirici olarak robotun konumunun ve kat ettiği mesafenin kameradan ölçülmesini istiyorum, böylece 0,8–1,2 m şartı otomatik doğrulansın.
