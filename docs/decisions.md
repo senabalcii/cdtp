@@ -113,3 +113,15 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - Kutu işaretçisi 2 s'den uzun görünmezse (ya da hiç görülmezse) S5 açılır. Beyan olmadan rapor üretilmez (`DeclarationRequired`). Kameranın gördüğü düşme beyandan önce gelir.
   - Değerlendirme yalnız kamera kare analiz ettiyse yapılır; aksi halde S6 açılmaz (kamera yoksa ölçecek veri de yoktur).
 - **Sonuç:** S6 şimdilik karar, gerekçeler ve kriter tablosunu gösterir. Mühür, video ve paylaşım MD-11'de gelecek.
+
+## ADR-014 Mühürlü test kaydı (MD-11)
+- **Karar:** Kayıtlar ADR-004'e göre tutulur.
+  - **Dosyalar:** her test `records/NNNN.json` dosyasına `{"body": …, "hash": SHA-256}` olarak yazılır. Video `records/NNNN.mp4` olarak kopyalanır.
+  - **İçerik:** `body`, değerlendirmeyi (kriter satırları, karar, gerekçeler), olayları, telemetri günlüğünü, bağlantı kopmalarını, kayıt bilgisini, videonun SHA-256'sını ve önceki kaydın özetini (`prevHash`) içerir.
+  - **Özet:** anahtarları sıralı ("kanonik") JSON üzerinden hesaplanır.
+  - **Doğrulama:** `readAll` her kaydın kendi özetini, video özetini ve zincir bağlantısını yeniden hesaplar. Uyuşmazsa sonuç "Bütünlük bozuk" olur ve nedeni yazılır.
+  - **Değiştirme:** uygulamada kayıt değiştiren bir API yoktur.
+  - **Paketler:** `crypto` (SHA-256) ve `path_provider` (uygulama belgeler klasörü).
+  - **JSON izni:** robot biçimi denetimi (md17 testi) `lib/data/record/record_codec.dart` dosyasına JSON için izin verir; bu dosya robotun haberleşme biçimi değildir.
+  - **O3:** mühür üretilemezse kriter ✕ olur ve test asla "Geçti" yazılmaz.
+- **Sonuç:** Video süresinin test süresiyle karşılaştırılması (MD-6 Ö13) ve dışa aktarma MD-12'de yapılacak.

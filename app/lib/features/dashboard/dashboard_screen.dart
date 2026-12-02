@@ -1,18 +1,21 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/camera_config.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/calibration/calibration_store.dart';
 import '../../data/camera/camera_service.dart';
+import '../../data/record/record_store.dart';
 import '../../data/device/device_services.dart';
 import '../../domain/calibration/calibration.dart';
 import '../../domain/evaluation/eval_input.dart';
 import '../../domain/evaluation/eval_result.dart';
 import '../../domain/evaluation/evaluator.dart';
 import '../../domain/link/link_monitor.dart';
+import '../../domain/record/record_content.dart';
 import '../../domain/task/test_task.dart';
 import '../calibration/calibration_controller.dart';
 import '../calibration/calibration_screen.dart';
@@ -50,6 +53,7 @@ class DashboardScreen extends StatefulWidget {
     this.device = const ChannelDeviceServices(),
     this.analyzerFactory,
     this.calibrationStore = const SharedPreferencesCalibrationStore(),
+    this.recordSink,
   });
 
   final RobotLinkController controller;
@@ -77,6 +81,10 @@ class DashboardScreen extends StatefulWidget {
 
   /// Where the last calibration is kept (MD-7).
   final CalibrationStore calibrationStore;
+
+  /// Where finished tests are sealed (MD-11); the app's documents folder
+  /// when null.
+  final RecordSink? recordSink;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -274,6 +282,24 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   late final TestDataLog _log = TestDataLog(controller);
 
+  late final RecordSink _records = widget.recordSink ??
+      RecordStore(getApplicationDocumentsDirectory);
+
+  Map<String, Object?>? _recordingInfo() {
+    final RecordingResult? r = _cameraRecorder?.result;
+    if (r == null) {
+      return null;
+    }
+    return <String, Object?>{
+      'videoOffsetMs': r.videoOffset?.inMilliseconds,
+      'frames': r.frameCount,
+      'averageFps': r.averageFps,
+      'longestGapMs': r.longestGap.inMilliseconds,
+      'gaps': r.gapCount,
+      'error': _session.recordingError,
+    };
+  }
+
   /// MD-10: evaluate the finished test; S5 when the box was uncertain,
   /// then S6. Only when the camera analysed frames: without them there is
   /// nothing to measure (flow without camera, or analysis unavailable).
@@ -310,9 +336,37 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (!mounted) {
       return;
     }
+    // MD-11: seal the record (O3). Without a seal the test is never Geçti.
+    final EvalInput input = buildEvalInput(
+      run: done,
+      tracker: tracking.tracker,
+      log: _log,
+      stationPoint: _calibration?.stationPoint,
+      declaration: declaration,
+    );
+    StoredRecord? record;
+    try {
+      record = await _records.seal(
+        recordContent(
+          run: done,
+          evaluation: evaluation,
+          input: input,
+          events: tracking.tracker.events,
+          recording: _recordingInfo(),
+        ),
+        videoPath: _cameraRecorder?.result?.videoPath,
+      );
+    } catch (_) {
+      record = null;
+    }
+    final Evaluation sealed =
+        withSealResult(evaluation, sealed: record != null);
+    if (!mounted) {
+      return;
+    }
     await Navigator.of(context).push<void>(MaterialPageRoute<void>(
       builder: (BuildContext context) =>
-          ResultScreen(run: done, evaluation: evaluation!),
+          ResultScreen(run: done, evaluation: sealed, record: record),
     ));
   }
 

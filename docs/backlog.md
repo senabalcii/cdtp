@@ -17,7 +17,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | İncelemede |
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | İncelemede |
-| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Tasarlandı |
+| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | İncelemede |
 | MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
 | MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
@@ -168,7 +168,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık (ek):** MD-16. Robotun gerçek mesaj biçimi adaptörde karşılanır (ADR-008).
 
 ### MD-11 Değiştirilemez test kaydı ve rapor
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-4, Ö5
 - **Hikâye:** Değerlendirici olarak her testin video, ölçümler ve kararla birlikte sonradan değiştirilemeyecek şekilde saklanmasını istiyorum, böylece sonuçlara güvenebileyim.
