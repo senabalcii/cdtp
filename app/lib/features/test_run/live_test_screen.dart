@@ -360,8 +360,9 @@ class _RecordLabel extends StatelessWidget {
   }
 }
 
-/// Orange strip over the preview while the robot marker is out of view
-/// for more than 1 s (s4-live-test.md "İşaretçi kayıp", T12).
+/// Orange strips over the preview: robot marker out of view for more than
+/// 1 s (s4-live-test.md "İşaretçi kayıp", T12) and station or phone moved
+/// since the calibration (MD-7).
 class _MarkerLostStrip extends StatelessWidget {
   const _MarkerLostStrip({required this.tracking, required this.colors});
 
@@ -370,45 +371,36 @@ class _MarkerLostStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: tracking,
-      builder: (BuildContext context, Widget? _) {
-        if (tracking.analysisUnavailable) {
-          return Semantics(
-            liveRegion: true,
-            child: Container(
-              key: const Key('analysisUnavailableStrip'),
-              color: colors.warning,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: const Text(
-                'Görüntü analizi yapılamıyor',
-                style: TextStyle(
-                  color: Color(0xFF14171A),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          );
-        }
-        if (!tracking.markerLost) {
-          return const SizedBox.shrink();
-        }
-        return Semantics(
+    Widget strip(String text, String key) => Semantics(
           liveRegion: true,
           child: Container(
-            key: const Key('markerLostStrip'),
+            key: Key(key),
+            width: double.infinity,
             color: colors.warning,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: const Text(
-              'İşaretçi görünmüyor',
-              style: TextStyle(
+            child: Text(
+              text,
+              style: const TextStyle(
                 color: Color(0xFF14171A),
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
         );
-      },
+    return ListenableBuilder(
+      listenable: tracking,
+      builder: (BuildContext context, Widget? _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (tracking.analysisUnavailable)
+            strip('Görüntü analizi yapılamıyor', 'analysisUnavailableStrip')
+          else if (tracking.markerLost)
+            strip('İşaretçi görünmüyor', 'markerLostStrip'),
+          if (tracking.stationMoved)
+            strip('İstasyon ya da telefon kaydı – kalibrasyonu yenileyin',
+                'stationMovedStrip'),
+        ],
+      ),
     );
   }
 }

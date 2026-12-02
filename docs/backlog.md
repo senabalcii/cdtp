@@ -13,7 +13,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Bitti |
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Bitti |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Bitti |
-| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
+| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | İncelemede |
 | MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
 | MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Tasarlandı |
 | MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Tasarlandı |
@@ -109,7 +109,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Notlar:** Teknik risk: Flutter'da kayıt ve kare akışının aynı anda çalışması platforma göre farklılık gösterebilir; Developer ilk iş bunu doğrular.
 
 ### MD-7 Kalibrasyon: alan ve ölçek ayarı
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-2 (mesafe ölçümü için ön koşul)
 - **Hikâye:** Test yapan kullanıcı olarak telefonu yerleştirdikten sonra hızlı bir kalibrasyon yapmak istiyorum, böylece mesafe ölçümleri doğru olsun.

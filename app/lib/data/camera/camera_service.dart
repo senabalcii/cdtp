@@ -76,6 +76,13 @@ abstract class CameraService implements Listenable {
   /// Stops the recording and returns the video file path.
   Future<String> stopRecording();
 
+  /// Frames without recording (calibration, MD-7). Not while recording.
+  Future<void> startFrameStream(void Function(CameraFrame frame) onFrame);
+
+  Future<void> stopFrameStream();
+
+  bool get isStreaming;
+
   void dispose();
 }
 

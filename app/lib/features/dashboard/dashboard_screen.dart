@@ -5,10 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/camera_config.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/calibration/calibration_store.dart';
 import '../../data/camera/camera_service.dart';
 import '../../data/device/device_services.dart';
+import '../../domain/calibration/calibration.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
+import '../calibration/calibration_controller.dart';
+import '../calibration/calibration_screen.dart';
 import '../connection/connection_screen.dart';
 import '../connection/robot_link_controller.dart';
 import '../tasks/task_catalog.dart';
@@ -39,6 +43,7 @@ class DashboardScreen extends StatefulWidget {
     this.camera,
     this.device = const ChannelDeviceServices(),
     this.analyzerFactory,
+    this.calibrationStore = const SharedPreferencesCalibrationStore(),
   });
 
   final RobotLinkController controller;
@@ -63,6 +68,9 @@ class DashboardScreen extends StatefulWidget {
   /// Marker analysis for the tracker (MD-8); a background isolate when
   /// null. Tests pass a synchronous one.
   final AnalyzerFactory? analyzerFactory;
+
+  /// Where the last calibration is kept (MD-7).
+  final CalibrationStore calibrationStore;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -99,7 +107,28 @@ class _DashboardScreenState extends State<DashboardScreen>
       _syncCamera();
       unawaited(cam.open());
       unawaited(_checkStorage());
+      unawaited(_loadCalibration());
     }
+  }
+
+  Calibration? _calibration;
+
+  Future<void> _loadCalibration() async {
+    final Calibration? c = await widget.calibrationStore.load();
+    if (c != null && mounted && _calibration == null) {
+      _applyCalibration(c);
+    }
+  }
+
+  void _applyCalibration(Calibration c) {
+    _calibration = c;
+    _setup.setCalibration(c.status);
+    _tracking?.configure(
+      face: c.face,
+      sizes: c.sizes,
+      horizontalFovDeg: c.horizontalFovDeg,
+      stationMarker: c.stationMarker,
+    );
   }
 
   void _syncCamera() {
@@ -251,10 +280,31 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
   }
 
-  void _calibrate() {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Kalibrasyon ekranı bir sonraki adımda (MD-7) gelecek.'),
-    ));
+  Future<void> _calibrate() async {
+    final CameraService? cam = camera;
+    if (cam == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Kalibrasyon için kamera gerekli.'),
+      ));
+      return;
+    }
+    final Calibration? saved = await Navigator.of(context).push<Calibration>(
+      MaterialPageRoute<Calibration>(
+        builder: (BuildContext context) => CalibrationScreen(
+          controller: CalibrationController(
+            camera: cam,
+            device: widget.device,
+            store: widget.calibrationStore,
+            analyzerFactory: widget.analyzerFactory,
+            previous: _calibration,
+            now: () => controller.now,
+          ),
+        ),
+      ),
+    );
+    if (saved != null && mounted) {
+      _applyCalibration(saved);
+    }
   }
 
   @override

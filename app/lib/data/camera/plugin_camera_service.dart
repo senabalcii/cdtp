@@ -131,6 +131,7 @@ class PluginCameraService extends ChangeNotifier
     _controller = null;
     final bool wasRecording = _recording;
     _recording = false;
+    _streaming = false;
     if (_status != CameraStatus.denied) {
       _set(CameraStatus.idle, null);
     }
@@ -189,6 +190,47 @@ class PluginCameraService extends ChangeNotifier
     _recording = true;
     onStarted(_now());
     changed();
+  }
+
+  bool _streaming = false;
+
+  @override
+  bool get isStreaming => _streaming;
+
+  @override
+  Future<void> startFrameStream(
+      void Function(CameraFrame frame) onFrame) async {
+    final CameraController? controller = _controller;
+    if (controller == null || _status != CameraStatus.ready || _recording) {
+      throw StateError('Kamera hazır değil');
+    }
+    if (_streaming) {
+      return;
+    }
+    await controller.startImageStream((CameraImage image) => onFrame(
+          CameraFrame(
+            receivedAt: _now(),
+            width: image.width,
+            height: image.height,
+            image: image,
+            gray: grayFromCameraImage(image),
+          ),
+        ));
+    _streaming = true;
+  }
+
+  @override
+  Future<void> stopFrameStream() async {
+    final CameraController? controller = _controller;
+    if (!_streaming) {
+      return;
+    }
+    _streaming = false;
+    try {
+      await controller?.stopImageStream();
+    } catch (_) {
+      // Camera already closed.
+    }
   }
 
   @override
