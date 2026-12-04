@@ -136,6 +136,8 @@ void main() {
         final Md5Harness h = Md5Harness(tester);
         await h.start(calibration: md5Full);
         await h.tapCard(kind);
+        await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+        await tester.pump();
         await tester.tap(find.byKey(const Key('criteriaLink')));
         await h.settle();
         expect(find.byType(TaskCriteriaScreen), findsOneWidget);
@@ -185,6 +187,8 @@ void main() {
       final Md5Harness h = Md5Harness(tester);
       await h.start(calibration: md5Full);
       await h.tapCard(TaskKind.charging);
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       await scrollIn(tester, TaskKind.charging,
@@ -199,6 +203,8 @@ void main() {
       final Md5Harness h = Md5Harness(tester);
       await h.start(calibration: md5Full);
       await h.tapCard(TaskKind.staticBalance);
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       await tester.ensureVisible(find.text('Şarj'));
@@ -224,6 +230,8 @@ void main() {
         (WidgetTester tester) async {
       final Md5Harness h = Md5Harness(tester);
       await h.start();
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       expect(h.enabled('criteriaStartButton'), isTrue, reason: 'G1');
