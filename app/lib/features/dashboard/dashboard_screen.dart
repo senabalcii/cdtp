@@ -10,6 +10,7 @@ import '../../data/calibration/calibration_store.dart';
 import '../../data/camera/camera_service.dart';
 import '../../data/record/record_store.dart';
 import '../../data/device/device_services.dart';
+import '../../demo/demo_world.dart';
 import '../../domain/calibration/calibration.dart';
 import '../../domain/evaluation/auto_end.dart';
 import '../../domain/evaluation/eval_input.dart';
@@ -56,6 +57,7 @@ class DashboardScreen extends StatefulWidget {
     this.analyzerFactory,
     this.calibrationStore = const SharedPreferencesCalibrationStore(),
     this.recordSink,
+    this.demo,
   });
 
   final RobotLinkController controller;
@@ -87,6 +89,10 @@ class DashboardScreen extends StatefulWidget {
   /// Where finished tests are sealed (MD-11); the app's documents folder
   /// when null.
   final RecordSink? recordSink;
+
+  /// Scripted robot of the demo mode (ADR-015); told when a test starts
+  /// and ends.
+  final DemoWorld? demo;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -237,6 +243,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (task == null || _setup.blockFor(controller.status) != null) {
       return;
     }
+    widget.demo?.beginTest(task, _setup.direction);
     _tracking?.begin();
     final TestRun started = _session.start(
       task: task,
@@ -260,6 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
     );
     _tracking?.end();
+    widget.demo?.endTest();
     _log.end();
     if (!mounted || done == null) {
       return;
@@ -551,6 +559,22 @@ class _DashboardScreenState extends State<DashboardScreen>
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (widget.demo != null) ...<Widget>[
+                        Card(
+                          key: const Key('demoCard'),
+                          child: SwitchListTile(
+                            key: const Key('demoFailSwitch'),
+                            title: const Text('Demo modu'),
+                            subtitle: const Text(
+                                'Robot ve kamera taklit ediliyor. Açıksa '
+                                'sonraki test hatalı senaryoyla çalışır.'),
+                            value: widget.demo!.failNext,
+                            onChanged: (bool v) =>
+                                setState(() => widget.demo!.failNext = v),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       LiveStatusCard(state: live),
                       if (_videoWarning != null)
                         Padding(

@@ -156,6 +156,10 @@ void main() {
       // The sealed test record is JSON by design (ADR-004, MD-11); it is
       // not a robot wire format.
       'lib/data/record/record_codec.dart',
+      // The demo robot plays the mock robot's placeholder format inside the
+      // app (ADR-015); the app itself still reads it only through the
+      // adapter.
+      'lib/demo/demo_robot.dart',
     };
     final Map<String, String> source = <String, String>{
       for (final File f in Directory('lib')
