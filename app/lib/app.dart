@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
 import 'data/camera/camera_service.dart';
 import 'data/camera/plugin_camera_service.dart';
+import 'data/robot/robot_connection.dart';
+import 'demo/demo_camera.dart';
 import 'features/connection/connection_screen.dart';
 import 'features/connection/robot_link_controller.dart';
 
@@ -32,8 +34,10 @@ class CdtpApp extends StatefulWidget {
 }
 
 class _CdtpAppState extends State<CdtpApp> {
-  late final RobotLinkController _link =
-      widget.linkController ?? RobotLinkController();
+  /// Demo robot and camera, used when the address is `demo` (ADR-015).
+  final DemoKit _demo = DemoKit();
+  late final RobotLinkController _link = widget.linkController ??
+      RobotLinkController(connector: _demo.connector(connectWebSocket));
   late final CameraService _camera = widget.camera ?? PluginCameraService();
 
   @override
@@ -50,6 +54,7 @@ class _CdtpAppState extends State<CdtpApp> {
     if (widget.camera == null) {
       _camera.dispose();
     }
+    _demo.dispose();
     super.dispose();
   }
 
@@ -64,7 +69,7 @@ class _CdtpAppState extends State<CdtpApp> {
       locale: const Locale('tr'),
       supportedLocales: const <Locale>[Locale('tr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: ConnectionScreen(controller: _link, camera: _camera),
+      home: ConnectionScreen(controller: _link, camera: _camera, demo: _demo),
     );
   }
 }

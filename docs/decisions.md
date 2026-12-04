@@ -125,3 +125,13 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - **JSON izni:** robot biçimi denetimi (md17 testi) `lib/data/record/record_codec.dart` dosyasına JSON için izin verir; bu dosya robotun haberleşme biçimi değildir.
   - **O3:** mühür üretilemezse kriter ✕ olur ve test asla "Geçti" yazılmaz.
 - **Sonuç:** Video süresinin test süresiyle karşılaştırılması (MD-6 Ö13) ve dışa aktarma MD-12'de yapılacak.
+
+## ADR-015 Demo modu (robot ve kamera olmadan deneme)
+- **Bağlam:** Sena uygulamanın bütün ekranlarını robot ve kamera olmadan, iPhone simülatöründe de deneyebilmek istedi (04.12.2026). Simülatörde kamera yoktur. Sahte robot (`tools/mock_robot`) tek seferlik senaryolar oynatır ve kamerayla uyumlu değildir.
+- **Karar:**
+  - Bağlantı ayarlarına adres olarak `demo` (port herhangi, ör. 1) girilirse uygulama içi demo modu açılır. Gerçek bağlantı yolu değişmez.
+  - `lib/demo/`: `DemoWorld` her görev için iki senaryo oynatır: biri geçer, biri kalır. Senaryolar G1 düşme, G2 ters yön, G3 geç şarj ve G4 kutu düşmesidir. Test dışında robot istasyonda durur, böylece kalibrasyonun istasyon adımı da yapılabilir.
+  - `DemoRobotConnection`, sahte robotla aynı yer tutucu JSON'u uygulamanın içinde üretir: hello, 1 Hz telemetri, şarj olayları ve pong. Uygulama bu mesajları yine yalnız adaptörden okur. md17 denetimi bu dosyaya JSON için izin verir.
+  - `DemoCameraService` 15 fps kare üretir ve sahnenin çizimini önizleme olarak gösterir. Videonun yerine küçük bir yer tutucu dosya kaydeder. Demo analizcisi görüntüyü işlemez, senaryodaki işaretçi konumlarını verir. İzleyici, otomatik bitiş, değerlendirme ve mühür gerçek koddur.
+  - Ana panelde "Demo modu" kartı görünür. Kartın anahtarı açıksa sonraki test hatalı senaryoyla çalışır.
+- **Sonuç:** Ekranlar ve akış her yerde denenebilir. Testler, her senaryonun gerçek motordan beklenen sonucu aldığını doğrular. ArUco tespiti demo modunda sınanmaz; onun için gerçek telefon ve basılı işaretçi gerekir.

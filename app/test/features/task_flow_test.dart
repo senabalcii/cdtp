@@ -165,6 +165,8 @@ void main() {
         CalibrationStatus(calibratedAt: tester.binding.clock.now()));
     await tester.pump();
     expect(find.byKey(const Key('balanceNoCalibrationNote')), findsNothing);
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pump();
     expect(find.textContaining('Hazır (bugün'), findsOneWidget);
     await tapCard(tester, TaskKind.integrated);
     expect(reasonText(tester), 'Kalibrasyonda istasyon noktası gerekli');
@@ -288,6 +290,8 @@ void main() {
     await pumpDashboard(tester,
         calibration: CalibrationStatus(calibratedAt: DateTime(2026, 11, 30)));
     await tapCard(tester, TaskKind.guidance);
+    await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('criteriaLink')));
     await settleRoute(tester);
     expect(find.byType(TaskCriteriaScreen), findsOneWidget);
@@ -320,6 +324,8 @@ void main() {
 
   testWidgets('S2b tabs switch between tasks', (WidgetTester tester) async {
     await pumpDashboard(tester);
+    await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+    await tester.pump();
     await tester.tap(find.byKey(const Key('criteriaLink')));
     await settleRoute(tester);
     expect(find.text('Statik Denge'), findsWidgets);
