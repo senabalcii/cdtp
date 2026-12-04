@@ -497,20 +497,41 @@ class _DashboardScreenState extends State<DashboardScreen>
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ana Panel'),
-        actions: <Widget>[
-          IconButton(
-            key: const Key('historyButton'),
-            tooltip: 'Geçmiş',
-            icon: const Icon(Icons.history),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (BuildContext context) =>
-                  HistoryScreen(records: _records),
-            )),
+        title: Text(_tab == 0 ? 'Ana Panel' : 'Raporlar'),
+      ),
+      bottomNavigationBar: NavigationBar(
+        key: const Key('dashboardTabs'),
+        selectedIndex: _tab,
+        onDestinationSelected: (int i) => setState(() => _tab = i),
+        destinations: const <Widget>[
+          NavigationDestination(
+            key: Key('testTab'),
+            icon: Icon(Icons.play_circle_outline),
+            selectedIcon: Icon(Icons.play_circle),
+            label: 'Test',
+          ),
+          NavigationDestination(
+            key: Key('reportsTab'),
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: 'Raporlar',
           ),
         ],
       ),
-      body: SafeArea(
+      // The reports are read again each time the tab opens, so a test
+      // that just finished is listed.
+      body: _tab == 1
+          ? HistoryScreen(
+              key: const Key('reportsView'), records: _records, embedded: true)
+          : _testTab(colors),
+    );
+  }
+
+  /// Tab shown on the dashboard: 0 = test, 1 = reports (S7).
+  int _tab = 0;
+
+  Widget _testTab(StatusColors colors) {
+    return SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -641,7 +662,6 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

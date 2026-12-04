@@ -16,9 +16,13 @@ enum HistoryFilter { all, staticBalance, guidance, charging, integrated, passed,
 /// records with decision, task, date, duration and integrity; rehearsal
 /// sessions grouped with their x/4 summary; a record opens read-only.
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key, required this.records});
+  const HistoryScreen(
+      {super.key, required this.records, this.embedded = false});
 
   final RecordSink records;
+
+  /// Shown as the "Raporlar" tab of S2: the dashboard owns the app bar.
+  final bool embedded;
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -56,7 +60,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Geçmiş')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('Geçmiş')),
       body: SafeArea(
         child: FutureBuilder<List<StoredRecord>>(
           future: _all,

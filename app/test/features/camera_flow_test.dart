@@ -118,6 +118,22 @@ void main() {
     expect(camera.closeCalls, greaterThanOrEqualTo(1));
   });
 
+  testWidgets('Raporlar tab lists the sealed reports, Test tab goes back',
+      (WidgetTester tester) async {
+    await pumpDashboard(tester);
+    expect(find.byKey(const Key('startButton')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reportsTab')));
+    await settle(tester);
+    expect(find.byKey(const Key('reportsView')), findsOneWidget);
+    expect(find.byKey(const Key('startButton')), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Raporlar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('testTab')));
+    await tester.pump();
+    expect(find.byKey(const Key('startButton')), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Ana Panel'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('permission refused: explanation, settings button, start blocked',
       (WidgetTester tester) async {
     await pumpDashboard(tester, openResult: CameraStatus.denied);
