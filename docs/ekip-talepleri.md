@@ -2,9 +2,22 @@
 
 Mobil uygulamanın çalışması için diğer ekiplerden gerekenler. Sena iletince **Durum** sütununu günceller (Bekliyor → İletildi → Anlaşıldı / Değişti).
 
-_Son güncelleme: 30.11.2026_
+_Son güncelleme: 18.12.2026_
 
 > Robotun yazılım/haberleşme tarafı (bağlantı adresi, mesaj biçimi) için öneri yazılmaz; uygulama bunları Ayarlar ekranından ve tek bir adaptör dosyasından karşılar (ADR-008, Sena kararı 30.11.2026).
+
+## Robot yazılımı / elektronik ekibi (Bluetooth)
+
+Robotun Bluetooth GATT düzeni ekipten alındı (18.12.2026, ADR-016) ve uygulamaya işlendi. Aşağıdakiler hâlâ açık:
+
+| # | Soru | Neden | Durum |
+|---|---|---|---|
+| R1 | Şarj durumu (`3c4a0006`) hangi değerlerle gelecek? `1`/`0`, `CHARGING`/`NOT_CHARGING` gibi | Şarj görevinde (G3) şarjın başladığı anı yakalamak. Uygulama şimdilik `1/0`, `TRUE/FALSE` ve `CHARGING` değerlerini kabul ediyor. | Bekliyor |
+| R2 | Eğim (`3c4a0005`) derece mi, hangi eksen, öne eğilme + mı? | Statik denge ve düşme (45°) ölçümü | Bekliyor |
+| R3 | Pil (`3c4a0004`) için tam dolu ve boş gerilim kaç volt? Pil tipi ve hücre sayısı nedir? | Ekranda yüzde göstermek için. Bu bilgi gelene kadar uygulama gerilimi gösteriyor. | Bekliyor |
+| R4 | Açılıştan beri geçen ms (`3c4a0008`) her saniye gönderiliyor mu? | Uygulama 1 Hz ölçümünü (Ö4-1) bu alanın güncellenme sıklığından yapıyor | Bekliyor |
+| R5 | Robot, servis UUID'sini reklam paketinde yayınlıyor mu? Bluetooth cihaz adı ne? | Uygulama robotu bu servise göre tarıyor | Bekliyor |
+| R6 | Robot düştüğünü ayrıca bildirecek mi (ör. bir durum alanı)? | Düşme şimdilik eğimden (≥ 45°) ve kameradan anlaşılıyor | Bekliyor |
 
 ## Mekanik ekip
 
