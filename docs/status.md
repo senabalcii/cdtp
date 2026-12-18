@@ -2,6 +2,16 @@
 
 _Son güncelleme: 23.11.2026, 22:40_
 
+## 18.12.2026 – Bluetooth LE (MD-18)
+- Sena'nın kararı: robot bağlantısı yalnız Bluetooth LE olacak, Wi-Fi kaldırıldı. Robot ekibinin GATT düzeni uygulamaya işlendi (ADR-016).
+- Deneme sürümü: APK `deneme-14` (`release/try-1` @ 5e1c653). Demo modu, Raporlar sekmesi ve BLE bu sürümde. CI yeşil.
+- Sahte robot artık ESP32'yi BLE ile taklit ediyor: `python tools/mock_robot/mock_robot.py` (`--na` ile bugünkü yazılım gibi).
+- Robot ekibine açık sorular `docs/ekip-talepleri.md` R1–R6'da: şarj değerleri, eğim birimi, pil gerilim aralığı, 1 Hz, reklam/cihaz adı, düşme bilgisi.
+- Sıradakiler:
+  - Gerçek ESP32 ile bağlantı denemesi.
+  - PR #9–#16 için bağımsız inceleme ve test, ardından `main`'e sırayla birleştirme.
+  - iOS'ta BLE izni gerçek cihazda denenecek.
+
 ## 02.12.2026 akşam – deneme sürümü
 - **Telefona kurulabilir Android sürümü:** GitHub Releases → "Deneme sürümü 4" (`cdtp-deneme.apk`), dal `release/try-1`. Rehber: `docs/deneme-rehberi.md`, yazdırılacak işaretçiler: `docs/cdtp-isaretciler.pdf`.
 - **İçerik:** MD-7 ile MD-15 arasındaki işler yığılı dallarda (PR #9–#14). Hepsi CI'da analyze ve test temiz (release/try-1). Bağımsız inceleme: MD-8 iki tur yapıldı, düzeltmeler hazır. MD-7 ve MD-9–MD-15 için inceleme henüz yapılmadı.
