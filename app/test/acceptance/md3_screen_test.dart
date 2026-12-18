@@ -267,12 +267,15 @@ void main() {
       for (final File f in files) f.path.replaceAll(r'\', '/'): f.readAsStringSync(),
     };
 
-    // Raw socket writes exist only inside the connection class.
-    final List<String> sinkWriters = source.entries
-        .where((MapEntry<String, String> e) => e.value.contains('.sink.add('))
+    // Nothing writes to the robot over Bluetooth: the robot has no
+    // characteristic for the app (ADR-016), so the ping goes nowhere.
+    final List<String> writers = source.entries
+        .where((MapEntry<String, String> e) =>
+            e.value.contains('UniversalBle.write') ||
+            e.value.contains('.sink.add('))
         .map((MapEntry<String, String> e) => e.key)
         .toList();
-    expect(sinkWriters, <String>['lib/data/robot/robot_connection.dart']);
+    expect(writers, isEmpty);
 
     // sendText is called in one place, with a ping.
     final RegExp call = RegExp(r'\.sendText\(\s*([^;]*)\)\s*;');
