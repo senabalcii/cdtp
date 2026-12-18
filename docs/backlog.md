@@ -23,7 +23,8 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | İncelemede |
 | MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | İncelemede |
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
-| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti |
+| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti (MD-18 ile değişti) |
+| MD-18 | Robot bağlantısı Bluetooth LE (robot ekibinin GATT düzeni) | P0 | Ö4-1 | İncelemede |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -250,3 +251,22 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Mesaj biçimi tek adaptörde (`RobotProtocol`): uygulamanın geri kalanı biçimden bağımsız; adaptör yalnız ping kodlayabilir.
 - **Bağımlılık:** MD-3
 - **Not:** Sena'nın 30.11.2026 kararından doğdu (ADR-008).
+
+### MD-18 Robot bağlantısı Bluetooth LE
+- **Durum:** İncelemede
+- **Öncelik:** P0
+- **Şartname:** Ö4-1 (kablosuz iletişim, 1 Hz, şarj ve eğim canlı)
+- **Hikâye:** Test yapan kullanıcı olarak robotu telefonda Bluetooth ile bulup bağlanmak istiyorum. Böylece ESP32'nin gönderdiği şarj, eğim, pil ve eldiven bilgileri canlı görünsün.
+- **Kabul kriterleri:**
+  - [ ] Wi-Fi bağlantısı uygulamadan kalktı. Bağlantı ayarlarında **Robotu tara** robotun servisini (`3c4a0001-…`) yayınlayan cihazları listeler. Listede servisi yayınlamayan cihazlar için "Tüm Bluetooth cihazlarını göster" seçeneği vardır. Seçilen cihaz saklanır; varsayılan cihaz yoktur.
+  - [ ] Bluetooth kapalıysa ya da izin verilmediyse Türkçe bir uyarı görünür.
+  - [ ] Bağlanınca 8 karakteristik (`3c4a0002`–`0009`) bir kez okunur (READ) ve bildirimlerine abone olunur (NOTIFY). Değerler UTF-8 metindir ve her biri kendi alanını günceller.
+  - [ ] `NA` gelen alan "Ölçülmüyor" gösterilir; 0 ya da %0 gösterilmez. Değerlendirmede ölçülmemiş kabul edilir.
+  - [ ] Eldiven komutu ("Sağa dön komutu alındı") ve eldiven–robot bağlantısı (LINK_LOST vb.) ayrı gösterilir. Telefonun bağlantısıyla karıştırılmaz.
+  - [ ] 2 s'den uzun güncellenmeyen değer güncel gösterilmez. Telefon bağlantısı koparsa değerler "son bilinen" olarak gösterilir.
+  - [ ] 1 Hz: Açılıştan beri geçen ms değerinin (`3c4a0008`) her güncellemesi bir telemetri sayılır. Ölçülen sıklık canlı panelde ve raporda görünür.
+  - [ ] Şarj değeri 0→1 olunca şarj başlangıcı o anda kaydedilir (G3).
+  - [ ] Sahte robot aynı GATT düzenini BLE ile taklit eder (`--na` ile bugünkü yazılım gibi).
+  - [ ] Demo modu Bluetooth olmadan çalışmaya devam eder.
+- **Bağımlılık:** MD-17
+- **Not:** Bu madde Sena'nın 18.12.2026 kararından doğdu: BLE ile, yalnız Bluetooth kullanılacak. GATT düzeni robot ekibinden alındı (ADR-016). Açık sorular `docs/ekip-talepleri.md`'de.

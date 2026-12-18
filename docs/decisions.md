@@ -9,7 +9,7 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 
 ## ADR-002 Robot bağlantısı: Wi-Fi + WebSocket + JSON
 - **Bağlam:** Haberleşme Wi-Fi olacak (Sena'nın kararı). 1 Hz telemetri, 2 s'den uzun kopmama şartı var.
-- **Karar:** Uygulama Wi-Fi üzerinden robota istemci olarak bağlanır. **ADR-008 ile güncellendi:** bağlantı adresi ve mesaj biçimi uygulamada sabit değildir.
+- **Karar:** Uygulama Wi-Fi üzerinden robota istemci olarak bağlanır. **ADR-016 ile yerini Bluetooth LE aldı.** **ADR-008 ile güncellendi:** bağlantı adresi ve mesaj biçimi uygulamada sabit değildir.
 - **Sonuç:** Robot ve telefon aynı ağda olmalı.
 
 ## ADR-003 Kamera takibi: ArUco işaretçisi
@@ -135,3 +135,24 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - `DemoCameraService` 15 fps kare üretir ve sahnenin çizimini önizleme olarak gösterir. Videonun yerine küçük bir yer tutucu dosya kaydeder. Demo analizcisi görüntüyü işlemez, senaryodaki işaretçi konumlarını verir. İzleyici, otomatik bitiş, değerlendirme ve mühür gerçek koddur.
   - Ana panelde "Demo modu" kartı görünür. Kartın anahtarı açıksa sonraki test hatalı senaryoyla çalışır.
 - **Sonuç:** Ekranlar ve akış her yerde denenebilir. Testler, her senaryonun gerçek motordan beklenen sonucu aldığını doğrular. ArUco tespiti demo modunda sınanmaz; onun için gerçek telefon ve basılı işaretçi gerekir.
+
+## ADR-016 Robot bağlantısı: Bluetooth LE ve robot ekibinin GATT düzeni
+- **Bağlam:** Sena (18.12.2026): Robotla bağlantı Bluetooth olacak, yalnız Bluetooth kullanılacak, tür BLE. Robot ekibi veri akışını bildirdi: Eldiven → ESP-NOW → robot ESP32 → BLE → telefon.
+  - Servis `3c4a0001-8e6c-4a9f-9c48-7e83b16f4d20`.
+  - Her değer ayrı bir karakteristikte, UTF-8 metin olarak gelir; ölçülmeyen değer `NA` olur.
+  - Değerler değişince ve yaklaşık saniyede bir gönderilir; alanlar tek bir paket gibi birlikte gelmez.
+  - iPhone klasik Bluetooth'u desteklemediği için BLE seçildi.
+- **Karar:**
+  - Kütüphane: `universal_ble` (BSD-3). `flutter_blue_plus` ticari kullanımda lisans istiyor; bu kütüphanede böyle bir sınır yok.
+  - Robot, ayarlarda servis UUID'sine göre taranıp seçilir. Cihaz kimliği `ble://robot?id=…` olarak saklanır; varsayılan cihaz yoktur (ADR-008 sürüyor). Wi-Fi/WebSocket uygulamadan kaldırıldı.
+  - GATT düzeni (UUID'ler, değer biçimi) robot ekibinin mesaj biçimidir ve tek adaptörde durur: `RobotGatt` ve `RobotAdapter`, `robot_protocol.dart` içinde. Bağlantı katmanı her değeri `gatt:<uuid>=<metin>` çerçevesi olarak adaptöre verir.
+  - Adaptör alanları birleştirir:
+    - `3c4a0008` (açılıştan beri geçen ms) her geldiğinde bir telemetri mesajı üretir. Bu tik 1 Hz ölçümüdür ve robot saatidir.
+    - Telemetri mesajı diğer alanların son değerlerini taşır. 2 s'den eski bir değer taşınmaz.
+    - Komut ve eldiven bağlantısı beklemeden ayrı mesaj olarak gelir.
+    - Şarj 0→1 olunca şarj başlangıcı olayı üretilir.
+  - Pil, eğim ve şarj boş (null) olabilir. Ekranda "Ölçülmüyor" yazar. Değerlendirmede eğimsiz mesajlar düşme için telemetri boşluğu sayılır; o aralıkta kamera yedeği (T10) devreye girer, kamera da görmediyse sonuç "ölçülemedi" olur.
+  - Robotta yazma karakteristiği yok, bu yüzden ping gönderilmez. Saat eşlemesi yerine alma zamanları kullanılır; bu yedek önceden de vardı.
+  - Şarj değeri için `1/0`, `TRUE/FALSE`, `CHARGING` kabul edilir. Robot ekibi kesin değeri verince adaptörde daraltılır.
+  - Sahte robot (`tools/mock_robot`) aynı düzeni `bless` ile BLE çevre birimi olarak taklit eder. Demo robotu ve testler JSON yer tutucusunu kullanmaya devam eder; adaptör iki biçimi de çözer.
+- **Sonuç:** Gerçek robot gelince yalnız eşleşme denenecek. Pilin yüzdesi, gerilim aralığı bilinmeden hesaplanamaz; o zamana kadar gerilim gösterilir.
