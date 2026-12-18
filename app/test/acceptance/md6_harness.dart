@@ -17,7 +17,7 @@ import '../support/fake_camera.dart';
 import '../support/fake_robot.dart';
 import 'md5_harness.dart' show FakeScreenAwake;
 
-const String md6Endpoint = 'ws://10.0.0.7:8765/telemetry';
+const String md6Endpoint = 'ble://robot?id=ROBOT-7';
 
 /// Fake camera whose stop fails after the recording ends (file not saved).
 class StopFailsCamera extends FakeCameraService {

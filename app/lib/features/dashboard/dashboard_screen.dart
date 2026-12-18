@@ -543,10 +543,12 @@ class _DashboardScreenState extends State<DashboardScreen>
                       LinkStatusView.of(controller.status, colors);
                   final double? hz = controller.rateHz;
                   final LivePanelState live = LivePanelState.from(
-                    controller.lastTelemetry,
-                    controller.monitor.lastTelemetryAt,
-                    controller.now,
-                  );
+          controller.lastTelemetry,
+          controller.monitor.lastTelemetryAt,
+          controller.now,
+          glove: controller.lastGlove,
+          gloveAt: controller.lastGloveAt,
+        );
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     children: <Widget>[

@@ -27,7 +27,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     link = RobotLinkController(
       connector: robot.connect,
-      store: MemoryAddressStore('192.168.4.1:8765/telemetry'),
+      store: MemoryAddressStore('ble://robot?id=ROBOT-4'),
       now: () => tester.binding.clock.now(),
     );
     await tester.pumpWidget(
@@ -129,7 +129,7 @@ void main() {
     await pumpApp(tester);
     await tapConnect(tester);
     expect(
-        find.text('Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin.'),
+        find.text('Robota ulaşılamadı. Bluetooth açık mı, robot yakında mı?'),
         findsOneWidget);
     await tester.pump(const Duration(milliseconds: 600));
     await deliver(tester);

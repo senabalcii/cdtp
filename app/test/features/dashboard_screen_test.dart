@@ -22,14 +22,14 @@ void main() {
     robot = FakeRobot();
     link = RobotLinkController(
       connector: robot.connect,
-      store: MemoryAddressStore('ws://10.0.0.7:8765/telemetry'),
+      store: MemoryAddressStore('ble://robot?id=ROBOT-7'),
       now: () => tester.binding.clock.now(),
     );
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
       home: DashboardScreen(controller: link),
     ));
-    link.connect('ws://10.0.0.7:8765/telemetry');
+    link.connect('ble://robot?id=ROBOT-7');
     await deliver(tester);
   }
 
@@ -174,7 +174,7 @@ void main() {
       theme: AppTheme.dark,
       home: DashboardScreen(controller: link),
     ));
-    link.connect('ws://10.0.0.7:8765/telemetry');
+    link.connect('ble://robot?id=ROBOT-7');
     await deliver(tester);
     robot.last.telemetry(1, charging: true);
     await deliver(tester);

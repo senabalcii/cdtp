@@ -4,9 +4,15 @@ Implements docs/protocol.md v0.2 so the app can be developed and tested
 without robot hardware: 1 Hz telemetry with yaw, instant charging events,
 and ping/pong with the robot clock for clock synchronisation.
 
+The app talks to the robot over Bluetooth LE (ADR-016), so the default
+transport is a BLE peripheral with the robot's own GATT layout
+(`ble_server.py`, needs `bless`). The WebSocket transport and its JSON
+placeholder stay only for the mock's own tests.
+
 Usage:
-    python mock_robot.py                      # normal scenario on 0.0.0.0:8765
+    python mock_robot.py                      # normal scenario over Bluetooth LE
     python mock_robot.py --scenario dropout   # see --help for all scenarios
+    python mock_robot.py --transport ws       # WebSocket on 0.0.0.0:8765 (tests)
 """
 
 from __future__ import annotations
@@ -249,7 +255,12 @@ async def run(host: str, port: int, scenario: str, period_s: float, ready: async
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CDTP mock robot (protocol v0.2)")
+    parser = argparse.ArgumentParser(description="CDTP mock robot (placeholder protocol v0.2)")
+    parser.add_argument("--transport", choices=["ble", "ws"], default="ble",
+                        help="ble: Bluetooth LE peripheral for the app (default); "
+                             "ws: WebSocket, only for the mock's own tests")
+    parser.add_argument("--na", action="store_true",
+                        help="BLE: send battery, tilt and charging as NA, like the robot's firmware today")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--scenario", choices=sorted(SCENARIOS), default="normal")
@@ -261,7 +272,12 @@ def main() -> None:
             print(f"{name:13s} {desc}")
         return
     try:
-        asyncio.run(run(args.host, args.port, args.scenario, args.period))
+        if args.transport == "ble":
+            import ble_server
+
+            asyncio.run(ble_server.run_ble(args.scenario, args.period, args.na))
+        else:
+            asyncio.run(run(args.host, args.port, args.scenario, args.period))
     except KeyboardInterrupt:
         pass
 

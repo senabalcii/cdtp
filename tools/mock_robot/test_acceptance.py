@@ -163,7 +163,8 @@ def test_two_clients_are_served_independently():
 def test_cli_single_command_listens_on_all_interfaces():
     port = free_port()
     proc = subprocess.Popen(
-        [sys.executable, str(HERE / "mock_robot.py"), "--port", str(port), "--scenario", "normal"],
+        [sys.executable, str(HERE / "mock_robot.py"), "--transport", "ws", "--port", str(port),
+         "--scenario", "normal"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
     try:
