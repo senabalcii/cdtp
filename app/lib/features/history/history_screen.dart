@@ -202,11 +202,14 @@ class RecordViewScreen extends StatelessWidget {
     }));
     final File txt = File('${tmp.path}/test-${record.index}.txt');
     await txt.writeAsString(reportText(record));
-    await Share.shareXFiles(<XFile>[
-      XFile(txt.path),
-      XFile(json.path),
-      if (record.videoFile != null) XFile(record.videoFile!.path),
-    ], subject: 'CDTP test #${record.index}');
+    await SharePlus.instance.share(ShareParams(
+      files: <XFile>[
+        XFile(txt.path),
+        XFile(json.path),
+        if (record.videoFile != null) XFile(record.videoFile!.path),
+      ],
+      subject: 'CDTP test #${record.index}',
+    ));
   }
 
   @override
