@@ -141,7 +141,7 @@ void main() {
       final int eventAt = got.indexWhere((RobotMessage m) =>
           m is RobotEventMessage && m.name == RobotNames.chargingStarted);
       final int firstCharging =
-          got.indexWhere((RobotMessage m) => m is TelemetryMessage && m.charging);
+          got.indexWhere((RobotMessage m) => m is TelemetryMessage && m.charging == true);
       expect(eventAt, isNonNegative);
       expect(eventAt, lessThan(firstCharging));
       expect(got.last, isA<PongMessage>());
