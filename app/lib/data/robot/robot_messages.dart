@@ -19,27 +19,82 @@ class HelloMessage extends RobotMessage {
   final String protocol;
 }
 
-/// 1 Hz telemetry.
+/// 1 Hz telemetry. Values the robot does not measure (yet) are null and
+/// shown as "Ölçülmüyor", never as 0 (ADR-016).
 class TelemetryMessage extends RobotMessage {
   const TelemetryMessage({
-    required this.seq,
+    this.seq,
     required this.robotTimeMs,
-    required this.batteryPercent,
-    required this.charging,
-    required this.tiltDeg,
+    this.batteryPercent,
+    this.charging,
+    this.tiltDeg,
     this.batteryVoltage,
     this.yawDeg,
     this.state,
+    this.command,
+    this.gloveLink,
+    this.acceptedPackets,
+    this.lastPacketAgeMs,
   });
 
-  final int seq;
+  /// Message counter, when the robot sends one (lost-message count).
+  final int? seq;
+
+  /// Robot clock: milliseconds since it started.
   final int robotTimeMs;
-  final int batteryPercent;
-  final bool charging;
-  final double tiltDeg;
+  final int? batteryPercent;
+  final bool? charging;
+  final double? tiltDeg;
   final double? batteryVoltage;
   final double? yawDeg;
   final String? state;
+
+  /// Last command the robot received from the glove.
+  final GloveCommand? command;
+
+  /// Glove–robot link as the robot reports it (not the phone's link).
+  final GloveLink? gloveLink;
+
+  /// Glove packets the robot has accepted since it started.
+  final int? acceptedPackets;
+
+  /// Age of the last accepted glove packet, ms.
+  final int? lastPacketAgeMs;
+}
+
+/// Command the robot received from the glove. It says what was asked, not
+/// what the robot did; the camera measures the motion.
+enum GloveCommand {
+  stop('Dur'),
+  forward('İleri'),
+  backward('Geri'),
+  left('Sola dön'),
+  right('Sağa dön');
+
+  const GloveCommand(this.label);
+
+  final String label;
+}
+
+/// Glove–robot link state reported by the robot.
+enum GloveLink {
+  ok('Bağlı'),
+  lost('Bağlantı yok'),
+  sensorInvalid('Sensör verisi geçersiz'),
+  waitNeutral('Nötr konum bekleniyor');
+
+  const GloveLink(this.label);
+
+  final String label;
+}
+
+/// A glove command or glove-link change, passed on at once (between
+/// telemetry ticks).
+class GloveMessage extends RobotMessage {
+  const GloveMessage({this.command, this.link});
+
+  final GloveCommand? command;
+  final GloveLink? link;
 }
 
 /// Names the adapter gives to robot events and states (ADR-008); the rest

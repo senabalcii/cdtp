@@ -22,7 +22,7 @@ import '../support/marker_render.dart';
 import '../support/memory_records.dart';
 import '../support/sync_analyzers.dart';
 
-const String _endpoint = 'ws://10.0.0.7:8765/telemetry';
+const String _endpoint = 'ble://robot?id=ROBOT-7';
 
 class _NoAwake implements ScreenAwake {
   @override

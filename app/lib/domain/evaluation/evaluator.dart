@@ -138,13 +138,18 @@ class _Evaluator {
       if (s.receivedAt < from || s.receivedAt >= to) {
         continue;
       }
-      if (s.tiltDeg.abs() >= SpecConfig.fallTiltDeg - _eps || s.fallenState) {
+      final double? tilt = s.tiltDeg;
+      if ((tilt != null && tilt.abs() >= SpecConfig.fallTiltDeg - _eps) ||
+          s.fallenState) {
         first = s.receivedAt;
         break;
       }
     }
     bool covered = true;
-    for (final (Duration a, Duration b) in _telemetryGaps(from, to)) {
+    // Messages without a tilt value do not tell a fall either: the camera
+    // covers them like a telemetry gap.
+    for (final (Duration a, Duration b)
+        in _telemetryGaps(from, to, tiltOnly: true)) {
       final List<CamSample> cam = <CamSample>[
         for (final CamSample c in track.visible)
           if (c.t >= a && c.t <= b) c,
@@ -171,10 +176,14 @@ class _Evaluator {
 
   /// T11 gaps > 2,00 s between telemetry arrivals inside [from, to]; also
   /// from [from] to the first and from the last to [to].
-  List<(Duration, Duration)> _telemetryGaps(Duration from, Duration to) {
+  List<(Duration, Duration)> _telemetryGaps(Duration from, Duration to,
+      {bool tiltOnly = false}) {
     final List<(Duration, Duration)> gaps = <(Duration, Duration)>[];
     Duration last = from;
     for (final TelemetrySample s in input.telemetry) {
+      if (tiltOnly && s.tiltDeg == null && !s.fallenState) {
+        continue;
+      }
       if (s.receivedAt <= from) {
         last = s.receivedAt > last ? s.receivedAt : last;
         continue;
@@ -307,20 +316,27 @@ class _Evaluator {
           EvalSource.telemetry, EvalStatus.info,
           measured: '${_s(lateFall)}\'de düştü');
     }
-    double maxTilt = 0;
-    for (final TelemetrySample s in input.telemetry) {
-      if (s.receivedAt <= windowEnd) {
-        maxTilt = math.max(maxTilt, s.tiltDeg.abs());
-      }
-    }
     _row('G1.tilt', 'En büyük |eğim|', EvalTag.info, EvalSource.telemetry,
         EvalStatus.info,
-        measured: '${formatDecimal(maxTilt, 1)}°');
+        measured: _maxTiltText(windowEnd));
     _row('G1.drift', 'Başlangıçtan en büyük uzaklaşma', EvalTag.info,
         EvalSource.camera, EvalStatus.info,
         measured: input.calibrated ? _m(_maxDistance(windowEnd)) : 'ölçülmedi',
         note: input.calibrated ? null : 'kalibrasyon yok');
     return input.end;
+  }
+
+  /// Largest |tilt| up to [until], or "ölçülmedi" when the robot sent no
+  /// tilt value (`NA`).
+  String _maxTiltText(Duration until) {
+    double? maxTilt;
+    for (final TelemetrySample s in input.telemetry) {
+      final double? tilt = s.tiltDeg;
+      if (s.receivedAt <= until && tilt != null) {
+        maxTilt = math.max(maxTilt ?? 0, tilt.abs());
+      }
+    }
+    return maxTilt == null ? 'ölçülmedi' : '${formatDecimal(maxTilt, 1)}°';
   }
 
   double _maxDistance(Duration until) {
@@ -489,7 +505,7 @@ class _Evaluator {
     }
     for (int i = 0; i < input.telemetry.length; i++) {
       final TelemetrySample s = input.telemetry[i];
-      if (s.charging) {
+      if (s.charging == true) {
         final Duration at = i == 0 ? s.at : input.telemetry[i - 1].at;
         return (at, true, 1);
       }
@@ -641,15 +657,9 @@ class _Evaluator {
       reasons.add('zaman aşımı (${_s(timeout)})');
     }
     // [B]
-    double maxTilt = 0;
-    for (final TelemetrySample s in input.telemetry) {
-      if (s.receivedAt <= until) {
-        maxTilt = math.max(maxTilt, s.tiltDeg.abs());
-      }
-    }
     _row('$prefix.tilt', 'En büyük |eğim|', EvalTag.info,
         EvalSource.telemetry, EvalStatus.info,
-        measured: '${formatDecimal(maxTilt, 1)}°');
+        measured: _maxTiltText(until));
     return (until, arrival, chargeInTime ? chargeAt : null);
   }
 

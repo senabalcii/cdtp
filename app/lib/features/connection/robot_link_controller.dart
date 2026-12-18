@@ -22,9 +22,9 @@ class RobotLinkController extends ChangeNotifier {
     LinkMonitor? monitor,
     ClockSync? clockSync,
     DateTime Function()? now,
-    RobotProtocol protocol = const JsonRobotProtocol(),
-  })  : _connector = connector ?? connectWebSocket,
-        _protocol = protocol,
+    RobotProtocol? protocol,
+  })  : _connector = connector ?? connectBle,
+        _protocol = protocol ?? RobotAdapter(now: now ?? (() => clock.now())),
         _now = now ?? (() => clock.now()),
         _store = store ?? const SharedPreferencesAddressStore(),
         monitor = monitor ?? LinkMonitor(),
@@ -40,8 +40,9 @@ class RobotLinkController extends ChangeNotifier {
   final LinkMonitor monitor;
   final ClockSync clockSync;
 
-  /// Saved robot endpoint (`ws://host:port/path`), or empty when the user has
-  /// not entered one yet. There is no default (ADR-008).
+  /// Saved robot address (a `ble://robot?...` target, ADR-016, or the demo
+  /// robot), or empty when the user has not chosen one yet. There is no
+  /// default (ADR-008).
   String addressText = '';
 
   /// True when a valid endpoint has been saved.
@@ -52,6 +53,8 @@ class RobotLinkController extends ChangeNotifier {
   HelloMessage? _hello;
   TelemetryMessage? _lastTelemetry;
   RobotEventMessage? _lastEvent;
+  GloveMessage? _lastGlove;
+  DateTime? _lastGloveAt;
   String? _errorText;
 
   bool _wanted = false;
@@ -70,6 +73,11 @@ class RobotLinkController extends ChangeNotifier {
   HelloMessage? get hello => _hello;
   TelemetryMessage? get lastTelemetry => _lastTelemetry;
   RobotEventMessage? get lastEvent => _lastEvent;
+
+  /// Last glove command and glove–robot link reported by the robot, and
+  /// when (MD-18). Merged: a command update keeps the last link and back.
+  GloveMessage? get lastGlove => _lastGlove;
+  DateTime? get lastGloveAt => _lastGloveAt;
   String? get errorText => _errorText;
   Uri? get address => _address;
 
@@ -109,7 +117,7 @@ class RobotLinkController extends ChangeNotifier {
   }
 
   static const String _invalidAddress =
-      'Geçersiz bağlantı ayarı. Adres ve port gerekli, ör. 10.0.0.5:9000/yol';
+      'Geçersiz bağlantı ayarı. Robotu ve UUID\'leri Bağlantı ayarları\'ndan seçin.';
 
   /// Starts connecting to [input]. Returns false when the address is invalid.
   bool connect(String input) {
@@ -129,6 +137,8 @@ class RobotLinkController extends ChangeNotifier {
       _hello = null;
       _lastTelemetry = null;
       _lastEvent = null;
+      _lastGlove = null;
+      _lastGloveAt = null;
     }
     _wanted = true;
     unawaited(_store.save(addressText));
@@ -159,6 +169,7 @@ class RobotLinkController extends ChangeNotifier {
         return;
       }
       _connection = connection;
+      _protocol.reset();
       monitor.onConnected(_now());
       _errorText = null;
       _subscription = connection.incoming.listen(
@@ -174,7 +185,7 @@ class RobotLinkController extends ChangeNotifier {
       if (_disposed || !_wanted || generation != _generation) {
         return;
       }
-      _errorText = 'Robota ulaşılamadı. Wi-Fi ağını ve adresi kontrol edin.';
+      _errorText = 'Robota ulaşılamadı. Bluetooth açık mı, robot yakında mı?';
       _evaluate();
       notifyListeners();
       _scheduleRetry(generation);
@@ -204,7 +215,7 @@ class RobotLinkController extends ChangeNotifier {
 
   void _onFrame(String raw) {
     final DateTime now = _now();
-    final RobotMessage message;
+    final RobotMessage? message;
     try {
       message = _protocol.decode(raw);
     } on ProtocolException {
@@ -213,15 +224,26 @@ class RobotLinkController extends ChangeNotifier {
       return;
     }
     switch (message) {
+      case null:
+        break;
+      case final GloveMessage glove:
+        _lastGlove = GloveMessage(
+          command: glove.command ?? _lastGlove?.command,
+          link: glove.link ?? _lastGlove?.link,
+        );
+        _lastGloveAt = now;
       case final HelloMessage hello:
         if (_hello != null && _hello!.robotId != hello.robotId) {
           clockSync.reset();
         }
         _hello = hello;
       case final TelemetryMessage telemetry:
-        final int? previousSeq = _lastTelemetry?.seq;
-        if (previousSeq != null && telemetry.seq <= previousSeq) {
-          // seq went backwards: the robot restarted, its clock too.
+        final TelemetryMessage? previous = _lastTelemetry;
+        final int? previousSeq = previous?.seq;
+        final int? seq = telemetry.seq;
+        if ((previousSeq != null && seq != null && seq <= previousSeq) ||
+            (previous != null && telemetry.robotTimeMs < previous.robotTimeMs)) {
+          // seq or the robot clock went backwards: the robot restarted.
           clockSync.reset();
         }
         monitor.onTelemetry(telemetry.seq, now);
@@ -252,7 +274,7 @@ class RobotLinkController extends ChangeNotifier {
     try {
       connection.sendText(_protocol.encodePing(_now().millisecondsSinceEpoch));
     } catch (_) {
-      // A broken socket is detected by the stream closing.
+      // A broken link is detected by the stream closing.
     }
   }
 
@@ -269,7 +291,7 @@ class RobotLinkController extends ChangeNotifier {
     _setStatus(next);
     final Duration? silence = monitor.connectionSilenceAt(now);
     if (_connection != null && silence != null && silence > monitor.lostAfter) {
-      // Socket is open but the robot is silent: open a fresh connection.
+      // Link is open but the robot is silent: open a fresh connection.
       _open();
     }
   }

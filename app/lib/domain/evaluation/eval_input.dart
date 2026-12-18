@@ -28,15 +28,16 @@ class TelemetrySample {
   const TelemetrySample(
     this.receivedAt, {
     required this.tiltDeg,
-    this.charging = false,
+    this.charging,
     this.fallenState = false,
     this.robotTime,
   });
 
   /// Test time the message arrived on the phone.
   final Duration receivedAt;
-  final double tiltDeg;
-  final bool charging;
+  /// Null when the robot does not measure it (`NA`, ADR-016).
+  final double? tiltDeg;
+  final bool? charging;
 
   /// The robot reported a fall (`state`), T10.
   final bool fallenState;

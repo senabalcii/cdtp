@@ -343,10 +343,12 @@ class _StatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
     final LivePanelState live = LivePanelState.from(
-      link.lastTelemetry,
-      link.monitor.lastTelemetryAt,
-      link.now,
-    );
+          link.lastTelemetry,
+          link.monitor.lastTelemetryAt,
+          link.now,
+          glove: link.lastGlove,
+          gloveAt: link.lastGloveAt,
+        );
     final double? hz = link.rateHz;
     final Color valueColor = live.stale
         ? colors.muted
@@ -382,7 +384,7 @@ class _StatusLine extends StatelessWidget {
             ],
           ),
         );
-    return Row(
+    final Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         cell('Pil', live.batteryText, 'liveBattery'),
@@ -394,6 +396,24 @@ class _StatusLine extends StatelessWidget {
                 : link.status == LinkStatus.weak
                     ? colors.warning
                     : colors.danger),
+      ],
+    );
+    final String glove = <String?>[
+      live.gloveText,
+      if (live.gloveLinkLost) 'Eldiven–robot: ${live.gloveLinkText}',
+    ].whereType<String>().join(' · ');
+    if (glove.isEmpty) {
+      return row;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        row,
+        const SizedBox(height: 4),
+        Text(glove,
+            key: const Key('liveGlove'),
+            style: TextStyle(
+                color: live.gloveLinkLost ? colors.warning : colors.muted)),
       ],
     );
   }
@@ -501,6 +521,8 @@ class _MotionBadges extends StatelessWidget {
           link.lastTelemetry,
           link.monitor.lastTelemetryAt,
           link.now,
+          glove: link.lastGlove,
+          gloveAt: link.lastGloveAt,
         );
         final MotionState m = classifyMotion(
           tracking.tracker.samples,

@@ -88,7 +88,7 @@ class LinkMonitor {
   }
 
   /// Valid telemetry with sequence number [seq] arrived at [at].
-  void onTelemetry(int seq, DateTime at) {
+  void onTelemetry(int? seq, DateTime at) {
     final DateTime? previous = _lastTelemetryAt;
     if (previous != null) {
       final Duration gap = at.difference(previous);
@@ -100,10 +100,11 @@ class LinkMonitor {
       }
     }
     final int? last = _lastSeq;
-    if (last != null && seq > last + 1) {
+    if (seq != null && last != null && seq > last + 1) {
       _lostCount += seq - last - 1;
     }
-    // seq <= last means the robot restarted: start counting again.
+    // seq <= last means the robot restarted: start counting again. A robot
+    // without a counter has no lost-message count.
     _lastSeq = seq;
     _lastTelemetryAt = at;
     _telemetrySinceConnect = true;

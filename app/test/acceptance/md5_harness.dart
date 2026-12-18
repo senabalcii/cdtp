@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_robot.dart';
 
-const String md5Endpoint = 'ws://10.0.0.7:8765/telemetry';
+const String md5Endpoint = 'ble://robot?id=ROBOT-7';
 
 /// Calibrated, with the station point (T6) recorded.
 final CalibrationStatus md5Full =
