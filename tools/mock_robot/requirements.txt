@@ -1,2 +1,4 @@
 websockets>=13
 pytest>=8
+# Bluetooth LE peripheral (default mode). macOS: CoreBluetooth, Linux: BlueZ.
+bless>=0.2.6

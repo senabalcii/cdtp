@@ -1,19 +1,28 @@
 import 'package:cdtp_app/core/theme/app_theme.dart';
 import 'package:cdtp_app/data/camera/camera_service.dart';
 import 'package:cdtp_app/data/robot/address_store.dart';
+import 'package:cdtp_app/domain/vision/geometry.dart';
+import 'package:cdtp_app/domain/vision/gray_image.dart';
+import 'package:cdtp_app/domain/vision/marker_pose.dart';
 import 'package:cdtp_app/domain/task/test_task.dart';
 import 'package:cdtp_app/features/connection/robot_link_controller.dart';
 import 'package:cdtp_app/features/dashboard/dashboard_screen.dart';
 import 'package:cdtp_app/features/tasks/test_setup_controller.dart';
+import 'package:cdtp_app/features/result/payload_screen.dart';
+import 'package:cdtp_app/features/result/result_screen.dart';
 import 'package:cdtp_app/features/test_run/live_test_screen.dart';
 import 'package:cdtp_app/features/test_run/screen_awake.dart';
+import 'package:cdtp_app/features/test_run/tracking_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_camera.dart';
 import '../support/fake_robot.dart';
+import '../support/marker_render.dart';
+import '../support/memory_records.dart';
+import '../support/sync_analyzers.dart';
 
-const String _endpoint = 'ws://10.0.0.7:8765/telemetry';
+const String _endpoint = 'ble://robot?id=ROBOT-7';
 
 class _NoAwake implements ScreenAwake {
   @override
@@ -29,6 +38,7 @@ void main() {
   late TestSetupController setup;
   late FakeCameraService camera;
   late FakeDeviceServices device;
+  late MemoryRecords records;
 
   Future<void> deliver(WidgetTester tester) async {
     await tester.pump();
@@ -45,6 +55,7 @@ void main() {
     CameraStatus openResult = CameraStatus.ready,
     int? free = 10 * 1000 * 1000 * 1000,
     bool failStart = false,
+    AnalyzerFactory? analyzerFactory,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -57,6 +68,7 @@ void main() {
       now: () => tester.binding.clock.now(),
     );
     device = FakeDeviceServices(free: free);
+    records = MemoryRecords();
     link = RobotLinkController(
       connector: robot.connect,
       store: MemoryAddressStore(_endpoint),
@@ -69,6 +81,8 @@ void main() {
         setup: setup,
         camera: camera,
         device: device,
+        analyzerFactory: analyzerFactory,
+        recordSink: records,
         screenAwake: _NoAwake(),
       ),
     ));
@@ -102,6 +116,22 @@ void main() {
     expect(reason(tester), isNull);
     await finish(tester);
     expect(camera.closeCalls, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('Raporlar tab lists the sealed reports, Test tab goes back',
+      (WidgetTester tester) async {
+    await pumpDashboard(tester);
+    expect(find.byKey(const Key('startButton')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('reportsTab')));
+    await settle(tester);
+    expect(find.byKey(const Key('reportsView')), findsOneWidget);
+    expect(find.byKey(const Key('startButton')), findsNothing);
+    expect(find.widgetWithText(AppBar, 'Raporlar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('testTab')));
+    await tester.pump();
+    expect(find.byKey(const Key('startButton')), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Ana Panel'), findsOneWidget);
+    await finish(tester);
   });
 
   testWidgets('permission refused: explanation, settings button, start blocked',
@@ -223,6 +253,98 @@ void main() {
     await tester.pump();
     expect(camera.status, CameraStatus.ready);
     expect(reason(tester), isNull);
+    await finish(tester);
+  });
+
+  testWidgets('S4 shows "İşaretçi görünmüyor" after 1 s without the marker',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage seen = renderScene(480, 270, k,
+        const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0, 0, 1.2))]);
+    final GrayImage empty = GrayImage.filled(480, 270, 150);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 5; i++) {
+      camera.frame(gray: seen);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    expect(find.byKey(const Key('markerLostStrip')), findsNothing);
+    for (int i = 0; i < 20; i++) {
+      camera.frame(gray: empty);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    expect(find.byKey(const Key('markerLostStrip')), findsOneWidget);
+    expect(find.text('İşaretçi görünmüyor'), findsOneWidget);
+    camera.frame(gray: seen);
+    await tester.pump(const Duration(milliseconds: 66));
+    await tester.pump();
+    expect(find.byKey(const Key('markerLostStrip')), findsNothing);
+    await finish(tester);
+  });
+
+  Future<void> holdFinish(WidgetTester tester) async {
+    final TestGesture g = await tester
+        .startGesture(tester.getCenter(find.byKey(const Key('finishButton'))));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 450));
+    await g.up();
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  testWidgets('MD-10: a finished test is evaluated and S6 shows the decision',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage withBox = renderScene(480, 270, k, const <SceneMarker>[
+      SceneMarker(0, 0.10, Vec3(0, 0, 1.2)),
+      SceneMarker(2, 0.06, Vec3(0, -0.13, 1.2)),
+    ]);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 12; i++) {
+      camera.frame(gray: withBox);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    await holdFinish(tester);
+    expect(find.byType(LiveTestScreen), findsNothing);
+    expect(find.byType(ResultScreen), findsOneWidget);
+    // Ended by hand long before 30 s: KALDI.
+    expect(tester.widget<Text>(find.byKey(const Key('decisionText'))).data,
+        '✕ KALDI');
+    expect(records.records, hasLength(1));
+    expect(find.textContaining('mühürlü'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('MD-10: box marker never seen → S5 declaration → S6',
+      (WidgetTester tester) async {
+    final CameraIntrinsics k =
+        CameraIntrinsics.fromFov(width: 480, height: 270, horizontalFovDeg: 60);
+    final GrayImage robotOnly = renderScene(480, 270, k,
+        const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0, 0, 1.2))]);
+    await pumpDashboard(tester, analyzerFactory: SyncAnalyzers().create);
+    await tester.tap(find.text('Testi Başlat'));
+    await settle(tester);
+    for (int i = 0; i < 40; i++) {
+      camera.frame(gray: robotOnly);
+      await tester.pump(const Duration(milliseconds: 66));
+    }
+    await holdFinish(tester);
+    expect(find.byType(PayloadScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('payload-onBoard')));
+    await tester.pump();
+    expect(find.byKey(const Key('payloadConfirmText')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('payloadConfirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.textContaining('kullanıcı beyanı'), findsWidgets);
     await finish(tester);
   });
 }

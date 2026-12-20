@@ -132,6 +132,8 @@ void main() {
         (WidgetTester tester) async {
       final Md5Harness h = Md5Harness(tester);
       await h.start(connect: false);
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       expect(h.enabled('criteriaStartButton'), isFalse);
@@ -268,6 +270,8 @@ void main() {
       final Md5Harness h = Md5Harness(tester);
       await h.start(calibration: md5Full);
       await h.tapCard(TaskKind.guidance);
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       await h.chooseDirection('Geri');

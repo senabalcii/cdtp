@@ -160,6 +160,8 @@ void main() {
       await h.start(calibration: md5Full);
       final SemanticsHandle sh = tester.ensureSemantics();
       await h.tapCard(TaskKind.guidance);
+      await tester.ensureVisible(find.byKey(const Key('criteriaLink')));
+      await tester.pump();
       await tester.tap(find.byKey(const Key('criteriaLink')));
       await h.settle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

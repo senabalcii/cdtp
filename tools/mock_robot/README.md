@@ -1,19 +1,32 @@
 # Sahte Robot (Mock Robot)
 
-Uygulamayı robot olmadan geliştirmek ve test etmek için WebSocket sunucusu. **Mesaj biçimi yalnız test için bir yer tutucudur**; gerçek robotun biçimi robot ekibinindir ve uygulamada adaptörde karşılanır (ADR-008). Gönderdikleri: 1 Hz telemetri (`yaw_deg` dahil), anında şarj olayları (`charging_started` / `charging_stopped`), saat eşlemesi için `pong.robot_t_ms`. Robot donanımı olmadan uygulamayı geliştirmek ve test etmek için.
+Robotun ESP32'sini **Bluetooth LE** ile taklit eder (ADR-016). Robot ekibinin GATT düzeninin aynısıdır (18.12.2026):
+
+- Servis: `3c4a0001-8e6c-4a9f-9c48-7e83b16f4d20`
+- Her değer ayrı bir karakteristiktir (`3c4a0002` … `3c4a0009`). Değerler UTF-8 metindir; ölçülmeyen değer `NA` olarak gelir.
+
+Gönderim düzeni:
+- Bütün değerler saniyede bir gönderilir. Her turda en son açılıştan beri geçen milisaniye (`3c4a0008`) gider; uygulama bunu 1 Hz tik olarak sayar.
+- Komut, eldiven bağlantısı ve şarj değişince beklemeden gönderilir.
 
 ## Kurulum
 ```bash
 pip install -r tools/mock_robot/requirements.txt
 ```
+Mac'te ilk çalıştırmada Terminal'e Bluetooth izni ver.
 
 ## Çalıştırma
 ```bash
-python tools/mock_robot/mock_robot.py                       # normal, 0.0.0.0:8765
-python tools/mock_robot/mock_robot.py --scenario dropout    # senaryo seç
+python tools/mock_robot/mock_robot.py                       # normal, değerler ölçülüyor
+python tools/mock_robot/mock_robot.py --scenario charging   # senaryo seç
+python tools/mock_robot/mock_robot.py --na                  # pil/eğim/şarj = NA (bugünkü yazılım gibi)
 python tools/mock_robot/mock_robot.py --list                # senaryoları listele
 ```
-Uygulamada **Bağlantı ayarları**'na: Adres = bilgisayarın yerel IP'si (Android emülatöründe `10.0.2.2`), Port = `8765`, Yol = `/telemetry`.
+Uygulamada şu adımları izle: **Bağlantı ayarları → Robotu tara**. Listeden **CDTP-Mock**'u seç, **Kaydet**'e bas, ardından **Bağlan**'a bas.
+
+Senaryonun saati sahte robot açılınca başlar. Terminalde **Enter**'a basarsan senaryo baştan başlar; örneğin şarj 8 saniye sonra başlar.
+
+`--transport ws` ile eski WebSocket modu da çalışır. Bu mod yalnız sahte robotun kendi testleri için var; uygulama bu modla bağlanmaz.
 
 ## Davranış
 Tek bir sanal robot vardır: `seq`, `t_ms`, pil ve senaryo saati ilk bağlantıyla başlar ve istemci kopup yeniden bağlansa da devam eder (gerçek robot gibi). Birden çok istemci aynı veriyi alır.

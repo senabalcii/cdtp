@@ -1,5 +1,6 @@
 import 'package:cdtp_app/data/camera/camera_service.dart';
 import 'package:cdtp_app/data/device/device_services.dart';
+import 'package:cdtp_app/domain/vision/gray_image.dart';
 import 'package:flutter/widgets.dart';
 
 /// Camera double: status is set by the test, frames are pushed by hand.
@@ -81,10 +82,41 @@ class FakeCameraService extends ChangeNotifier
   }
 
   /// Delivers one frame stamped with the current time.
-  void frame() => _onFrame?.call(CameraFrame(
+  void frame({GrayImage? gray}) => _onFrame?.call(CameraFrame(
         receivedAt: _now(),
-        width: 1280,
-        height: 720,
+        width: gray?.width ?? 1280,
+        height: gray?.height ?? 720,
+        gray: gray,
+      ));
+
+  bool _streaming = false;
+  void Function(CameraFrame frame)? _onStreamFrame;
+
+  @override
+  bool get isStreaming => _streaming;
+
+  @override
+  Future<void> startFrameStream(
+      void Function(CameraFrame frame) onFrame) async {
+    if (_status != CameraStatus.ready || _recording) {
+      throw StateError('Kamera hazır değil');
+    }
+    _streaming = true;
+    _onStreamFrame = onFrame;
+  }
+
+  @override
+  Future<void> stopFrameStream() async {
+    _streaming = false;
+    _onStreamFrame = null;
+  }
+
+  /// Delivers one stream (non-recording) frame.
+  void streamFrame({GrayImage? gray}) => _onStreamFrame?.call(CameraFrame(
+        receivedAt: _now(),
+        width: gray?.width ?? 1280,
+        height: gray?.height ?? 720,
+        gray: gray,
       ));
 
   @override
@@ -107,9 +139,13 @@ class FakeCameraService extends ChangeNotifier
 }
 
 class FakeDeviceServices implements DeviceServices {
-  FakeDeviceServices({this.free = 10 * 1000 * 1000 * 1000});
+  FakeDeviceServices({this.free = 10 * 1000 * 1000 * 1000, this.fov});
 
   int? free;
+  double? fov;
+
+  @override
+  Future<double?> horizontalFovDeg() async => fov;
   int settingsOpened = 0;
 
   @override

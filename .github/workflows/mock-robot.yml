@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ["tools/mock_robot/**", ".github/workflows/mock-robot.yml"]
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
     paths: ["tools/mock_robot/**", ".github/workflows/mock-robot.yml"]
 
 jobs:

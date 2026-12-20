@@ -10,6 +10,10 @@ abstract interface class DeviceServices {
 
   /// Opens the system settings page of this app.
   Future<void> openAppSettings();
+
+  /// Horizontal field of view of the back camera (long image side),
+  /// degrees, from the device's lens data; null when unknown (MD-7).
+  Future<double?> horizontalFovDeg();
 }
 
 const String channelName = 'edu.yildiz.cdtp/device';
@@ -24,6 +28,16 @@ class ChannelDeviceServices implements DeviceServices {
     try {
       final Object? value = await _channel.invokeMethod<Object>('freeBytes');
       return value is int ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<double?> horizontalFovDeg() async {
+    try {
+      final Object? v = await _channel.invokeMethod<Object>('horizontalFovDeg');
+      return v is num && v > 10 && v < 150 ? v.toDouble() : null;
     } catch (_) {
       return null;
     }

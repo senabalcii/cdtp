@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/robot_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/camera/camera_service.dart';
+import '../../data/robot/robot_scanner.dart';
+import '../../demo/demo_camera.dart';
 import '../../domain/link/link_monitor.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../settings/connection_settings_screen.dart';
@@ -11,12 +14,24 @@ import 'robot_link_controller.dart';
 /// S1 Bağlantı (docs/design/screens/s1-connection.md, MD-3, MD-17).
 /// The endpoint is entered on the connection settings screen.
 class ConnectionScreen extends StatefulWidget {
-  const ConnectionScreen({super.key, required this.controller, this.camera});
+  const ConnectionScreen(
+      {super.key,
+      required this.controller,
+      this.camera,
+      this.demo,
+      this.scanner = const BleRobotScanner()});
 
   final RobotLinkController controller;
 
   /// Passed on to S2 (MD-6).
   final CameraService? camera;
+
+  /// Demo robot and camera; used when the saved address is `demo`
+  /// (ADR-015).
+  final DemoKit? demo;
+
+  /// Bluetooth scan used by the settings screen.
+  final RobotScanner scanner;
 
   @override
   State<ConnectionScreen> createState() => _ConnectionScreenState();
@@ -27,14 +42,23 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
 
   void _openDashboard() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (BuildContext context) => DashboardScreen(controller: _link, camera: widget.camera),
+      builder: (BuildContext context) {
+        final DemoKit? demo =
+            DemoKit.isDemo(_link.address) ? widget.demo : null;
+        return DashboardScreen(
+          controller: _link,
+          camera: demo?.camera ?? widget.camera,
+          analyzerFactory: demo?.analyzerFactory,
+          demo: demo?.world,
+        );
+      },
     ));
   }
 
   void _openSettings() {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (BuildContext context) =>
-          ConnectionSettingsScreen(controller: _link),
+          ConnectionSettingsScreen(controller: _link, scanner: widget.scanner),
     ));
   }
 
@@ -89,23 +113,24 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  Icon(Icons.wifi, color: colors.primary),
+                                  Icon(Icons.bluetooth, color: colors.primary),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: <Widget>[
-                                        Text('Robot bağlantı adresi',
+                                        Text('Robot (Bluetooth)',
                                             style: text.labelLarge?.copyWith(
                                                 color:
                                                     colors.onSurfaceVariant)),
                                         const SizedBox(height: 4),
                                         Text(
                                           hasEndpoint
-                                              ? _link.addressText
-                                              : 'Henüz girilmedi. Adresi, portu ve yolu '
-                                                  'Ayarlar’dan girin.',
+                                              ? describeRobotAddress(
+                                                  _link.addressText)
+                                              : 'Henüz seçilmedi. Robotu '
+                                                  'Ayarlar’dan tarayıp seçin.',
                                           key: const Key('endpointText'),
                                           style: text.bodyLarge,
                                         ),

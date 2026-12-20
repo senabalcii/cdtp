@@ -63,7 +63,7 @@ class LiveStatusCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                      state.batteryPercent == null
+                      !state.hasData
                           ? 'Veri bekleniyor'
                           : 'Bağlantı yok – son bilinen değerler',
                       key: const Key('staleLabel'),
@@ -86,6 +86,9 @@ class LiveStatusCard extends StatelessWidget {
                       key: const Key('batteryValue'), style: metric),
                 ),
                 const SizedBox(height: 4),
+                if (state.hasData && !state.chargingMeasured)
+                  Text('Şarj: ölçülmüyor',
+                      key: const Key('chargingNotMeasured'), style: label),
                 if (state.charging)
                   Row(
                     key: const Key('chargingIndicator'),
@@ -139,6 +142,36 @@ class LiveStatusCard extends StatelessWidget {
             ],
           ),
         ),
+        if (state.gloveText != null || state.gloveLinkText != null) ...<Widget>[
+          const SizedBox(height: 12),
+          tile(children: <Widget>[
+            Text('Eldiven', style: label),
+            const SizedBox(height: 4),
+            if (state.gloveText != null)
+              Text(state.gloveText!,
+                  key: const Key('gloveCommand'),
+                  style: Theme.of(context).textTheme.titleMedium),
+            if (state.gloveLinkText != null)
+              Row(
+                key: const Key('gloveLink'),
+                children: <Widget>[
+                  Icon(
+                    state.gloveLinkLost ? Icons.link_off : Icons.link,
+                    size: 18,
+                    color: state.gloveLinkLost ? status.warning : status.success,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text('Eldiven–robot: ${state.gloveLinkText}',
+                        style: label.copyWith(
+                            color: state.gloveLinkLost
+                                ? status.warning
+                                : null)),
+                  ),
+                ],
+              ),
+          ]),
+        ],
       ],
     );
   }

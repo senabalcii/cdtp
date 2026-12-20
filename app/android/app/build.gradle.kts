@@ -19,7 +19,9 @@ android {
         applicationId = "edu.yildiz.cdtp.cdtp_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // camera (CameraX) needs API 21+, wakelock/path_provider too; 24
+        // keeps all plugins on supported versions (MD-15).
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

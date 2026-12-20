@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cdtp_app/data/robot/robot_connection.dart';
+import 'package:cdtp_app/data/robot/robot_protocol.dart';
 
 /// In-memory robot connection for tests.
 class FakeConnection implements RobotConnection {
@@ -49,6 +50,11 @@ class FakeConnection implements RobotConnection {
         'yaw_deg': 12.4,
         'state': 'balancing',
       });
+
+  /// One value of the robot's GATT layout, as the BLE connection passes it
+  /// on (ADR-016).
+  void gatt(String characteristic, String value) =>
+      _frames.add(RobotGatt.frame(characteristic, utf8.encode(value)));
 
   /// Decoded messages the app sent.
   List<Map<String, Object?>> get sentMessages => sent

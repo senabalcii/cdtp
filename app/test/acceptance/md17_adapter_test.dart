@@ -50,6 +50,9 @@ class PipeProtocol implements RobotProtocol {
     pings.add(appTimeMs);
     return 'PING|$appTimeMs';
   }
+
+  @override
+  void reset() {}
 }
 
 void main() {
@@ -70,7 +73,7 @@ void main() {
   test('injected adapter decodes frames into the app state', () {
     fakeAsync((FakeAsync async) {
       final RobotLinkController c = make();
-      c.connect('10.0.0.5:9000');
+      c.connect('ble://robot?id=ROBOT-5');
       async.flushMicrotasks();
       robot.last
         ..pushRaw('H|pipe-bot|fw-9')
@@ -90,7 +93,7 @@ void main() {
   test('frames of the default JSON format are malformed for this adapter', () {
     fakeAsync((FakeAsync async) {
       final RobotLinkController c = make();
-      c.connect('10.0.0.5:9000');
+      c.connect('ble://robot?id=ROBOT-5');
       async.flushMicrotasks();
       robot.last.telemetry(1); // JSON frame
       async.flushMicrotasks();
@@ -103,7 +106,7 @@ void main() {
   test('every outgoing frame is the adapter ping, once per second', () {
     fakeAsync((FakeAsync async) {
       final RobotLinkController c = make();
-      c.connect('10.0.0.5:9000');
+      c.connect('ble://robot?id=ROBOT-5');
       async.flushMicrotasks();
       int seq = 1;
       for (int i = 0; i < 3; i++) {
@@ -123,7 +126,7 @@ void main() {
   test('pong decoded by the adapter feeds the clock sync', () {
     fakeAsync((FakeAsync async) {
       final RobotLinkController c = make();
-      c.connect('10.0.0.5:9000');
+      c.connect('ble://robot?id=ROBOT-5');
       async.flushMicrotasks();
       final int sentAt = protocol.pings.first;
       async.elapse(const Duration(milliseconds: 40));
@@ -139,7 +142,7 @@ void main() {
     fakeAsync((FakeAsync async) {
       final RobotLinkController c =
           RobotLinkController(connector: robot.connect, store: MemoryAddressStore());
-      c.connect('10.0.0.5:9000');
+      c.connect('ble://robot?id=ROBOT-5');
       async.flushMicrotasks();
       robot.last.telemetry(1);
       async.flushMicrotasks();
@@ -153,6 +156,13 @@ void main() {
     const Set<String> adapter = <String>{
       'lib/data/robot/robot_protocol.dart',
       'lib/data/robot/robot_messages.dart',
+      // The sealed test record is JSON by design (ADR-004, MD-11); it is
+      // not a robot wire format.
+      'lib/data/record/record_codec.dart',
+      // The demo robot plays the mock robot's placeholder format inside the
+      // app (ADR-015); the app itself still reads it only through the
+      // adapter.
+      'lib/demo/demo_robot.dart',
     };
     final Map<String, String> source = <String, String>{
       for (final File f in Directory('lib')

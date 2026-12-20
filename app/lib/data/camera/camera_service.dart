@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../domain/vision/gray_image.dart';
+
 /// Camera availability as the screens see it (MD-6).
 enum CameraStatus {
   /// Not opened yet.
@@ -27,12 +29,17 @@ class CameraFrame {
     required this.width,
     required this.height,
     this.image,
+    this.gray,
   });
 
   final DateTime receivedAt;
   final int width;
   final int height;
   final Object? image;
+
+  /// Luminance of the frame for the marker tracker (MD-8); null when the
+  /// format could not be read.
+  final GrayImage? gray;
 }
 
 /// Camera used for the test video and the analysis frames. One video
@@ -68,6 +75,13 @@ abstract class CameraService implements Listenable {
 
   /// Stops the recording and returns the video file path.
   Future<String> stopRecording();
+
+  /// Frames without recording (calibration, MD-7). Not while recording.
+  Future<void> startFrameStream(void Function(CameraFrame frame) onFrame);
+
+  Future<void> stopFrameStream();
+
+  bool get isStreaming;
 
   void dispose();
 }

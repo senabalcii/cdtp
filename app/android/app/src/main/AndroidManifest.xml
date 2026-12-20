@@ -1,8 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Robot link over Wi-Fi (MD-3); needed in release builds too. -->
-    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Test video and marker tracking (MD-6). No audio is recorded. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Robot link: Bluetooth LE (ADR-016). Scanning is not used for location. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
     <uses-feature android:name="android.hardware.camera" android:required="true"/>
     <application
         android:label="cdtp_app"

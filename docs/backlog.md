@@ -13,17 +13,18 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-4 | Canlı şarj ve eğim paneli | P0 | Ö4-1 | Bitti |
 | MD-5 | Görev seçimi ve test akışı (Başlat/Bitir, sayaç) | P0 | 5.2 | Bitti |
 | MD-6 | Kamera kaydı ve kare akışı | P0 | Ö4-2, Ö4-4 | Bitti |
-| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | Tasarlandı |
-| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Tasarlandı |
-| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | Tasarlandı |
-| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | Tasarlandı |
-| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | Tasarlandı |
-| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | Tasarlandı |
-| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | Tasarlandı |
-| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | Tasarlandı |
-| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | Onaylı |
+| MD-7 | Kalibrasyon: alan ve ölçek ayarı | P0 | Ö4-2 | İncelemede |
+| MD-8 | ArUco ile konum, mesafe ve yön takibi | P0 | Ö4-2 | Geliştiriliyor |
+| MD-9 | Canlı hareket ve yön sınıflandırması | P0 | Ö4-2 | İncelemede |
+| MD-10 | Görev değerlendirme motoru (geçti/kaldı) | P0 | Ö4-3 | İncelemede |
+| MD-11 | Değiştirilemez test kaydı ve rapor | P0 | Ö4-4, Ö5 | İncelemede |
+| MD-12 | Geçmiş testler ve dışa aktarma | P1 | Ö4-4 | İncelemede |
+| MD-13 | Otomatik bitiş koşulu tespiti | P1 | 5.2 | İncelemede |
+| MD-14 | Final provası modu (4 tekrar) | P1 | Ö5 | İncelemede |
+| MD-15 | Test cihazına kurulum (APK / TestFlight) | P1 | – | İncelemede |
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
-| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti |
+| MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti (MD-18 ile değişti) |
+| MD-18 | Robot bağlantısı Bluetooth LE (robot ekibinin GATT düzeni) | P0 | Ö4-1 | İncelemede |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -109,7 +110,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Notlar:** Teknik risk: Flutter'da kayıt ve kare akışının aynı anda çalışması platforma göre farklılık gösterebilir; Developer ilk iş bunu doğrular.
 
 ### MD-7 Kalibrasyon: alan ve ölçek ayarı
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-2 (mesafe ölçümü için ön koşul)
 - **Hikâye:** Test yapan kullanıcı olarak telefonu yerleştirdikten sonra hızlı bir kalibrasyon yapmak istiyorum, böylece mesafe ölçümleri doğru olsun.
@@ -123,7 +124,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6, MD-8
 
 ### MD-8 ArUco ile konum, mesafe ve yön takibi
-- **Durum:** Tasarlandı
+- **Durum:** Geliştiriliyor (inceleme: 7 zorunlu bulgu, `docs/reviews/MD-8.md`; test: `docs/test-reports/MD-8.md`)
 - **Öncelik:** P0
 - **Şartname:** Ö4-2
 - **Hikâye:** Değerlendirici olarak robotun konumunun ve kat ettiği mesafenin kameradan ölçülmesini istiyorum, böylece 0,8–1,2 m şartı otomatik doğrulansın.
@@ -138,7 +139,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-6. Mekanik ekipten işaretçinin robot üzerindeki yeri.
 
 ### MD-9 Canlı hareket ve yön sınıflandırması
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-2, 5.2 (hareket: hareket ediyor / dönüyor / statik denge / toparlanma; yön: ileri / geri / sağ / sol)
 - **Hikâye:** Test yapan kullanıcı olarak robotun ne yaptığını ekranda anlık görmek istiyorum, böylece jüri hareketin doğru algılandığını görsün.
@@ -150,7 +151,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-8
 
 ### MD-10 Görev değerlendirme motoru
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-3, 5.2 (otomatik geçti/kaldı)
 - **Hikâye:** Değerlendirici olarak test bittiğinde seçilen görevin otomatik geçti/kaldı kararını gerekçesiyle görmek istiyorum, böylece karar tarafsız olsun.
@@ -168,7 +169,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık (ek):** MD-16. Robotun gerçek mesaj biçimi adaptörde karşılanır (ADR-008).
 
 ### MD-11 Değiştirilemez test kaydı ve rapor
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P0
 - **Şartname:** Ö4-4, Ö5
 - **Hikâye:** Değerlendirici olarak her testin video, ölçümler ve kararla birlikte sonradan değiştirilemeyecek şekilde saklanmasını istiyorum, böylece sonuçlara güvenebileyim.
@@ -181,7 +182,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Tasarım notu (inceleme W3):** S6'nın Kaldı, G4 ve "ölçülemedi" / "yaklaşık şarj anı" varyantları geliştirmeden önce çizilecek.
 
 ### MD-12 Geçmiş testler ve dışa aktarma
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** Ö4-4 (dolaylı)
 - **Hikâye:** Ekip üyesi olarak geçmiş testleri listeleyip raporu PDF ve JSON olarak paylaşmak istiyorum, böylece proje raporunda kullanabileyim.
@@ -191,7 +192,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-13 Otomatik bitiş koşulu tespiti
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** 5.2 ("bitiş koşulunu otomatik tespit")
 - **Hikâye:** Test yapan kullanıcı olarak görev tamamlanınca testin kendiliğinden bitmesini istiyorum, böylece süre ölçümü elle basmaya bağlı kalmasın.
@@ -204,7 +205,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-10
 
 ### MD-14 Final provası modu
-- **Durum:** Tasarlandı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** Ö5 (4 bağımsız tekrar)
 - **Hikâye:** Ekip olarak bütünleşik görevi 4 kez arka arkaya kaydedip özetini görmek istiyorum, böylece final gününe hazır olalım.
@@ -213,7 +214,7 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
 - **Bağımlılık:** MD-11
 
 ### MD-15 Test cihazına kurulum
-- **Durum:** Onaylı
+- **Durum:** İncelemede
 - **Öncelik:** P1
 - **Şartname:** –
 - **Hikâye:** Ekip üyesi olarak uygulamayı kendi telefonuma kolayca kurmak istiyorum, böylece her sürümü deneyebileyim.
@@ -250,3 +251,22 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Mesaj biçimi tek adaptörde (`RobotProtocol`): uygulamanın geri kalanı biçimden bağımsız; adaptör yalnız ping kodlayabilir.
 - **Bağımlılık:** MD-3
 - **Not:** Sena'nın 30.11.2026 kararından doğdu (ADR-008).
+
+### MD-18 Robot bağlantısı Bluetooth LE
+- **Durum:** İncelemede
+- **Öncelik:** P0
+- **Şartname:** Ö4-1 (kablosuz iletişim, 1 Hz, şarj ve eğim canlı)
+- **Hikâye:** Test yapan kullanıcı olarak robotu telefonda Bluetooth ile bulup bağlanmak istiyorum. Böylece ESP32'nin gönderdiği şarj, eğim, pil ve eldiven bilgileri canlı görünsün.
+- **Kabul kriterleri:**
+  - [ ] Wi-Fi bağlantısı uygulamadan kalktı. Bağlantı ayarlarında **Robotu tara** robotun servisini (`3c4a0001-…`) yayınlayan cihazları listeler. Listede servisi yayınlamayan cihazlar için "Tüm Bluetooth cihazlarını göster" seçeneği vardır. Seçilen cihaz saklanır; varsayılan cihaz yoktur.
+  - [ ] Bluetooth kapalıysa ya da izin verilmediyse Türkçe bir uyarı görünür.
+  - [ ] Bağlanınca 8 karakteristik (`3c4a0002`–`0009`) bir kez okunur (READ) ve bildirimlerine abone olunur (NOTIFY). Değerler UTF-8 metindir ve her biri kendi alanını günceller.
+  - [ ] `NA` gelen alan "Ölçülmüyor" gösterilir; 0 ya da %0 gösterilmez. Değerlendirmede ölçülmemiş kabul edilir.
+  - [ ] Eldiven komutu ("Sağa dön komutu alındı") ve eldiven–robot bağlantısı (LINK_LOST vb.) ayrı gösterilir. Telefonun bağlantısıyla karıştırılmaz.
+  - [ ] 2 s'den uzun güncellenmeyen değer güncel gösterilmez. Telefon bağlantısı koparsa değerler "son bilinen" olarak gösterilir.
+  - [ ] 1 Hz: Açılıştan beri geçen ms değerinin (`3c4a0008`) her güncellemesi bir telemetri sayılır. Ölçülen sıklık canlı panelde ve raporda görünür.
+  - [ ] Şarj değeri 0→1 olunca şarj başlangıcı o anda kaydedilir (G3).
+  - [ ] Sahte robot aynı GATT düzenini BLE ile taklit eder (`--na` ile bugünkü yazılım gibi).
+  - [ ] Demo modu Bluetooth olmadan çalışmaya devam eder.
+- **Bağımlılık:** MD-17
+- **Not:** Bu madde Sena'nın 18.12.2026 kararından doğdu: BLE ile, yalnız Bluetooth kullanılacak. GATT düzeni robot ekibinden alındı (ADR-016). Açık sorular `docs/ekip-talepleri.md`'de.

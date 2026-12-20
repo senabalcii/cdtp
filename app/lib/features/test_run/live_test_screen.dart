@@ -1,17 +1,22 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/camera/camera_service.dart';
+import '../../domain/evaluation/auto_end.dart';
 import '../../domain/link/link_monitor.dart';
 import '../../domain/task/test_task.dart';
 import '../connection/robot_link_controller.dart';
 import '../dashboard/live_panel_state.dart';
 import '../tasks/task_catalog.dart';
+import '../../domain/vision/motion_state.dart';
 import 'hold_to_finish_button.dart';
 import 'screen_awake.dart';
 import 'test_session_controller.dart';
+import 'tracking_controller.dart';
 
 /// S4 Canlı Test (docs/design/screens/s4-live-test.md), MD-5 part:
 /// recording row, stopwatch, live battery / tilt / link and the protected
@@ -25,6 +30,8 @@ class LiveTestScreen extends StatefulWidget {
     required this.link,
     this.screenAwake = const WakelockScreenAwake(),
     this.camera,
+    this.tracking,
+    this.autoEnd,
   });
 
   final TestSessionController session;
@@ -36,6 +43,18 @@ class LiveTestScreen extends StatefulWidget {
   /// Source of the live preview (MD-6); a placeholder when null.
   final CameraService? camera;
 
+  /// Marker tracking (MD-8): "İşaretçi görünmüyor" over the preview.
+  final TrackingController? tracking;
+
+  /// Live end rule (MD-13), checked every [autoEndCheckEvery]; null
+  /// while the test goes on.
+  final AutoEndReason? Function()? autoEnd;
+
+  static const Duration autoEndCheckEvery = Duration(milliseconds: 500);
+
+  /// How long "Görev tamamlandı" stays before the result (s4 design).
+  static const Duration autoEndNotice = Duration(seconds: 3);
+
   @override
   State<LiveTestScreen> createState() => _LiveTestScreenState();
 }
@@ -44,14 +63,39 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
   TestSessionController get session => widget.session;
   RobotLinkController get link => widget.link;
 
+  Timer? _autoTimer;
+  Timer? _noticeTimer;
+  AutoEndReason? _autoEnded;
+
   @override
   void initState() {
     super.initState();
     widget.screenAwake.enable();
+    if (widget.autoEnd != null) {
+      _autoTimer = Timer.periodic(LiveTestScreen.autoEndCheckEvery, (_) {
+        if (_autoEnded != null || !session.isRunning) {
+          return;
+        }
+        final AutoEndReason? r = widget.autoEnd!();
+        if (r != null) {
+          _autoTimer?.cancel();
+          // The end time is the moment the rule was met.
+          final TestRun? done = session.finish();
+          setState(() => _autoEnded = r);
+          _noticeTimer = Timer(LiveTestScreen.autoEndNotice, () {
+            if (mounted) {
+              Navigator.of(context).pop(done);
+            }
+          });
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
+    _noticeTimer?.cancel();
     widget.screenAwake.disable();
     super.dispose();
   }
@@ -85,6 +129,9 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
   }
 
   void _finish(BuildContext context) {
+    if (_autoEnded != null) {
+      return; // Already ended; the result follows.
+    }
     final TestRun? done = session.finish();
     Navigator.of(context).pop(done);
   }
@@ -160,6 +207,33 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                               )
                             : const SizedBox.shrink(),
                   ),
+                  if (_autoEnded != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Container(
+                          key: const Key('autoEndBanner'),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: _autoEnded == AutoEndReason.completed
+                                ? colors.success
+                                : colors.warning,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            _autoEnded == AutoEndReason.completed
+                                ? 'Görev tamamlandı'
+                                : 'Zaman aşımı – test bitti',
+                            style: const TextStyle(
+                              color: Color(0xFF14171A),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ListenableBuilder(
                     listenable: session,
                     builder: (BuildContext context, Widget? _) {
@@ -199,7 +273,20 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                       alignment: Alignment.center,
                       color:
                           Theme.of(context).colorScheme.surfaceContainerHighest,
-                      child: _preview(colors),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          Center(child: _preview(colors)),
+                          if (widget.tracking != null)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 0,
+                              child: _MarkerLostStrip(
+                                  tracking: widget.tracking!, colors: colors),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -218,6 +305,11 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                       ),
                     ),
                   ),
+                  if (widget.tracking != null) ...<Widget>[
+                    const SizedBox(height: 8),
+                    _MotionBadges(
+                        tracking: widget.tracking!, link: link, colors: colors),
+                  ],
                   const SizedBox(height: 16),
                   ListenableBuilder(
                     listenable: link,
@@ -251,10 +343,12 @@ class _StatusLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final StatusColors colors = Theme.of(context).extension<StatusColors>()!;
     final LivePanelState live = LivePanelState.from(
-      link.lastTelemetry,
-      link.monitor.lastTelemetryAt,
-      link.now,
-    );
+          link.lastTelemetry,
+          link.monitor.lastTelemetryAt,
+          link.now,
+          glove: link.lastGlove,
+          gloveAt: link.lastGloveAt,
+        );
     final double? hz = link.rateHz;
     final Color valueColor = live.stale
         ? colors.muted
@@ -290,7 +384,7 @@ class _StatusLine extends StatelessWidget {
             ],
           ),
         );
-    return Row(
+    final Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         cell('Pil', live.batteryText, 'liveBattery'),
@@ -302,6 +396,24 @@ class _StatusLine extends StatelessWidget {
                 : link.status == LinkStatus.weak
                     ? colors.warning
                     : colors.danger),
+      ],
+    );
+    final String glove = <String?>[
+      live.gloveText,
+      if (live.gloveLinkLost) 'Eldiven–robot: ${live.gloveLinkText}',
+    ].whereType<String>().join(' · ');
+    if (glove.isEmpty) {
+      return row;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        row,
+        const SizedBox(height: 4),
+        Text(glove,
+            key: const Key('liveGlove'),
+            style: TextStyle(
+                color: live.gloveLinkLost ? colors.warning : colors.muted)),
       ],
     );
   }
@@ -338,6 +450,126 @@ class _RecordLabel extends StatelessWidget {
     return ListenableBuilder(
       listenable: cam,
       builder: (BuildContext context, Widget? _) => label(cam.isRecording),
+    );
+  }
+}
+
+/// Orange strips over the preview: robot marker out of view for more than
+/// 1 s (s4-live-test.md "İşaretçi kayıp", T12) and station or phone moved
+/// since the calibration (MD-7).
+class _MarkerLostStrip extends StatelessWidget {
+  const _MarkerLostStrip({required this.tracking, required this.colors});
+
+  final TrackingController tracking;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget strip(String text, String key) => Semantics(
+          liveRegion: true,
+          child: Container(
+            key: Key(key),
+            width: double.infinity,
+            color: colors.warning,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Color(0xFF14171A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        );
+    return ListenableBuilder(
+      listenable: tracking,
+      builder: (BuildContext context, Widget? _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (tracking.analysisUnavailable)
+            strip('Görüntü analizi yapılamıyor', 'analysisUnavailableStrip')
+          else if (tracking.markerLost)
+            strip('İşaretçi görünmüyor', 'markerLostStrip'),
+          if (tracking.stationMoved)
+            strip('İstasyon ya da telefon kaydı – kalibrasyonu yenileyin',
+                'stationMovedStrip'),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Hareket" and "Yön" badges next to the stopwatch (s4-live-test.md
+/// item 3, MD-9).
+class _MotionBadges extends StatelessWidget {
+  const _MotionBadges({
+    required this.tracking,
+    required this.link,
+    required this.colors,
+  });
+
+  final TrackingController tracking;
+  final RobotLinkController link;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[tracking, link]),
+      builder: (BuildContext context, Widget? _) {
+        final LivePanelState live = LivePanelState.from(
+          link.lastTelemetry,
+          link.monitor.lastTelemetryAt,
+          link.now,
+          glove: link.lastGlove,
+          gloveAt: link.lastGloveAt,
+        );
+        final MotionState m = classifyMotion(
+          tracking.tracker.samples,
+          tracking.latest,
+          tiltDeg: live.stale ? null : live.tiltDeg,
+        );
+        Widget badge(String title, String? value, String key) => Expanded(
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  border: Border.all(color: colors.muted),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title, style: TextStyle(color: colors.muted)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        value ?? '—',
+                        key: Key(key),
+                        maxLines: 1,
+                        style: const TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+        return Semantics(
+          container: true,
+          label: 'Hareket: ${m.kind?.label ?? 'bilinmiyor'}, '
+              'Yön: ${m.direction?.label ?? 'yok'}',
+          excludeSemantics: true,
+          child: Row(
+            children: <Widget>[
+              badge('Hareket', m.kind?.label, 'motionBadge'),
+              const SizedBox(width: 8),
+              badge('Yön', m.direction?.label, 'directionBadge'),
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_robot.dart';
 
-const String md4Endpoint = 'ws://10.0.0.7:8765/telemetry';
+const String md4Endpoint = 'ble://robot?id=ROBOT-7';
 
 /// Dashboard on a fake robot, with time following the test clock.
 class Md4Harness {

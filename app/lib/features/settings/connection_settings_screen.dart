@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/robot_config.dart';
+import '../../data/robot/robot_scanner.dart';
 import '../connection/robot_link_controller.dart';
 
-/// Bağlantı ayarları (MD-17, ADR-008): the robot's address, port and path.
-/// Nothing is pre-filled; the values come from the robot team.
+/// Bağlantı ayarları (MD-18, ADR-016): the robot is found by a Bluetooth
+/// LE scan for its service and picked from the list. Nothing is
+/// pre-selected (ADR-008).
 class ConnectionSettingsScreen extends StatefulWidget {
-  const ConnectionSettingsScreen({super.key, required this.controller});
+  const ConnectionSettingsScreen({
+    super.key,
+    required this.controller,
+    this.scanner = const BleRobotScanner(),
+  });
 
   final RobotLinkController controller;
+  final RobotScanner scanner;
 
   @override
   State<ConnectionSettingsScreen> createState() =>
@@ -16,58 +25,118 @@ class ConnectionSettingsScreen extends StatefulWidget {
 }
 
 class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
-  final TextEditingController _host = TextEditingController();
-  final TextEditingController _port = TextEditingController();
-  final TextEditingController _path = TextEditingController();
+  String? _deviceId;
+  String? _deviceName;
 
-  String? _hostError;
-  String? _portError;
-  String? _pathError;
-
-  /// Keeps a saved `wss://` endpoint secure when it is edited and saved again.
-  String _scheme = 'ws';
+  /// Devices seen in the last scan, by id.
+  final Map<String, ScannedRobot> _found = <String, ScannedRobot>{};
+  StreamSubscription<ScannedRobot>? _scan;
+  bool _scanning = false;
+  bool _scanned = false;
+  bool _showAll = false;
+  String? _scanError;
+  String? _deviceError;
 
   @override
   void initState() {
     super.initState();
     final Uri? saved = parseRobotAddress(widget.controller.addressText);
-    if (saved != null) {
-      _scheme = saved.scheme;
-      _host.text = saved.host;
-      _port.text = '${saved.port}';
-      _path.text = saved.path == '/' ? '' : saved.path;
+    final BleTarget? t = saved == null ? null : BleTarget.fromUri(saved);
+    if (t != null) {
+      _deviceId = t.deviceId;
+      _deviceName = t.deviceName;
     }
   }
 
   @override
   void dispose() {
-    _host.dispose();
-    _port.dispose();
-    _path.dispose();
+    unawaited(_scan?.cancel());
     super.dispose();
   }
 
-  void _save() {
-    final String host = _host.text.trim();
-    final int? port = int.tryParse(_port.text.trim());
+  Future<void> _startScan() async {
     setState(() {
-      _hostError = host.isEmpty
-          ? 'Adres gerekli.'
-          : (buildRobotEndpoint(host: host, port: '1', path: '') == null
-              ? 'Geçersiz adres (IP ya da ad, boşluksuz).'
-              : null);
-      _portError = (port == null || port < 1 || port > 65535)
-          ? 'Port 1–65535 arasında bir sayı olmalı.'
-          : null;
-      _pathError =
-          _path.text.trim().contains(' ') ? 'Yol boşluk içeremez.' : null;
+      _scanError = null;
+      _found.clear();
     });
-    if (_hostError != null || _portError != null || _pathError != null) {
+    final String? problem = await widget.scanner.prepare();
+    if (!mounted) {
       return;
     }
-    final Uri? endpoint = buildRobotEndpoint(
-        host: _host.text, port: _port.text, path: _path.text, scheme: _scheme);
-    if (endpoint != null && widget.controller.setAddress(endpoint.toString())) {
+    if (problem != null) {
+      setState(() => _scanError = problem);
+      return;
+    }
+    await _scan?.cancel();
+    setState(() {
+      _scanning = true;
+      _scanned = true;
+    });
+    _scan = widget.scanner.scan(onlyRobots: !_showAll).listen(
+      (ScannedRobot r) {
+        if (mounted) {
+          setState(() => _found[r.id] = r);
+        }
+      },
+      onError: (Object _) {
+        if (mounted) {
+          setState(() {
+            _scanError = 'Tarama başlatılamadı. Bluetooth açık mı?';
+            _scanning = false;
+          });
+        }
+      },
+      onDone: () {
+        if (mounted) {
+          setState(() => _scanning = false);
+        }
+      },
+    );
+  }
+
+  Future<void> _stopScan() async {
+    await _scan?.cancel();
+    _scan = null;
+    if (mounted) {
+      setState(() => _scanning = false);
+    }
+  }
+
+  /// Named devices first, then by signal strength.
+  List<ScannedRobot> get _sorted {
+    int rank(ScannedRobot r) => r.name != null && r.name!.isNotEmpty ? 0 : 1;
+    return _found.values.toList()
+      ..sort((ScannedRobot a, ScannedRobot b) {
+        final int byRank = rank(a).compareTo(rank(b));
+        return byRank != 0
+            ? byRank
+            : (b.rssi ?? -999).compareTo(a.rssi ?? -999);
+      });
+  }
+
+  void _select(ScannedRobot r) {
+    setState(() {
+      _deviceId = r.id;
+      _deviceName = r.name;
+      _deviceError = null;
+    });
+    unawaited(_stopScan());
+  }
+
+  void _save() {
+    if (_deviceId == null) {
+      setState(() => _deviceError = 'Robotu tarayıp listeden seçin.');
+      return;
+    }
+    final BleTarget target =
+        BleTarget(deviceId: _deviceId!, deviceName: _deviceName);
+    if (widget.controller.setAddress(target.toUri().toString())) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _useDemo() {
+    if (widget.controller.setAddress(demoRobotAddress.toString())) {
       Navigator.of(context).pop();
     }
   }
@@ -75,6 +144,8 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final List<ScannedRobot> devices = _sorted;
     return Scaffold(
       appBar: AppBar(title: const Text('Bağlantı ayarları')),
       body: SafeArea(
@@ -82,51 +153,100 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
           padding: const EdgeInsets.all(24),
           children: <Widget>[
             Text(
-              'Robotun bağlantı bilgilerini robot ekibinden alın. '
-              'Uygulamada varsayılan değer yoktur.',
+              'Robot Bluetooth (BLE) ile bulunur. Robotu açın, telefonu '
+              'yakınına getirin ve taramayı başlatın.',
               style: text.bodyLarge,
             ),
             const SizedBox(height: 24),
-            TextField(
-              key: const Key('hostField'),
-              controller: _host,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              decoration: InputDecoration(
-                labelText: 'Adres (IP ya da ad)',
-                errorText: _hostError,
-                border: const OutlineInputBorder(),
-              ),
+            Text('Seçili robot', style: text.titleMedium),
+            const SizedBox(height: 8),
+            Text(
+              _deviceId == null
+                  ? 'Seçilmedi'
+                  : '${_deviceName ?? 'Adsız cihaz'} · $_deviceId',
+              key: const Key('selectedDevice'),
+              style: text.bodyLarge,
             ),
+            if (_deviceError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(_deviceError!,
+                    key: const Key('deviceError'),
+                    style: text.bodyMedium?.copyWith(color: colors.error)),
+              ),
             const SizedBox(height: 16),
-            TextField(
-              key: const Key('portField'),
-              controller: _port,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: 'Port',
-                errorText: _portError,
-                border: const OutlineInputBorder(),
-              ),
+            OutlinedButton.icon(
+              key: const Key('scanButton'),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48)),
+              onPressed: _scanning ? _stopScan : _startScan,
+              icon: Icon(_scanning ? Icons.stop : Icons.bluetooth_searching),
+              label: Text(_scanning ? 'Taramayı durdur' : 'Robotu tara'),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const Key('pathField'),
-              controller: _path,
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              decoration: InputDecoration(
-                labelText: 'Yol (isteğe bağlı)',
-                helperText: 'Boş bırakılırsa kök (/) kullanılır.',
-                errorText: _pathError,
-                border: const OutlineInputBorder(),
-              ),
+            CheckboxListTile(
+              key: const Key('showAllDevices'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('Tüm Bluetooth cihazlarını göster'),
+              subtitle: const Text(
+                  'Robot listede çıkmazsa açın (robot servisini yayınlamıyor '
+                  'olabilir).'),
+              value: _showAll,
+              onChanged: _scanning
+                  ? null
+                  : (bool? v) => setState(() => _showAll = v ?? false),
             ),
-            const SizedBox(height: 32),
+            if (_scanning) const LinearProgressIndicator(),
+            if (_scanError != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_scanError!,
+                    key: const Key('scanError'),
+                    style: text.bodyMedium?.copyWith(color: colors.error)),
+              ),
+            for (final ScannedRobot r in devices)
+              ListTile(
+                key: Key('device-${r.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.bluetooth),
+                title: Text(r.name == null || r.name!.isEmpty
+                    ? 'Adsız cihaz'
+                    : r.name!),
+                subtitle:
+                    Text(r.rssi == null ? r.id : '${r.id} · ${r.rssi} dBm'),
+                trailing: r.id == _deviceId
+                    ? Icon(Icons.check, color: colors.primary)
+                    : null,
+                onTap: () => _select(r),
+              ),
+            if (_scanned && !_scanning && _found.isEmpty && _scanError == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Robot bulunamadı. Robot açık ve yakında mı?',
+                  key: const Key('noDevices'),
+                  style: text.bodyMedium,
+                ),
+              ),
+            const SizedBox(height: 24),
             FilledButton(
               key: const Key('saveButton'),
               onPressed: _save,
               child: const Text('Kaydet'),
+            ),
+            const SizedBox(height: 32),
+            const Divider(),
+            const SizedBox(height: 16),
+            Text(
+              'Robot yokken uygulamanın tamamını denemek için uygulama içi '
+              'demo robotu kullanılabilir.',
+              style: text.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('demoButton'),
+              onPressed: _useDemo,
+              child: const Text('Demo robotu kullan'),
             ),
           ],
         ),

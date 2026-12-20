@@ -1,13 +1,16 @@
 import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:universal_ble/universal_ble.dart';
 
 import '../../core/robot_config.dart';
+import 'robot_protocol.dart';
 
-/// An open link to the robot. The app only sends text produced by
-/// `RobotProtocol.encodePing`; there is no way to send motion commands.
+/// An open link to the robot. The app never sends motion commands; the
+/// only thing it may send is `RobotProtocol.encodePing`.
 abstract class RobotConnection {
-  /// Text frames from the robot. Completes when the connection closes.
+  /// Frames from the robot for `RobotProtocol.decode`. Completes when the
+  /// connection closes.
   Stream<String> get incoming;
 
   void sendText(String text);
@@ -15,39 +18,101 @@ abstract class RobotConnection {
   Future<void> close();
 }
 
-/// Opens a connection to [uri] or throws.
+/// Opens a connection to the robot at [uri] or throws.
 typedef RobotConnector = Future<RobotConnection> Function(Uri uri);
 
-/// Default connector: WebSocket over Wi-Fi (ADR-002, ADR-008). The endpoint
-/// comes from the connection settings.
-Future<RobotConnection> connectWebSocket(Uri uri) async {
-  final WebSocketChannel channel = WebSocketChannel.connect(uri);
+/// Default connector: Bluetooth LE (ADR-016). Connects to the device chosen
+/// in the settings, reads the value characteristics of the robot's service
+/// once, then subscribes to their notifications.
+Future<RobotConnection> connectBle(Uri uri) async {
+  final BleTarget? target = BleTarget.fromUri(uri);
+  if (target == null) {
+    throw ArgumentError.value(uri, 'uri', 'not a Bluetooth robot address');
+  }
+  final String id = target.deviceId;
+  await UniversalBle.connect(id, timeout: RobotConfig.connectTimeout);
   try {
-    await channel.ready.timeout(RobotConfig.connectTimeout);
+    await UniversalBle.discoverServices(id, timeout: RobotConfig.connectTimeout);
+    try {
+      await UniversalBle.requestMtu(id, RobotConfig.bleMtu);
+    } catch (_) {
+      // Best effort: the values are short.
+    }
+    final _BleRobotConnection connection = _BleRobotConnection(id);
+    await connection._start();
+    return connection;
   } catch (_) {
-    unawaited(channel.sink.close());
+    unawaited(UniversalBle.disconnect(id).catchError((Object _) {}));
     rethrow;
   }
-  return _WebSocketRobotConnection(channel);
 }
 
-class _WebSocketRobotConnection implements RobotConnection {
-  _WebSocketRobotConnection(this._channel)
-      // Binary frames are not part of the protocol; pass them on as an empty
-      // string so they are counted as malformed instead of silently dropped.
-      : incoming = _channel.stream
-            .map((Object? frame) => frame is String ? frame : '');
+class _BleRobotConnection implements RobotConnection {
+  _BleRobotConnection(this.deviceId);
 
-  final WebSocketChannel _channel;
-
-  @override
-  final Stream<String> incoming;
+  final String deviceId;
+  final StreamController<String> _out = StreamController<String>();
+  final List<StreamSubscription<Object?>> _subs =
+      <StreamSubscription<Object?>>[];
+  bool _closed = false;
 
   @override
-  void sendText(String text) => _channel.sink.add(text);
+  Stream<String> get incoming => _out.stream;
+
+  void _emit(String characteristic, List<int> bytes) {
+    if (!_closed) {
+      _out.add(RobotGatt.frame(characteristic, bytes));
+    }
+  }
+
+  Future<void> _start() async {
+    _subs.add(UniversalBle.connectionStream(deviceId).listen((bool up) {
+      if (!up) {
+        unawaited(close());
+      }
+    }));
+    for (final String c in RobotGatt.values) {
+      _subs.add(UniversalBle.characteristicValueStream(
+        deviceId,
+        c,
+        serviceId: RobotGatt.service,
+      ).listen((Uint8List bytes) => _emit(c, bytes)));
+    }
+    for (final String c in RobotGatt.values) {
+      // First value by READ, so the screen is filled before the first
+      // notification. Not for the tick: iOS also reports a read as a
+      // notification, which would count one tick twice.
+      if (c != RobotGatt.tick) {
+        try {
+          _emit(c, await UniversalBle.read(deviceId, RobotGatt.service, c));
+        } catch (_) {
+          // Not readable: the notifications fill it in.
+        }
+      }
+      await UniversalBle.subscribeNotifications(
+          deviceId, RobotGatt.service, c);
+    }
+  }
+
+  /// The robot has no characteristic for the app to write to, so nothing
+  /// is sent (clock sync falls back to receive times).
+  @override
+  void sendText(String text) {}
 
   @override
   Future<void> close() async {
-    await _channel.sink.close();
+    if (_closed) {
+      return;
+    }
+    _closed = true;
+    for (final StreamSubscription<Object?> s in _subs) {
+      await s.cancel();
+    }
+    try {
+      await UniversalBle.disconnect(deviceId);
+    } catch (_) {
+      // Already gone.
+    }
+    await _out.close();
   }
 }

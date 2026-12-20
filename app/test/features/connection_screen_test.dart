@@ -25,7 +25,7 @@ void main() {
     // The test binding's clock follows tester.pump(duration).
     link = RobotLinkController(
       connector: robot.connect,
-      store: MemoryAddressStore('10.0.0.7:8765/telemetry'),
+      store: MemoryAddressStore('ble://robot?id=ROBOT-7'),
       now: () => tester.binding.clock.now(),
     );
     await tester.pumpWidget(
@@ -44,7 +44,7 @@ void main() {
   testWidgets('saved endpoint is shown on S1', (WidgetTester tester) async {
     await pumpApp(tester);
     expect(tester.widget<Text>(find.byKey(const Key('endpointText'))).data,
-        'ws://10.0.0.7:8765/telemetry');
+        'Adsız cihaz · ROBOT-7');
     await finish(tester);
   });
 
@@ -55,7 +55,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('primaryButton')));
     await deliver(tester);
-    expect(robot.uris.single.toString(), 'ws://10.0.0.7:8765/telemetry');
+    expect(robot.uris.single.toString(), 'ble://robot?id=ROBOT-7');
     expect(statusText(tester), 'Bağlanıyor…');
     expect(find.text('Bağlanıyor…'), findsNWidgets(2)); // badge + button
 
