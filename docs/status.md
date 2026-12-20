@@ -2,6 +2,10 @@
 
 _Son güncelleme: 23.11.2026, 22:40_
 
+## 20.12.2026 – main'e birleştirme
+- Sena'nın isteğiyle `release/try-1` (deneme-14, 5e1c653) `main`'e birleştirildi. Birleştirmede MD-7–MD-15, demo modu, Raporlar sekmesi ve MD-18 (Bluetooth LE) var. CI yeşil.
+- Bağımsız inceleme ve test adımı henüz yapılmadı. Bu yüzden maddeler backlog'da hâlâ "İncelemede". Bulgular çıkarsa `main` üzerinde düzeltilecek.
+
 ## 18.12.2026 – Bluetooth LE (MD-18)
 - Sena'nın kararı: robot bağlantısı yalnız Bluetooth LE olacak, Wi-Fi kaldırıldı. Robot ekibinin GATT düzeni uygulamaya işlendi (ADR-016).
 - Deneme sürümü: APK `deneme-14` (`release/try-1` @ 5e1c653). Demo modu, Raporlar sekmesi ve BLE bu sürümde. CI yeşil.
