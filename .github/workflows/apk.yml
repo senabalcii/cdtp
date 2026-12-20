@@ -1,11 +1,13 @@
 name: apk
 
 # MD-15: installable Android build for trying the app on a phone.
-# Runs on every push to a feature/ or release/ branch and by hand.
+# Runs on every push to main, a feature/ or a release/ branch and by hand.
 # The APK is attached to the run as the "cdtp-apk" artifact.
+# main's APK is the "latest" release, always at
+#   https://github.com/senabalcii/cdtp/releases/latest/download/cdtp.apk
 on:
   push:
-    branches: ["feature/**", "release/**"]
+    branches: [main, "feature/**", "release/**"]
     paths: ["app/**", ".github/workflows/apk.yml"]
   workflow_dispatch:
 
@@ -43,7 +45,7 @@ jobs:
           path: cdtp-*.apk
           retention-days: 14
       # On release/ branches the APK is also attached to a pre-release in
-      # this (private) repository, so it can be downloaded straight to the
+      # this repository, so it can be downloaded straight to the
       # phone from the Releases page.
       - name: Attach APK to a pre-release
         if: startsWith(github.ref, 'refs/heads/release/')
@@ -56,3 +58,16 @@ jobs:
           gh release create "$tag" cdtp-deneme.apk --prerelease \
             --target "${{ github.sha }}" --title "Deneme sürümü ${{ github.run_number }}" \
             --notes "Telefona kurulabilir Android sürümü (debug). Dal: ${{ github.ref_name }}, commit ${{ github.sha }}."
+      # main: a normal release marked latest, so the link above always
+      # gives the newest main build.
+      - name: Publish main's APK as the latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: .
+        run: |
+          tag="surum-${{ github.run_number }}"
+          cp cdtp-${{ github.sha }}.apk cdtp.apk
+          gh release create "$tag" cdtp.apk --latest \
+            --target "${{ github.sha }}" --title "Sürüm ${{ github.run_number }} (main)" \
+            --notes "Telefona kurulabilir Android sürümü (debug), main dalından. Commit ${{ github.sha }}."
