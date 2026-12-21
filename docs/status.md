@@ -2,6 +2,26 @@
 
 _Son güncelleme: 23.11.2026, 22:40_
 
+## 21.12.2026 – Küp işaretçiler, simülatör, OpenCV denemesi, teslim
+- `main`'e eklenenler:
+  - **MD-19:** Robotun dört yüzünde işaretçi var: ön 0, sağ 3, arka 4, sol 5 (ADR-018).
+  - **Ekran simülatörü:** `tools/robot_sim`, `mock_robot.py --sim`.
+  - **İşaretçi PDF'i:** 6 işaretçi.
+  - **Teslim rehberi:** `docs/teslim-rehberi.md`.
+- **OpenCV denemesi** (`feature/opencv-spike`, `main`'e alınmadı; karar bekliyor). Ölçümler GitHub'ın Linux sunucusunda yapıldı:
+  - **Bulunan işaretçi:** İkisi de 47/47; yanlış kimlik 0.
+  - **Köşe hatası:** OpenCV 0,36 px, Dart 0,13 px.
+  - **Tam kare süresi:** OpenCV 6–9 ms, Dart 16–31 ms. Dart pencereyle 3–8 ms.
+  - **Android release (arm64):** 30,8 MB; `libdartcv.so` 11,1 MB.
+  - **Derleme süresi:** Debug APK 5,5 dk'dan 14 dk'ya çıktı. Bütün ABI'ler için release 21 dk sürdü.
+  - **iOS:** Derleme 11 dk sürdü. OpenCV kullanılmadığı için ağaç budamada atıldı; gerçek boyut, bağlandığında ölçülecek.
+  - **Risk:** Test sürecinin kapanışında bir kez OpenCV kaynaklı segfault oldu.
+  - **Android release lint:** Lint çökmesi `android/build.gradle.kts`'de atlatıldı. Bu düzeltme şu an yalnız denemenin dalında.
+- **Sıradakiler:**
+  - Telefonda simülatörle deneme, ardından OpenCV kararı.
+  - MD-7…MD-19 için bağımsız inceleme.
+  - Ekip talepleri R1–R6, M1–M6.
+
 ## 20.12.2026 – main'e birleştirme
 - Sena'nın isteğiyle `release/try-1` (deneme-14, 5e1c653) `main`'e birleştirildi. Birleştirmede MD-7–MD-15, demo modu, Raporlar sekmesi ve MD-18 (Bluetooth LE) var. CI yeşil.
 - Bağımsız inceleme ve test adımı henüz yapılmadı. Bu yüzden maddeler backlog'da hâlâ "İncelemede". Bulgular çıkarsa `main` üzerinde düzeltilecek.
