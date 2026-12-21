@@ -38,7 +38,7 @@ class FrameAnalyzer {
 
   final CameraIntrinsics intrinsics;
   final MarkerSizes sizes;
-  final ArucoDetector detector;
+  final MarkerDetector detector;
 
   /// Search window side as a multiple of the marker spread.
   final double windowScale;

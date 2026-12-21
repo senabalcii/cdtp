@@ -136,7 +136,7 @@ double md8AngleDeg(Vec3 a, Vec3 b) {
 
 /// Detected markers by id (first of each id).
 Map<int, DetectedMarker> md8DetectById(GrayImage img,
-    [ArucoDetector detector = const ArucoDetector()]) {
+    [MarkerDetector detector = const ArucoDetector()]) {
   final Map<int, DetectedMarker> out = <int, DetectedMarker>{};
   for (final DetectedMarker m in detector.detect(img)) {
     out.putIfAbsent(m.id, () => m);

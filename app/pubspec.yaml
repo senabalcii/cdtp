@@ -4,13 +4,16 @@ publish_to: none
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.5.0
+  sdk: ^3.10.0
 
 dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
   universal_ble: 3.5.1
+  # OpenCV ArUco, under evaluation next to the Dart detector (ADR-017).
+  opencv_dart: ^2.3.3
+  ffi: ^2.1.0
   shared_preferences: ^2.3.0
   clock: ^1.1.1
   wakelock_plus: ^1.2.0
@@ -27,3 +30,16 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# OpenCV modules built into the app (ADR-017): only what ArUco detection and
+# pose need, to keep the app small.
+hooks:
+  user_defines:
+    dartcv4:
+      include_modules:
+        - imgproc
+        - calib3d
+        - objdetect
+        - aruco
+      exclude_modules:
+        - imgcodecs

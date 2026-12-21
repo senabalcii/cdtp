@@ -56,14 +56,22 @@ class ArucoDetectorConfig {
   final double minContrast;
 }
 
+/// Finds the `DICT_4X4_50` markers in a grey frame. Two implementations:
+/// [ArucoDetector] (pure Dart, ADR-011) and the OpenCV one in
+/// `lib/data/vision/` (ADR-017, under evaluation).
+abstract interface class MarkerDetector {
+  List<DetectedMarker> detect(GrayImage img);
+}
+
 /// ArUco `DICT_4X4_50` detector in pure Dart (ADR-011): adaptive threshold
 /// → dark components → convex hull → quadrilateral → sub-pixel edges →
 /// 6×6 cell decode → dictionary match.
-class ArucoDetector {
+class ArucoDetector implements MarkerDetector {
   const ArucoDetector([this.config = const ArucoDetectorConfig()]);
 
   final ArucoDetectorConfig config;
 
+  @override
   List<DetectedMarker> detect(GrayImage img) {
     final int w = img.width;
     final int h = img.height;
