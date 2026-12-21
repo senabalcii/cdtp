@@ -6,9 +6,26 @@ import 'marker_pose.dart';
 
 /// Marker ids (docs/ekip-talepleri.md M1, M2, M4).
 abstract final class MarkerIds {
+  /// The robot. After the analyzer (robot_body.dart) this id carries the
+  /// robot's pose seen from any of its faces, in the front marker's terms.
   static const int robot = 0;
   static const int station = 1;
   static const int box = 2;
+
+  /// The robot's other faces (cube, MD-19): right, back, left.
+  static const int robotRight = 3;
+  static const int robotBack = 4;
+  static const int robotLeft = 5;
+
+  /// Face carrying each robot marker id.
+  static const Map<int, MarkerFace> robotFaces = <int, MarkerFace>{
+    robot: MarkerFace.front,
+    robotRight: MarkerFace.right,
+    robotBack: MarkerFace.back,
+    robotLeft: MarkerFace.left,
+  };
+
+  static bool isRobot(int id) => robotFaces.containsKey(id);
 }
 
 /// Which face of the robot carries its marker (ekip-talepleri M5). Decides

@@ -25,6 +25,7 @@ Sahibi: PO rolü. Format ve kurallar: `.claude/skills/po/SKILL.md`.
 | MD-16 | Sahte robot: yön açısı, şarj olayı, saat eşlemesi | P0 | Ö4-1, G3 | Bitti |
 | MD-17 | Bağlantı ayarları ekranı ve protokol adaptörü | P0 | Ö4-1 | Bitti (MD-18 ile değişti) |
 | MD-18 | Robot bağlantısı Bluetooth LE (robot ekibinin GATT düzeni) | P0 | Ö4-1 | İncelemede |
+| MD-19 | Robot küp: dört yüzde işaretçi | P0 | Ö4-2 | İncelemede |
 
 **Önerilen sıra:** MD-1 → MD-2 → MD-16 → MD-3 → MD-4 → MD-5 → MD-6 → MD-7 → MD-8 → MD-9 → MD-10 → MD-11, ardından P1'ler.
 Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitirilebilir; kamera tarafı en riskli kısım olduğu için 7–10. haftadan önce başlamalı.
@@ -270,3 +271,16 @@ Gerekçe: Bağlantı ve canlı veri (Ö4-1) robot olmadan mock ile hemen bitiril
   - [ ] Demo modu Bluetooth olmadan çalışmaya devam eder.
 - **Bağımlılık:** MD-17
 - **Not:** Bu madde Sena'nın 18.12.2026 kararından doğdu: BLE ile, yalnız Bluetooth kullanılacak. GATT düzeni robot ekibinden alındı (ADR-016). Açık sorular `docs/ekip-talepleri.md`'de.
+
+### MD-19 Robot küp: dört yüzde işaretçi
+- **Durum:** İncelemede
+- **Öncelik:** P0
+- **Şartname:** Ö4-2 (hareket ve yön kameradan)
+- **Hikâye:** Test yapan kullanıcı olarak, robot arkasını ya da yanını kameraya döndüğünde de konumunun ve yönünün ölçülmesini istiyorum.
+- **Kabul kriterleri:**
+  - [ ] Robotun dört yüzünde ID 0 (ön), 3 (sağ), 4 (arka), 5 (sol) işaretçiler tanınır. Hangisi görünürse görünsün aynı robot konumu ve yönü hesaplanır.
+  - [ ] Robot yerinde 360° döndüğünde yön kesintisiz değişir; yüz değişimlerinde 5°'den büyük sıçrama olmaz. Sola dönüş "sola", sağa dönüş "sağa" görünür.
+  - [ ] Yalnız ön yüz görünürken sonuçlar MD-8 ile aynıdır.
+  - [ ] Yazdırma dosyasında 6 işaretçi gerçek boyutta bulunur.
+  - [ ] Simülatör robotu küp olarak çizer.
+- **Not:** Sena'nın 21.12.2026 kararı (ADR-018). Yarım genişlik M6 ile mekanik ekipten bekleniyor.

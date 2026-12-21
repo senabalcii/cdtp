@@ -1,6 +1,6 @@
 # Robot simülatörü (bilgisayar ekranı)
 
-Gerçek robot yokken uygulamanın görüntü işlemesini ve Bluetooth akışını birlikte denemek için kullanılır. Bilgisayar ekranında robot, şarj istasyonu ve ilaç kutusu gerçek ArUco işaretçileriyle (ID 0, 1, 2) çizilir. Sen ekranı telefonla çekersin.
+Gerçek robot yokken uygulamanın görüntü işlemesini ve Bluetooth akışını birlikte denemek için kullanılır. Bilgisayar ekranında robot, şarj istasyonu ve ilaç kutusu gerçek ArUco işaretçileriyle çizilir. Robot küp şeklindedir ve dört yüzünde işaretçi vardır: ön 0, sağ 3, arka 4, sol 5. İstasyonun işaretçisi 1, kutununki 2'dir. Sen ekranı telefonla çekersin.
 
 - **Ekran pencere gibi çizilir.** Telefon ekrandan ayarladığın mesafedeyse uygulama robotu 2–3 m uzakta görür ve gerçek metreyle ölçer. 1 m ileri giden robot uygulamada da yaklaşık 1 m ölçülür; sentetik kontrolde 0,985 m çıktı.
 - **Sürüş eldiven komutu gibi işler.** Simülatörde verdiğin komut (İleri, Sol…), eğim ve şarj sahte Bluetooth robotuyla telefona gider. Kamera ve Bluetooth aynı olayı anlatır.

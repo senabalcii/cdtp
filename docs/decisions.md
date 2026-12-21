@@ -156,3 +156,13 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - Şarj değeri için `1/0`, `TRUE/FALSE`, `CHARGING` kabul edilir. Robot ekibi kesin değeri verince adaptörde daraltılır.
   - Sahte robot (`tools/mock_robot`) aynı düzeni `bless` ile BLE çevre birimi olarak taklit eder. Demo robotu ve testler JSON yer tutucusunu kullanmaya devam eder; adaptör iki biçimi de çözer.
 - **Sonuç:** Gerçek robot gelince yalnız eşleşme denenecek. Pilin yüzdesi, gerilim aralığı bilinmeden hesaplanamaz; o zamana kadar gerilim gösterilir.
+
+## ADR-018 Robot küp: dört yüzde işaretçi
+- **Bağlam:** Sena simülatörde denedi: robot arkasını dönünce tek ön işaretçi görünmüyor. Gerçek robotta da aynısı olur ve G4'te robot dönüyor. Seçenekler ekrana sunuldu; Sena (21.12.2026) **dört yüze işaretçi**yi seçti.
+- **Karar:**
+  - Robotun dört yüzünde 10 cm işaretçi var: ön 0, sağ 3, arka 4, sol 5. Hepsi dik ve aynı yükseklikte.
+  - `RobotBody` (`lib/domain/vision/robot_body.dart`) analizörün çıktısında görünen yüz(ler)i tek bir robot pozuna çevirir. Bu poz ön işaretçinin diliyle yazılır: aynı eksenler, ön yüz merkezi. Yüzün robottaki yeri sabit bir dönüşümle bilinir. Konum, küp merkezi üzerinden ön yüze taşınır; yarım kenar varsayılan olarak 0,10 m (M6).
+  - İki yüz birlikte görünürse (yaklaşık 45°), yüzlerin kameraya ne kadar dik baktığına göre ağırlıklı ortalama alınır. Böylece yönde sıçrama olmaz.
+  - İzleyici, kalibrasyon ve değerlendirme değişmedi; hepsi `MarkerIds.robot` pozunu kullanıyor. Yalnız ön yüz görünürken sonuçlar eskisiyle aynı.
+  - Simülatör robotu küp olarak çiziyor. Yazdırma dosyası `tools/markers/make_pdf.py` ile üretiliyor (6 işaretçi, gerçek boyut).
+- **Sonuç:** Robot her yöne dönerken izleniyor ve dönüş yönü süreklilik bozulmadan hesaplanıyor. Simülatörde OpenCV ile doğrulandı: 0°–180° ve −90°'de her yüz aynı ön noktayı ±1 cm, yönü ±1° buluyor. Kutu işaretçisi tek yüzde; robot dönünce görünmeyebilir. Bu durumda O2 kuralı geçerli (2 s'den uzun görünmezse kullanıcıya sorulur).
