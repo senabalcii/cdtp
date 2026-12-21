@@ -87,3 +87,64 @@ def test_restart_resets_the_uptime():
     robot.restart()
     run_for(robot, 0.15)
     assert int(server.chars[bs.UPTIME_MS].value.decode()) < 5000
+
+
+def test_sim_mode_takes_command_tilt_and_charging_from_the_browser():
+    server = FakeServer()
+    sim = bs.SimState()
+    robot = bs.BleMockRobot(server, "normal", period_s=0.2, sim=sim)
+    sim.update({"command": "RIGHT", "glove_link": "LINK_LOST", "tilt": 12.34, "charging": True})
+    run_for(robot, 0.3)
+    assert server.chars[bs.COMMAND].value == b"RIGHT"
+    assert server.chars[bs.GLOVE_LINK].value == b"LINK_LOST"
+    assert server.chars[bs.TILT].value == b"12.3"
+    assert server.chars[bs.CHARGING].value == b"1"
+    assert server.chars[bs.PACKET_AGE_MS].value == b"NA"
+
+
+def test_sim_change_goes_out_between_rounds():
+    async def go():
+        server = FakeServer()
+        sim = bs.SimState()
+        robot = bs.BleMockRobot(server, "normal", period_s=10.0, sim=sim)
+        task = asyncio.create_task(robot.run())
+        await asyncio.sleep(0.15)
+        sim.update({"command": "FORWARD"})
+        await asyncio.sleep(0.2)
+        task.cancel()
+        return [v for u, v in server.sent if u == bs.COMMAND]
+
+    assert asyncio.run(go())[-1] == "FORWARD"
+
+
+def test_sim_servers_serve_the_page_and_take_the_state():
+    import json
+    import socket
+    import urllib.request
+
+    import websockets
+
+    def free_port():
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            return s.getsockname()[1]
+
+    async def go():
+        sim = bs.SimState()
+        hp, wp = free_port(), free_port()
+        httpd, ws_serve = bs.start_sim_servers(sim, hp, wp)
+        server = await ws_serve
+        try:
+            page = await asyncio.to_thread(
+                lambda: urllib.request.urlopen(f"http://127.0.0.1:{hp}/").read().decode())
+            async with websockets.connect(f"ws://127.0.0.1:{wp}") as ws:
+                await ws.send(json.dumps({"command": "LEFT", "tilt": 3.5, "charging": False}))
+                await asyncio.sleep(0.1)
+        finally:
+            server.close()
+            httpd.shutdown()
+        return page, sim
+
+    page, sim = asyncio.run(go())
+    assert "CDTP Robot Simülatörü" in page
+    assert sim.command == "LEFT" and sim.tilt == 3.5

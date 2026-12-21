@@ -16,6 +16,9 @@ pip install -r tools/mock_robot/requirements.txt
 Mac'te ilk çalıştırmada Terminal'e Bluetooth izni ver.
 
 ## Çalıştırma
+
+Ekrandaki robot simülatörüyle birlikte kullanmak için: `python tools/mock_robot/mock_robot.py --sim`. Ayrıntılar: `tools/robot_sim/README.md`.
+
 ```bash
 python tools/mock_robot/mock_robot.py                       # normal, değerler ölçülüyor
 python tools/mock_robot/mock_robot.py --scenario charging   # senaryo seç

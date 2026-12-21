@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDTP Robot Simülatörü</title>
+<style>
+  :root { --bg:#f4f4f1; --panel:#ffffff; --ink:#1d1f21; --muted:#6b7075; --line:#d9dad5; --accent:#1f6feb; --warn:#c2410c; --ok:#15803d; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display:flex; }
+  #view { flex:1; position:relative; background:#ffffff; min-width:0; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #panel { width:330px; flex:none; background:var(--panel); border-left:1px solid var(--line); overflow-y:auto; padding:14px 16px 24px; }
+  h1 { font-size:16px; margin:0 0 2px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; font-weight:600; }
+  .sub { color:var(--muted); font-size:12px; margin:0 0 6px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  button { font:inherit; padding:7px 10px; border:1px solid var(--line); background:#fafaf8; border-radius:8px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#b9bbb5; }
+  button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button.wide { flex:1; }
+  .pad { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; max-width:240px; }
+  .pad button { padding:10px 0; }
+  label.chk { display:flex; gap:8px; align-items:center; margin:4px 0; cursor:pointer; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-variant-numeric:tabular-nums; }
+  .kv span:nth-child(odd) { color:var(--muted); }
+  input[type=number] { width:72px; font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; }
+  input[type=range] { width:100%; }
+  #ruler { height:14px; background:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 10%); border:1px solid var(--ink); margin:6px 0; }
+  #map { width:100%; height:200px; border:1px solid var(--line); border-radius:8px; background:#fbfbf9; }
+  .status { display:inline-block; width:8px; height:8px; border-radius:50%; background:#aaa; margin-right:6px; vertical-align:middle; }
+  .status.ok { background:var(--ok); } .status.bad { background:var(--warn); }
+  .note { font-size:12px; color:var(--muted); }
+  kbd { font:11px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:#fafaf8; }
+</style>
+</head>
+<body>
+<div id="view"><canvas id="scene"></canvas></div>
+<div id="panel">
+  <h1>CDTP Robot Simülatörü</h1>
+  <p class="sub">Telefonu ortadaki artıya doğru, ekrana dik ve aşağıdaki mesafede tut. Uygulama robotu ~2–3 m uzaktaymış gibi görür.</p>
+
+  <h2>Sürüş (eldiven komutu)</h2>
+  <div class="pad">
+    <span></span><button id="bF" title="İleri (↑)">↑ İleri</button><span></span>
+    <button id="bL" title="Sola dön (←)">← Sol</button><button id="bS" title="Dur (boşluk)">■ Dur</button><button id="bR" title="Sağa dön (→)">Sağ →</button>
+    <span></span><button id="bB" title="Geri (↓)">↓ Geri</button><span></span>
+  </div>
+  <p class="note">Klavye: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> komut verir, <kbd>Boşluk</kbd> durdurur. Komut, Dur'a basana kadar sürer.</p>
+
+  <h2>Görev senaryoları (otomatik)</h2>
+  <div class="row">
+    <button class="wide" data-sc="g1">G1 Statik denge</button>
+    <button class="wide" data-sc="g2f">G2 1 m ileri</button>
+    <button class="wide" data-sc="g2b">G2 1 m geri</button>
+    <button class="wide" data-sc="g3">G3 Şarj</button>
+    <button class="wide" data-sc="g4">G4 Bütünleşik</button>
+  </div>
+  <p class="note">Önce uygulamada testi başlat, sonra senaryoya bas. Senaryo robotu başlangıç yerine koyar ve 3 s sonra hareket eder.</p>
+
+  <h2>Hata / durum</h2>
+  <div class="row">
+    <button id="bFall">Robotu düşür</button>
+    <button id="bDrop">Kutuyu düşür</button>
+    <button id="bDock">İstasyona koy</button>
+    <button id="bReset">Başa al</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="lateCharge"> Şarj geç başlasın (7 s)</label>
+  <label class="chk"><input type="checkbox" id="gloveLost"> Eldiven bağlantısı kopsun (LINK_LOST)</label>
+  <label class="chk"><input type="checkbox" id="showBox" checked> İlaç kutusu robotun üstünde</label>
+
+  <h2>Durum</h2>
+  <div class="kv">
+    <span>Komut</span><b id="sCmd">STOP</b>
+    <span>Konum</span><span id="sPos">–</span>
+    <span>Başlangıca uzaklık</span><span id="sDist">–</span>
+    <span>Yön</span><span id="sHead">–</span>
+    <span>Eğim</span><span id="sTilt">–</span>
+    <span>Şarj</span><span id="sChg">–</span>
+    <span>Senaryo</span><span id="sScn">–</span>
+    <span>Bluetooth robot</span><span><i id="wsDot" class="status"></i><span id="wsTxt">bağlı değil</span></span>
+  </div>
+  <canvas id="map" width="600" height="400"></canvas>
+
+  <h2>Ayar</h2>
+  <div class="row" style="align-items:center">
+    Telefon–ekran mesafesi <input type="number" id="dist" min="15" max="150" step="1"> cm
+  </div>
+  <p class="note">Telefonun kamerasından ekrana kadar cetvelle ölç. Değeri değiştirince sahne buna göre çizilir.</p>
+  <div style="margin-top:8px">Ekran ölçeği: aşağıdaki çubuk <b>10 cm</b> olana kadar kaydır (cetvelle ölç).</div>
+  <div id="ruler"></div>
+  <input type="range" id="scale" min="15" max="90" step="0.1">
+  <p class="note"><span id="scaleTxt"></span></p>
+</div>
+
+<script>
+"use strict";
+// ArUco DICT_4X4_50: 4×4 inner bits, row by row from the top-left, MSB first, 1 = white.
+const ARUCO = { 0: 46386, 1: 3994, 2: 13101 };
+const ID = { robot: 0, station: 1, box: 2 };
+const SIZE = { robot: 0.10, station: 0.10, box: 0.06 }; // metres, as in the app (MarkerSizes)
+
+// World: camera (the phone) at the origin, x right, y down, z into the screen; metres.
+const STATION = { x: 0.85, y: 0, z: 3.0 };    // station marker beside the dock, facing the camera
+const DOCK = { x: 0.55, z: 2.75 };             // robot marker when docked
+const DOCK_RADIUS = 0.06;
+const BOX_ABOVE = 0.20;                        // box marker above the robot marker
+const SPEED = 0.25;                            // m/s
+const TURN = 45;                               // deg/s
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cdtp-sim-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("cdtp-sim-" + k, JSON.stringify(v)); } catch {} },
+};
+let phoneDistM = store.get("dist", 40) / 100;
+let pxPerCm = store.get("pxPerCm", 37.8);
+
+// --- robot state -----------------------------------------------------------
+const robot = {
+  x: DOCK.x, z: DOCK.z, h: 0,          // h: heading, deg, + = turned to its left; 0 = facing the camera
+  pitch: 0, drop: 0, fallen: false,
+  cmd: "STOP",
+  box: null,                            // null = on the robot, else {x,y,z,h}
+  charging: false, dockedFor: 0,
+  start: { x: DOCK.x, z: DOCK.z },
+};
+let scenario = null; // {name, t, steps:[[atS, cmd]]}
+
+function forward(h) { const r = h * Math.PI / 180; return { x: Math.sin(r), z: -Math.cos(r) }; }
+
+function place(x, z, h) {
+  Object.assign(robot, { x, z, h, pitch: 0, drop: 0, fallen: false, box: null, charging: false, dockedFor: 0 });
+  robot.start = { x, z };
+}
+
+function setCmd(c) {
+  if (robot.fallen) c = "STOP";
+  robot.cmd = c;
+  document.querySelectorAll(".pad button").forEach(b => b.classList.remove("on"));
+  const map = { FORWARD: "bF", BACKWARD: "bB", LEFT: "bL", RIGHT: "bR", STOP: "bS" };
+  document.getElementById(map[c]).classList.add("on");
+}
+
+// Scripted runs: [seconds from the start, command]. Speed 0,25 m/s, turn 45°/s.
+const SCENARIOS = {
+  g1:  { name: "G1 Statik denge", at: [0, 2.4, 0], steps: [[0, "STOP"]] },
+  g2f: { name: "G2 1 m ileri", at: [0, 2.6, 0], steps: [[3, "FORWARD"], [7, "STOP"]] },
+  g2b: { name: "G2 1 m geri", at: [0, 1.6, 0], steps: [[3, "BACKWARD"], [7, "STOP"]] },
+  g3:  { name: "G3 Şarj", at: [DOCK.x, DOCK.z - 1.0, 0], steps: [[3, "BACKWARD"], [7, "STOP"]] },
+  g4:  { name: "G4 Bütünleşik", at: [0, 2.2, 0], steps: (() => {
+    // 0,8 m to the target, wait 6 s, turn right towards the dock, back into it.
+    const dx = DOCK.x - 0, dz = DOCK.z - 1.4;
+    const turn = Math.atan2(dx, dz) * 180 / Math.PI; // backing direction = (-sin h, cos h)
+    const tTurn = turn / TURN, tBack = Math.hypot(dx, dz) / SPEED;
+    const s = []; let t = 3;
+    s.push([t, "FORWARD"]); t += 0.8 / SPEED; s.push([t, "STOP"]); t += 6;
+    s.push([t, "RIGHT"]); t += tTurn; s.push([t, "STOP"]); t += 0.5;
+    s.push([t, "BACKWARD"]); t += tBack; s.push([t, "STOP"]);
+    return s;
+  })() },
+};
+
+function runScenario(key) {
+  const sc = SCENARIOS[key];
+  document.getElementById("showBox").checked = true;
+  place(...sc.at);
+  setCmd("STOP");
+  scenario = { name: sc.name, t: 0, steps: sc.steps.slice() };
+}
+
+function step(dt) {
+  if (scenario) {
+    scenario.t += dt;
+    while (scenario.steps.length && scenario.steps[0][0] <= scenario.t) setCmd(scenario.steps.shift()[1]);
+    if (!scenario.steps.length && robot.cmd === "STOP" && scenario.t > 40) scenario = null;
+  }
+  // Fall animation.
+  if (robot.fallen) {
+    robot.pitch = Math.min(80, robot.pitch + 160 * dt);
+    robot.drop = Math.min(0.25, robot.drop + 0.5 * dt);
+  } else {
+    const f = forward(robot.h);
+    // Turning keeps the marker position: the marker sits on the robot's turning axis.
+    if (robot.cmd === "FORWARD") { robot.x += f.x * SPEED * dt; robot.z += f.z * SPEED * dt; }
+    if (robot.cmd === "BACKWARD") { robot.x -= f.x * SPEED * dt; robot.z -= f.z * SPEED * dt; }
+    // Small turns past the target at 60 fps are corrected by the scenario timing.
+    if (robot.cmd === "LEFT") robot.h += TURN * dt;
+    if (robot.cmd === "RIGHT") robot.h -= TURN * dt;
+  }
+  // Docking and automatic charging.
+  const docked = Math.hypot(robot.x - DOCK.x, robot.z - DOCK.z) < DOCK_RADIUS && robot.cmd === "STOP" && !robot.fallen;
+  robot.dockedFor = docked ? robot.dockedFor + dt : 0;
+  const delay = document.getElementById("lateCharge").checked ? 7 : 1;
+  robot.charging = docked && robot.dockedFor >= delay;
+}
+
+function tiltDeg(now) {
+  if (robot.fallen) return 78;
+  const moving = robot.cmd !== "STOP";
+  return (moving ? 3 : 1) * Math.sin(now / 1000 * (moving ? 2.1 : 1.3));
+}
+
+// --- projection: the screen is a window, the phone the eye ------------------
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  const r = canvas.getBoundingClientRect();
+  W = r.width; H = r.height;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+}
+window.addEventListener("resize", resize);
+
+function project(p) {
+  // A point at depth z appears on the screen at d/z of its size; screen at depth d.
+  const k = phoneDistM / p.z * 100 * pxPerCm; // CSS px per metre at that depth
+  return { x: W / 2 + p.x * k, y: H / 2 + p.y * k };
+}
+
+// Marker → camera rotation: upright, facing the camera, turned by heading h
+// (+ = robot's left), pitched forward by p (as the app's demo world).
+function rot(h, p) {
+  const a = -h * Math.PI / 180, b = p * Math.PI / 180;
+  const cy = Math.cos(a), sy = Math.sin(a), cx = Math.cos(b), sx = Math.sin(b);
+  const Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]];
+  const Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]];
+  const F = [[1, 0, 0], [0, -1, 0], [0, 0, -1]];
+  const mul = (A, B) => A.map((r, i) => B[0].map((_, j) => r.reduce((s, _, k) => s + A[i][k] * B[k][j], 0)));
+  return mul(mul(Ry, Rx), F);
+}
+function apply(R, v, t) {
+  return { x: R[0][0] * v[0] + R[0][1] * v[1] + R[0][2] * v[2] + t.x,
+           y: R[1][0] * v[0] + R[1][1] * v[1] + R[1][2] * v[2] + t.y,
+           z: R[2][0] * v[0] + R[2][1] * v[1] + R[2][2] * v[2] + t.z };
+}
+
+function quad(R, t, x0, y0, x1, y1, fill) {
+  const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => project(apply(R, [x, y, 0], t)));
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+}
+
+function drawMarker(id, side, R, t) {
+  // Facing away from the camera: the back of the marker is blank.
+  const n = apply(R, [0, 0, 1], { x: 0, y: 0, z: 0 });
+  const toCam = { x: -t.x, y: -t.y, z: -t.z };
+  if (n.x * toCam.x + n.y * toCam.y + n.z * toCam.z <= 0) { quad(R, t, -side * 0.7, side * 0.7, side * 0.7, -side * 0.7, "#e7e7e3"); return; }
+  const q = side * 8 / 12; // white quiet zone of one cell around the 6×6 marker
+  quad(R, t, -q, q, q, -q, "#ffffff");
+  const c = side / 6, s0 = -side / 2;
+  ctx.save();
+  // Black border + bits, cell by cell (slightly enlarged to avoid seams).
+  const code = ARUCO[id];
+  for (let r = 0; r < 6; r++) for (let col = 0; col < 6; col++) {
+    let white = false;
+    if (r > 0 && r < 5 && col > 0 && col < 5) white = ((code >> (15 - ((r - 1) * 4 + (col - 1)))) & 1) === 1;
+    if (white) continue;
+    const e = c * 0.02;
+    const x0 = s0 + col * c - e, x1 = s0 + (col + 1) * c + e;
+    const y0 = side / 2 - r * c + e, y1 = side / 2 - (r + 1) * c - e;
+    quad(R, t, x0, y0, x1, y1, "#000000");
+  }
+  ctx.restore();
+}
+
+function drawFloor() {
+  ctx.strokeStyle = "#ececea"; ctx.lineWidth = 1;
+  const y = 0.3; // floor 30 cm below the markers
+  for (let z = 1.2; z <= 4.01; z += 0.2) {
+    const a = project({ x: -1.5, y, z }), b = project({ x: 1.8, y, z });
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let x = -1.5; x <= 1.81; x += 0.3) {
+    const a = project({ x, y, z: 1.2 }), b = project({ x, y, z: 4 });
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+}
+
+function drawBody(R, t) {
+  // Light grey robot body around and below the marker (never dark: only the
+  // markers may look like ArUco).
+  quad(R, t, -0.09, -0.07, 0.09, -0.30, "#d4d6d9");
+  quad(R, t, -0.09, 0.09, 0.09, -0.07, "#e1e3e6");
+}
+
+function drawScene() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  drawFloor();
+  // Station: dock plate and its marker.
+  const RS = rot(0, 0);
+  quad(RS, { x: STATION.x - 0.17, y: STATION.y, z: STATION.z + 0.01 }, -0.32, 0.12, 0.12, -0.30, "#e9ecef");
+  drawMarker(ID.station, SIZE.station, RS, STATION);
+  // Robot (far things first).
+  const R = rot(robot.h, robot.pitch);
+  const t = { x: robot.x, y: robot.drop, z: robot.z };
+  const items = [];
+  items.push({ z: t.z, draw: () => { drawBody(R, t); drawMarker(ID.robot, SIZE.robot, R, t); } });
+  if (document.getElementById("showBox").checked) {
+    if (robot.box) {
+      const b = robot.box, RB = rot(b.h, 0);
+      items.push({ z: b.z, draw: () => drawMarker(ID.box, SIZE.box, RB, b) });
+    } else {
+      const tb = apply(R, [0, BOX_ABOVE, 0], t);
+      items.push({ z: tb.z, draw: () => drawMarker(ID.box, SIZE.box, R, tb) });
+    }
+  }
+  items.sort((a, b) => b.z - a.z).forEach(i => i.draw());
+  // Aim cross: the phone camera points here.
+  ctx.strokeStyle = "#ff3b30"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W / 2 - 14, H / 2); ctx.lineTo(W / 2 + 14, H / 2); ctx.moveTo(W / 2, H / 2 - 14); ctx.lineTo(W / 2, H / 2 + 14); ctx.stroke();
+}
+
+// --- top-down map --------------------------------------------------------------
+const map = document.getElementById("map"), mctx = map.getContext("2d");
+function drawMap() {
+  const w = map.width, h = map.height, s = 110; // px per metre
+  const toM = (x, z) => ({ x: w / 2 + (x - 0.45) * s, y: h - 30 - (z - 1.0) * s });
+  mctx.clearRect(0, 0, w, h);
+  mctx.fillStyle = "#6b7075"; mctx.font = "20px sans-serif";
+  const cam = toM(0, 1.0); mctx.fillText("▲ telefon yönü", cam.x - 60, h - 6);
+  const st = toM(STATION.x, STATION.z);
+  mctx.fillStyle = "#15803d"; mctx.fillRect(st.x - 14, st.y - 6, 28, 12);
+  const dk = toM(DOCK.x, DOCK.z);
+  mctx.strokeStyle = "#15803d"; mctx.beginPath(); mctx.arc(dk.x, dk.y, DOCK_RADIUS * s, 0, 7); mctx.stroke();
+  const s0 = toM(robot.start.x, robot.start.z);
+  mctx.strokeStyle = "#9aa0a6"; mctx.beginPath(); mctx.arc(s0.x, s0.y, 5, 0, 7); mctx.stroke();
+  const p = toM(robot.x, robot.z), f = forward(robot.h);
+  mctx.fillStyle = robot.fallen ? "#c2410c" : "#1f6feb";
+  mctx.beginPath(); mctx.arc(p.x, p.y, 10, 0, 7); mctx.fill();
+  mctx.strokeStyle = mctx.fillStyle; mctx.lineWidth = 4;
+  mctx.beginPath(); mctx.moveTo(p.x, p.y); mctx.lineTo(p.x + f.x * 28, p.y - f.z * 28); mctx.stroke();
+  if (robot.box) { const b = toM(robot.box.x, robot.box.z); mctx.fillStyle = "#c2410c"; mctx.fillRect(b.x - 5, b.y - 5, 10, 10); }
+}
+
+// --- link to the mock robot (Bluetooth side) ------------------------------------
+let ws = null;
+function connectWs() {
+  if (location.protocol === "file:") return;
+  try { ws = new WebSocket(`ws://${location.hostname}:8766`); } catch { ws = null; return; }
+  ws.onopen = () => setWs(true);
+  ws.onclose = () => { setWs(false); setTimeout(connectWs, 1500); };
+  ws.onerror = () => {};
+}
+function setWs(up) {
+  document.getElementById("wsDot").className = "status " + (up ? "ok" : "bad");
+  document.getElementById("wsTxt").textContent = up ? "bağlı (değerler telefona gidiyor)" : "bağlı değil";
+}
+function sendState(now) {
+  if (!ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({
+    command: robot.cmd,
+    glove_link: document.getElementById("gloveLost").checked ? "LINK_LOST" : "LINK_OK",
+    tilt: Math.round(tiltDeg(now) * 10) / 10,
+    charging: robot.charging,
+    fallen: robot.fallen,
+  }));
+}
+
+// --- UI ----------------------------------------------------------------------------
+function updatePanel(now) {
+  const d = Math.hypot(robot.x - robot.start.x, robot.z - robot.start.z);
+  document.getElementById("sCmd").textContent = robot.cmd;
+  document.getElementById("sPos").textContent = `x ${robot.x.toFixed(2)} m · uzaklık ${robot.z.toFixed(2)} m`;
+  document.getElementById("sDist").textContent = d.toFixed(2).replace(".", ",") + " m";
+  document.getElementById("sHead").textContent = `${robot.h.toFixed(0)}° (${robot.h > 0.5 ? "sola" : robot.h < -0.5 ? "sağa" : "düz"})`;
+  document.getElementById("sTilt").textContent = tiltDeg(now).toFixed(1).replace(".", ",") + "°" + (robot.fallen ? " (düştü)" : "");
+  document.getElementById("sChg").textContent = robot.charging ? "Şarj oluyor" : robot.dockedFor > 0 ? "İstasyonda, bekliyor" : "Hayır";
+  document.getElementById("sScn").textContent = scenario ? `${scenario.name} · ${scenario.t.toFixed(1)} s` : "–";
+}
+
+const bind = (id, fn) => document.getElementById(id).addEventListener("click", fn);
+bind("bF", () => { scenario = null; setCmd("FORWARD"); });
+bind("bB", () => { scenario = null; setCmd("BACKWARD"); });
+bind("bL", () => { scenario = null; setCmd("LEFT"); });
+bind("bR", () => { scenario = null; setCmd("RIGHT"); });
+bind("bS", () => { scenario = null; setCmd("STOP"); });
+bind("bFall", () => { robot.fallen = true; setCmd("STOP"); });
+bind("bDrop", () => {
+  if (robot.box) return;
+  const f = forward(robot.h);
+  robot.box = { x: robot.x + 0.35 * Math.cos(robot.h * Math.PI / 180) + 0.05 * f.x, y: 0.25, z: robot.z + 0.1, h: robot.h };
+});
+bind("bDock", () => { scenario = null; place(DOCK.x, DOCK.z, 0); setCmd("STOP"); });
+bind("bReset", () => { scenario = null; place(DOCK.x, DOCK.z, 0); setCmd("STOP");
+  document.getElementById("lateCharge").checked = false; document.getElementById("gloveLost").checked = false; });
+document.querySelectorAll("[data-sc]").forEach(b => b.addEventListener("click", () => runScenario(b.dataset.sc)));
+window.addEventListener("keydown", e => {
+  const k = { ArrowUp: "FORWARD", ArrowDown: "BACKWARD", ArrowLeft: "LEFT", ArrowRight: "RIGHT", " ": "STOP" }[e.key];
+  if (k && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); scenario = null; setCmd(k); }
+});
+
+const distIn = document.getElementById("dist"), scaleIn = document.getElementById("scale");
+distIn.value = Math.round(phoneDistM * 100);
+distIn.addEventListener("input", () => { const v = parseFloat(distIn.value); if (v >= 15 && v <= 150) { phoneDistM = v / 100; store.set("dist", v); } });
+scaleIn.value = pxPerCm;
+function applyScale() {
+  document.getElementById("ruler").style.width = (10 * pxPerCm) + "px";
+  document.getElementById("scaleTxt").textContent = `${pxPerCm.toFixed(1)} px/cm`;
+}
+scaleIn.addEventListener("input", () => { pxPerCm = parseFloat(scaleIn.value); store.set("pxPerCm", pxPerCm); applyScale(); });
+
+// --- loop --------------------------------------------------------------------------
+let last = performance.now(), lastSent = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  step(dt);
+  drawScene(); drawMap(); updatePanel(now);
+  if (now - lastSent > 100) { sendState(now); lastSent = now; }
+  requestAnimationFrame(frame);
+}
+resize(); applyScale(); setCmd("STOP"); connectWs();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -259,6 +259,9 @@ def main() -> None:
     parser.add_argument("--transport", choices=["ble", "ws"], default="ble",
                         help="ble: Bluetooth LE peripheral for the app (default); "
                              "ws: WebSocket, only for the mock's own tests")
+    parser.add_argument("--sim", action="store_true",
+                        help="BLE: values from the browser robot simulator (tools/robot_sim), "
+                             "served on http://localhost:8000")
     parser.add_argument("--na", action="store_true",
                         help="BLE: send battery, tilt and charging as NA, like the robot's firmware today")
     parser.add_argument("--host", default="0.0.0.0")
@@ -275,7 +278,7 @@ def main() -> None:
         if args.transport == "ble":
             import ble_server
 
-            asyncio.run(ble_server.run_ble(args.scenario, args.period, args.na))
+            asyncio.run(ble_server.run_ble(args.scenario, args.period, args.na, args.sim))
         else:
             asyncio.run(run(args.host, args.port, args.scenario, args.period))
     except KeyboardInterrupt:
