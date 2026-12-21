@@ -216,13 +216,16 @@ async def run_ble(scenario: str, period_s: float, na: bool = False, sim_mode: bo
     server = BlessServer(name=DEVICE_NAME, loop=loop)
     sim = SimState() if sim_mode else None
     robot = BleMockRobot(server, scenario, period_s, na, sim)
-    server.read_request_func = lambda characteristic, **_: characteristic.value
+    # A read gets the last notified value ("NA" before the first round).
+    server.read_request_func = lambda characteristic, **_: characteristic.value or bytearray(b"NA")
     await server.add_new_service(SERVICE_UUID)
     for uuid in VALUES:
+        # No initial value: CoreBluetooth only allows a cached value on
+        # read-only characteristics, and these also notify.
         await server.add_new_characteristic(
             SERVICE_UUID, uuid,
             GATTCharacteristicProperties.read | GATTCharacteristicProperties.notify,
-            bytearray(b"NA"), GATTAttributePermissions.readable)
+            None, GATTAttributePermissions.readable)
     await server.start()
     print(f"Mock robot '{scenario}' advertising over Bluetooth LE as '{DEVICE_NAME}'"
           f"{' (battery, tilt, charging = NA)' if na else ''}.", flush=True)
