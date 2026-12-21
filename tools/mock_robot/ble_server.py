@@ -56,13 +56,34 @@ def glove_link_at(scenario: str, t: float) -> str:
     return "LINK_OK"
 
 
+class SimState:
+    """Latest robot state from the browser simulator (tools/robot_sim):
+    the glove command being driven, tilt, charging, fallen."""
+
+    def __init__(self) -> None:
+        self.command = "STOP"
+        self.glove_link = "LINK_OK"
+        self.tilt = 0.0
+        self.charging = False
+        self.fallen = False
+
+    def update(self, msg: dict) -> None:
+        self.command = str(msg.get("command", self.command))
+        self.glove_link = str(msg.get("glove_link", self.glove_link))
+        self.tilt = float(msg.get("tilt", self.tilt))
+        self.charging = bool(msg.get("charging", self.charging))
+        self.fallen = bool(msg.get("fallen", self.fallen))
+
+
 class BleMockRobot:
     """Produces the characteristic values. [server] is a started
     `BlessServer`, or a stand-in with `get_characteristic` and
     `update_value` in tests."""
 
-    def __init__(self, server, scenario: str, period_s: float = 1.0, na: bool = False) -> None:
+    def __init__(self, server, scenario: str, period_s: float = 1.0, na: bool = False,
+                 sim: SimState | None = None) -> None:
         self.server = server
+        self.sim = sim
         self.scenario = scenario
         self.period_s = period_s
         self.na = na
@@ -91,9 +112,22 @@ class BleMockRobot:
             UPTIME_MS: str(s.t_ms()),
             PACKET_AGE_MS: "NA" if link != "LINK_OK" else str(20 + int(s.rng.uniform(0, 60))),
         }
+        if self.sim is not None:
+            values.update(self._from_sim())
+            link = values[GLOVE_LINK]
+            values[PACKET_AGE_MS] = "NA" if link != "LINK_OK" else values[PACKET_AGE_MS]
         if self.scenario == "malformed" and s.seq % 5 == 0:
             values[UPTIME_MS] = "BROKEN"
         return values
+
+    def _from_sim(self) -> dict[str, str]:
+        sim = self.sim
+        return {
+            COMMAND: sim.command,
+            GLOVE_LINK: sim.glove_link,
+            TILT: "NA" if self.na else f"{sim.tilt:.1f}",
+            CHARGING: "NA" if self.na else ("1" if sim.charging else "0"),
+        }
 
     def notify(self, uuid: str, value: str) -> None:
         char = self.server.get_characteristic(uuid)
@@ -103,6 +137,10 @@ class BleMockRobot:
 
     def quick_values(self, t: float) -> dict[str, str]:
         """Values sent as soon as they change, between the 1 Hz rounds."""
+        if self.sim is not None:
+            values = self._from_sim()
+            del values[TILT]
+            return values
         charging = mr.charging_at(self.scenario, t) if self.scenario in mr.CHARGE_EVENTS else False
         return {
             COMMAND: command_at(self.scenario, t),
@@ -133,7 +171,41 @@ class BleMockRobot:
             await asyncio.sleep(0.05)
 
 
-async def run_ble(scenario: str, period_s: float, na: bool = False) -> None:
+SIM_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent / "robot_sim"
+SIM_HTTP_PORT = 8000
+SIM_WS_PORT = 8766
+
+
+def start_sim_servers(sim: SimState, http_port: int = SIM_HTTP_PORT, ws_port: int = SIM_WS_PORT):
+    """Serves tools/robot_sim on http://localhost:<http_port> and takes its
+    state on ws://localhost:<ws_port>. Returns (http server, ws serve)."""
+    import functools
+    import http.server
+    import json
+
+    import websockets
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):  # no request log in the terminal
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", http_port),
+                                            functools.partial(Quiet, directory=str(SIM_DIR)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    async def on_client(ws):
+        async for raw in ws:
+            try:
+                msg = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(msg, dict):
+                sim.update(msg)
+
+    return httpd, websockets.serve(on_client, "127.0.0.1", ws_port)
+
+
+async def run_ble(scenario: str, period_s: float, na: bool = False, sim_mode: bool = False) -> None:
     from bless import (  # imported here: the WS mode and its tests do not need it
         BlessServer,
         GATTAttributePermissions,
@@ -142,7 +214,8 @@ async def run_ble(scenario: str, period_s: float, na: bool = False) -> None:
 
     loop = asyncio.get_running_loop()
     server = BlessServer(name=DEVICE_NAME, loop=loop)
-    robot = BleMockRobot(server, scenario, period_s, na)
+    sim = SimState() if sim_mode else None
+    robot = BleMockRobot(server, scenario, period_s, na, sim)
     server.read_request_func = lambda characteristic, **_: characteristic.value
     await server.add_new_service(SERVICE_UUID)
     for uuid in VALUES:
@@ -154,7 +227,13 @@ async def run_ble(scenario: str, period_s: float, na: bool = False) -> None:
     print(f"Mock robot '{scenario}' advertising over Bluetooth LE as '{DEVICE_NAME}'"
           f"{' (battery, tilt, charging = NA)' if na else ''}.", flush=True)
     print("In the app: Bağlantı ayarları → Robotu tara → choose it.", flush=True)
-    print("Press Enter to restart the scenario.", flush=True)
+    ws_server = None
+    if sim is not None:
+        httpd, ws_serve = start_sim_servers(sim)
+        ws_server = await ws_serve
+        print(f"Simulator: open http://localhost:{SIM_HTTP_PORT} in the browser.", flush=True)
+    else:
+        print("Press Enter to restart the scenario.", flush=True)
 
     def stdin_loop() -> None:
         for _ in sys.stdin:
@@ -165,4 +244,6 @@ async def run_ble(scenario: str, period_s: float, na: bool = False) -> None:
     try:
         await robot.run()
     finally:
+        if ws_server is not None:
+            ws_server.close()
         await server.stop()
