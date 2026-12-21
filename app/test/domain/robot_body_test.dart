@@ -98,7 +98,8 @@ void main() {
         }
       });
       tracker.add(Duration(milliseconds: i * 66), body.fuse(obs));
-      final double? hd = tracker.samples.last.headingDeg;
+      final List<TrackSample> samples = tracker.samples;
+      final double? hd = samples.isEmpty ? null : samples.last.headingDeg;
       if (i > 10 && hd != null && last != null) {
         double d = hd - last;
         d = (d + 540) % 360 - 180;
