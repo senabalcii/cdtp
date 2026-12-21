@@ -5,22 +5,34 @@ import 'geometry.dart';
 import 'gray_image.dart';
 import 'marker_pose.dart';
 import 'motion_tracker.dart';
+import 'robot_body.dart';
 
 /// Sizes of the printed markers in metres (ekip-talepleri M1, M2, M4;
 /// the user can change the robot marker size during calibration, MD-7).
 class MarkerSizes {
-  const MarkerSizes({this.robot = 0.10, this.station = 0.10, this.box = 0.06});
+  const MarkerSizes({
+    this.robot = 0.10,
+    this.station = 0.10,
+    this.box = 0.06,
+    this.robotHalfSide = RobotBody.defaultHalfSideM,
+  });
 
+  /// Each of the robot's face markers (ids 0, 3, 4, 5).
   final double robot;
   final double station;
   final double box;
 
-  double of(int id) => switch (id) {
-        MarkerIds.robot => robot,
-        MarkerIds.station => station,
-        MarkerIds.box => box,
-        _ => 0,
-      };
+  /// Distance from a face marker to the robot's vertical axis (half the
+  /// cube side, ekip-talepleri M6).
+  final double robotHalfSide;
+
+  double of(int id) => MarkerIds.isRobot(id)
+      ? robot
+      : switch (id) {
+          MarkerIds.station => station,
+          MarkerIds.box => box,
+          _ => 0,
+        };
 }
 
 /// Detects the known markers in one frame and solves their poses. Keeps a
@@ -59,7 +71,7 @@ class FrameAnalyzer {
     final bool full = fullScanEvery > 0 && _frames % fullScanEvery == 0;
     List<DetectedMarker> found = _detect(img, full ? null : _window);
     if (_window != null &&
-        !found.any((DetectedMarker m) => m.id == MarkerIds.robot)) {
+        !found.any((DetectedMarker m) => MarkerIds.isRobot(m.id))) {
       found = _detect(img, null);
     }
     final FrameObservation out = <int, MarkerPose>{};
@@ -79,7 +91,8 @@ class FrameAnalyzer {
       }
     }
     _window = _nextWindow(img, found);
-    return out;
+    // The robot's faces (cube, MD-19) become one robot pose.
+    return RobotBody(halfSide: sizes.robotHalfSide).fuse(out);
   }
 
   List<DetectedMarker> _detect(GrayImage img, (int, int, int, int)? win) {
@@ -106,7 +119,7 @@ class FrameAnalyzer {
       for (final DetectedMarker m in found)
         if (sizes.of(m.id) > 0) m,
     ];
-    if (!known.any((DetectedMarker m) => m.id == MarkerIds.robot)) {
+    if (!known.any((DetectedMarker m) => MarkerIds.isRobot(m.id))) {
       return null;
     }
     double minX = double.infinity;

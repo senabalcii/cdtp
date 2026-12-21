@@ -2,7 +2,7 @@
 
 Mobil uygulamanın çalışması için diğer ekiplerden gerekenler. Sena iletince **Durum** sütununu günceller (Bekliyor → İletildi → Anlaşıldı / Değişti).
 
-_Son güncelleme: 18.12.2026_
+_Son güncelleme: 21.12.2026_
 
 > Robotun yazılım/haberleşme tarafı (bağlantı adresi, mesaj biçimi) için öneri yazılmaz; uygulama bunları Ayarlar ekranından ve tek bir adaptör dosyasından karşılar (ADR-008, Sena kararı 30.11.2026).
 
@@ -23,10 +23,11 @@ Robotun Bluetooth GATT düzeni ekipten alındı (18.12.2026, ADR-016) ve uygulam
 
 | # | Talep | Neden | Ayrıntı | Durum |
 |---|---|---|---|---|
-| M1 | Robot gövdesine **ArUco işaretçisi** | Kameradan konum, mesafe (0,8–1,2 m), yön ve dönüş ölçümü (Ö4-2) | 10 × 10 cm, sözlük `DICT_4X4_50`, **ID 0**. Telefonun bakacağı yüzde, düz ve sabit; mat kâğıda basılmış, etrafında en az 1 cm beyaz boşluk. Kenar uzunluğu tam ölçülüp bize bildirilmeli. | Bekliyor |
+| M1 | Robot gövdesinin **dört yüzüne ArUco işaretçisi** (küp tasarım, MD-19) | Robot hangi yöne dönerse dönsün kameradan konum, mesafe (0,8–1,2 m), yön ve dönüş ölçümü (Ö4-2) | 10 × 10 cm, `DICT_4X4_50`: **ön ID 0, sağ ID 3, arka ID 4, sol ID 5** (sağ/sol robot ileri bakarken). Dördü de dik, üst kenarı yukarıda, yüzün yatay ortasında ve **aynı yükseklikte**; mat kâğıt, etrafında en az 1 cm beyaz boşluk. Yazdırma: `docs/cdtp-isaretciler.pdf`. Kenar uzunluğu ölçülüp bize bildirilmeli. | Bekliyor |
 | M2 | Şarj istasyonuna **ikinci ArUco işaretçisi** | Şarj görevinde (G3) ve bütünleşik görevde (G4) robotun istasyona yerleştiğini tespit | 10 × 10 cm, `DICT_4X4_50`, **ID 1**. İstasyonun kameraya bakan yüzünde, robotun yerleştiği noktanın hemen üstünde. | Bekliyor |
 | M4 | İlaç kutusuna **üçüncü ArUco işaretçisi** | Kutunun düşüp düşmediğini otomatik tespit (Sena kararı; şartname 5.2 metrik) | 6 × 6 cm, `DICT_4X4_50`, **ID 2**. Kutunun kameraya bakan yüzünde; kutu robot üzerindeyken görünür olmalı. | Bekliyor |
-| M5 | Robot işaretçisinin **yönü** sabit ve bildirilmiş olmalı | Yön ve mesafe hesabının eksen tanımı | İşaretçinin üst kenarı yukarıyı göstermeli; işaretçinin bulunduğu yüzün robotun ön/arka/yan yüzü mü olduğu bize yazılmalı. | Bekliyor |
+| M5 | Robot işaretçilerinin **yönü ve yüzü** doğru olmalı | Yön hesabı her yüzün robotta nerede olduğunu bilmeye dayanıyor | Üst kenar yukarıda; ID 0 ön, 3 sağ, 4 arka, 5 sol. Yanlış yüze yapıştırılan işaretçi yönü 90°/180° yanlış gösterir. | Bekliyor |
+| M6 | Robotun **yarım genişliği** | Hangi yüz görünürse görünsün robotun aynı noktası ölçülsün diye | İşaretçi yüzeyinden robotun dikey eksenine (gövde merkezine) olan mesafe, cm. Küp değilse ön-arka ve sağ-sol ayrı ayrı. Uygulama şimdilik 10 cm varsayıyor. | Bekliyor |
 | M3 | Robot ve istasyon işaretçileri kutuyu taşımaya engel olmamalı | İlaç kutusu gövdeye monte edilemiyor (şartname 4.1) | Robot işaretçisi (ID 0) gövdeye yapıştırılır; kutunun kendi işaretçisi ayrı (M4). | Bekliyor |
 
 ## Danışman / jüri (sorulabilecekler)

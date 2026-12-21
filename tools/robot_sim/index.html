@@ -97,8 +97,16 @@
 <script>
 "use strict";
 // ArUco DICT_4X4_50: 4×4 inner bits, row by row from the top-left, MSB first, 1 = white.
-const ARUCO = { 0: 46386, 1: 3994, 2: 13101 };
+const ARUCO = { 0: 46386, 1: 3994, 2: 13101, 3: 39238, 4: 21662, 5: 31181 };
 const ID = { robot: 0, station: 1, box: 2 };
+// The robot is a cube with a marker on each side (MD-19): front, right, back, left.
+const FACES = [
+  { id: 0, name: "ön",  Q: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] },
+  { id: 3, name: "sağ", Q: [[0, 0, -1], [0, 1, 0], [1, 0, 0]] },
+  { id: 4, name: "arka", Q: [[-1, 0, 0], [0, 1, 0], [0, 0, -1]] },
+  { id: 5, name: "sol", Q: [[0, 0, 1], [0, 1, 0], [-1, 0, 0]] },
+];
+const HALF = 0.10; // half the cube side: marker plane to the robot's axis
 const SIZE = { robot: 0.10, station: 0.10, box: 0.06 }; // metres, as in the app (MarkerSizes)
 
 // World: camera (the phone) at the origin, x right, y down, z into the screen; metres.
@@ -219,6 +227,8 @@ function project(p) {
   return { x: W / 2 + p.x * k, y: H / 2 + p.y * k };
 }
 
+const mul = (A, B) => A.map((r, i) => B[0].map((_, j) => r.reduce((s, _, k) => s + A[i][k] * B[k][j], 0)));
+
 // Marker → camera rotation: upright, facing the camera, turned by heading h
 // (+ = robot's left), pitched forward by p (as the app's demo world).
 function rot(h, p) {
@@ -227,7 +237,6 @@ function rot(h, p) {
   const Ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]];
   const Rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]];
   const F = [[1, 0, 0], [0, -1, 0], [0, 0, -1]];
-  const mul = (A, B) => A.map((r, i) => B[0].map((_, j) => r.reduce((s, _, k) => s + A[i][k] * B[k][j], 0)));
   return mul(mul(Ry, Rx), F);
 }
 function apply(R, v, t) {
@@ -247,7 +256,7 @@ function drawMarker(id, side, R, t) {
   // Facing away from the camera: the back of the marker is blank.
   const n = apply(R, [0, 0, 1], { x: 0, y: 0, z: 0 });
   const toCam = { x: -t.x, y: -t.y, z: -t.z };
-  if (n.x * toCam.x + n.y * toCam.y + n.z * toCam.z <= 0) { quad(R, t, -side * 0.7, side * 0.7, side * 0.7, -side * 0.7, "#e7e7e3"); return; }
+  if (n.x * toCam.x + n.y * toCam.y + n.z * toCam.z <= 0) return; // its back is blank
   const q = side * 8 / 12; // white quiet zone of one cell around the 6×6 marker
   quad(R, t, -q, q, q, -q, "#ffffff");
   const c = side / 6, s0 = -side / 2;
@@ -279,11 +288,15 @@ function drawFloor() {
   }
 }
 
-function drawBody(R, t) {
-  // Light grey robot body around and below the marker (never dark: only the
-  // markers may look like ArUco).
-  quad(R, t, -0.09, -0.07, 0.09, -0.30, "#d4d6d9");
-  quad(R, t, -0.09, 0.09, 0.09, -0.07, "#e1e3e6");
+// One side of the cube: light grey panel with its marker (never dark around
+// it: only the markers may look like ArUco). Faces turned away are skipped.
+function drawFace(face, R, centre) {
+  const Rf = mul(R, face.Q);
+  const n = apply(Rf, [0, 0, 1], { x: 0, y: 0, z: 0 });
+  const t = { x: centre.x + n.x * HALF, y: centre.y + n.y * HALF, z: centre.z + n.z * HALF };
+  if (n.x * -t.x + n.y * -t.y + n.z * -t.z <= 0) return;
+  quad(Rf, t, -HALF, 0.12, HALF, -0.30, face.id === 0 ? "#d4d6d9" : "#dcdee1");
+  drawMarker(face.id, SIZE.robot, Rf, t);
 }
 
 function drawScene() {
@@ -298,7 +311,14 @@ function drawScene() {
   const R = rot(robot.h, robot.pitch);
   const t = { x: robot.x, y: robot.drop, z: robot.z };
   const items = [];
-  items.push({ z: t.z, draw: () => { drawBody(R, t); drawMarker(ID.robot, SIZE.robot, R, t); } });
+  // Cube centre behind the front marker; the robot's position is its front face.
+  const fz = apply(R, [0, 0, 1], { x: 0, y: 0, z: 0 });
+  const centre = { x: t.x - fz.x * HALF, y: t.y - fz.y * HALF, z: t.z - fz.z * HALF };
+  for (const face of FACES) {
+    const Rf = mul(R, face.Q);
+    const n = apply(Rf, [0, 0, 1], { x: 0, y: 0, z: 0 });
+    items.push({ z: centre.z + n.z * HALF, draw: () => drawFace(face, R, centre) });
+  }
   if (document.getElementById("showBox").checked) {
     if (robot.box) {
       const b = robot.box, RB = rot(b.h, 0);
