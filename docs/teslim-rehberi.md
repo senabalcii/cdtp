@@ -231,17 +231,17 @@ Robot ekibine sorulacak açık sorular `docs/ekip-talepleri.md` dosyasında (R1�
 
 ## C1. İşaretçileri yazdır
 1. `docs/cdtp-isaretciler.pdf` dosyasını **%100 ölçekle** yazdır; "sayfaya sığdır" kapalı olsun. **Mat kâğıt** kullan.
-2. Her siyah karenin bir kenarını cetvelle ölç. Robot ve istasyon işaretçileri **10 cm**, kutu işaretçisi **6 cm** olmalı. Yazıcı küçülttüyse ölçtüğün değeri kalibrasyonda gireceksin.
+2. Her siyah karenin bir kenarını cetvelle ölç. Altı işaretçinin hepsi **6 cm** olmalı. Yazıcı küçülttüyse ölçtüğün değeri kalibrasyonda gireceksin.
 3. Kesik çizgiden kes; etrafında en az 1 cm beyaz boşluk kalsın. Sert bir yüzeye (karton, köpük pano) düz yapıştır.
 
 ## C2. İşaretçileri yerleştir (6 işaretçi)
 | Nerede | ID | Boyut |
 |---|---|---|
-| Robot **ön** yüz (ileri gittiği taraf) | 0 | 10 cm |
-| Robot **sağ** yüz (robot ileri bakarken sağı) | 3 | 10 cm |
-| Robot **arka** yüz | 4 | 10 cm |
-| Robot **sol** yüz | 5 | 10 cm |
-| Şarj istasyonu (kameraya bakan yüz) | 1 | 10 cm |
+| Robot **ön** yüz (ileri gittiği taraf) | 0 | 6 cm |
+| Robot **sağ** yüz (robot ileri bakarken sağı) | 3 | 6 cm |
+| Robot **arka** yüz | 4 | 6 cm |
+| Robot **sol** yüz | 5 | 6 cm |
+| Şarj istasyonu (kameraya bakan yüz) | 1 | 6 cm |
 | İlaç kutusu (kameraya bakan yüz) | 2 | 6 cm |
 
 - **Robotun dört işaretçisi:**
@@ -253,7 +253,7 @@ Robot ekibine sorulacak açık sorular `docs/ekip-talepleri.md` dosyasında (R1�
 - **Robotun yarım genişliği:** Uygulama, işaretçi yüzeyinden robotun merkezine olan mesafeyi şimdilik **10 cm** varsayıyor. Gerçek ölçüyü mekanik ekip bildirmeli (M6).
 
 ## C3. Telefonu yerleştir
-- Telefon robotun **önünde**, başlangıç noktasından **2–2,5 m** uzakta, işaretçi yüksekliğinde dursun ve robota dik baksın.
+- Telefon robotun **önünde**, başlangıç noktasından **1,5–2 m** uzakta (6 cm işaretçi daha uzakta küçük kalır ve mesafe ölçümü oynar), işaretçi yüksekliğinde dursun ve robota dik baksın.
 - **Tripodla sabitle.** Test boyunca telefon kıpırdamamalı (şartname 5.2-1).
 - Kadrajda robotun gideceği yol, istasyon ve kutu görünmeli.
 - Işık eşit olsun. Robotun arkasında pencere ya da lamba olmasın.
@@ -262,7 +262,7 @@ Robot ekibine sorulacak açık sorular `docs/ekip-talepleri.md` dosyasında (R1�
 1. Robota bağlan (B3).
 2. Ana panelde **Kalibre et**'e bas.
    1. **Telefonu yerleştir:** Önizlemede robot görünmeli. İşaretçi bulununca "İşaretçi bulundu ✓" yazar.
-   2. **İşaretçi boyutu:** Ölçtüğün kenar uzunluğunu gir; normalde 10 cm.
+   2. **İşaretçi boyutu:** Ölçtüğün kenar uzunluğunu gir; normalde 6 cm. Bu değer bütün işaretçiler için kullanılır.
    3. **İstasyon:** Robotu istasyona yerleştir ve **İstasyon noktasını kaydet**'e bas.
    4. **Doğrula (önerilir):** **Başlangıcı işaretle**'ye bas, robotu tam **1 m** ilerlet. Ölçülen değer **0,95–1,05 m** arasında yeşil görünmeli.
    5. **Kaydet**.
@@ -306,7 +306,7 @@ Robot ekibine sorulacak açık sorular `docs/ekip-talepleri.md` dosyasında (R1�
 3. Telefonu ekranın önüne sabitle:
    - Arka kamera **kırmızı artıya** baksın, telefon ekrana **dik** dursun.
    - Kamerayla ekran arası mesafeyi ölç ve panele yaz (örneğin 40 cm).
-4. Uygulamada **Robotu tara → CDTP-Mock → Kaydet → Bağlan**. Kalibrasyonda işaretçi boyutu 10 cm; robot başlangıçta istasyonda durur.
+4. Uygulamada **Robotu tara → CDTP-Mock → Kaydet → Bağlan**. Kalibrasyonda işaretçi boyutu 6 cm; robot başlangıçta istasyonda durur.
 5. Uygulamada testi başlat, sonra simülatörde görevin düğmesine bas (G1–G4). Ok tuşlarıyla elle de sürebilirsin.
 6. Hata düğmeleri: **Robotu düşür**, **Kutuyu düşür**, **Şarj geç başlasın**, **Eldiven bağlantısı kopsun**. Beklenen sonuçlar `tools/robot_sim/README.md` dosyasında.
 7. Senaryoyu baştan almak için simülatörde **Başa al**'a bas.

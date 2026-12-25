@@ -147,7 +147,7 @@ class CalibrationController extends ChangeNotifier {
     _closeAnalyzer();
     _frameSize = (width, height);
     final int generation = _generation;
-    _starting = _factory(width, height, MarkerSizes(robot: _sizeM), _fov)
+    _starting = _factory(width, height, MarkerSizes.uniform(_sizeM), _fov)
         .then((AnalyzerHandle h) {
       _starting = null;
       if (_disposed || generation != _generation) {

@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show debugPrint;
 
 import 'md8_harness.dart';
+import '../support/marker_sizes.dart';
 
 /// Marker facing the camera (marker y up = camera −y, z towards camera).
 const Mat3 _facing = Mat3(<double>[1, 0, 0, 0, -1, 0, 0, 0, -1]);
@@ -164,7 +165,7 @@ void main() {
     ]) {
       test('$name: a standing marker (camera noise only) is still', () {
         final Md8Fixture f = Md8Fixture.load(name);
-        final FrameAnalyzer an = FrameAnalyzer(intrinsics: f.intrinsics);
+        final FrameAnalyzer an = FrameAnalyzer(intrinsics: f.intrinsics, sizes: tenCmSizes);
         final MotionTracker t = MotionTracker(
             face: f.face == 'front' ? MarkerFace.front : MarkerFace.right);
         final List<Point2> raw = <Point2>[];
@@ -321,7 +322,7 @@ void main() {
             '${want?.name ?? 'no event'}', () {
           final Md8Fixture a = Md8Fixture.load('box_${depth}_start');
           final Md8Fixture b = Md8Fixture.load('box_${depth}_$end');
-          final FrameAnalyzer an = FrameAnalyzer(intrinsics: a.intrinsics);
+          final FrameAnalyzer an = FrameAnalyzer(intrinsics: a.intrinsics, sizes: tenCmSizes);
           final MotionTracker t = MotionTracker(face: MarkerFace.right);
           int i = 0;
           for (; i < 8; i++) {

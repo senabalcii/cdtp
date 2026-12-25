@@ -236,9 +236,9 @@ class _ScenePainter extends CustomPainter {
         Paint()..color = const Color(0xFF545B63));
     final Map<int, MarkerPose> obs = scene.observation();
     final List<(int, String, double)> markers = <(int, String, double)>[
-      (MarkerIds.station, 'İstasyon', 0.10),
-      (MarkerIds.robot, 'Robot', 0.10),
-      (MarkerIds.box, 'Kutu', 0.06),
+      (MarkerIds.station, 'İstasyon', MarkerSizes.defaultSideM),
+      (MarkerIds.robot, 'Robot', MarkerSizes.defaultSideM),
+      (MarkerIds.box, 'Kutu', MarkerSizes.defaultSideM),
     ];
     for (final (int id, String label, double side) in markers) {
       final MarkerPose? p = obs[id];

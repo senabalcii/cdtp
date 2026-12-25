@@ -29,8 +29,8 @@ class DetectedMarker {
   }
 }
 
-/// Tuning of [ArucoDetector]. Defaults suit 720p frames with a 10 cm
-/// marker at 1–3 m.
+/// Tuning of [ArucoDetector]. Defaults suit 720p frames with a 6–10 cm
+/// marker at 1–3 m (6 cm at 2,5 m is about 24 px).
 class ArucoDetectorConfig {
   const ArucoDetectorConfig({
     this.thresholdRadius,
