@@ -36,13 +36,16 @@ void main() {
     analyzers = SyncAnalyzers();
   });
 
-  CalibrationController make() => CalibrationController(
+  CalibrationController fresh() => CalibrationController(
         camera: camera,
         device: device,
         store: store,
         analyzerFactory: analyzers.create,
         now: () => now,
       );
+
+  // The scenes below use 10 cm markers, entered as in the size step.
+  CalibrationController make() => fresh()..setMarkerSizeText('10');
 
   Future<void> frames(GrayImage img, int n) async {
     for (int i = 0; i < n; i++) {
@@ -178,6 +181,18 @@ void main() {
     expect(c.stationShift(cal), closeTo(0.2, 0.03));
     expect(stationStillValid(c.stationShift(cal)), isFalse);
     expect(stationStillValid(null), isTrue);
+    c.dispose();
+  });
+
+  test('the size field starts at the printed 6 cm and applies to all markers',
+      () async {
+    final CalibrationController c = fresh();
+    expect(c.markerSizeM, 0.06);
+    await c.start();
+    await frames(robotAt(1.5), 1);
+    expect(analyzers.lastSizes!.robot, 0.06);
+    expect(analyzers.lastSizes!.station, 0.06);
+    expect(analyzers.lastSizes!.box, 0.06);
     c.dispose();
   });
 }

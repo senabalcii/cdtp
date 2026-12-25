@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show debugPrint;
 
 import 'md8_harness.dart';
+import '../support/marker_sizes.dart';
 
 double _msPerFrame(void Function(GrayImage) f, List<GrayImage> frames,
     {int rounds = 3}) {
@@ -36,7 +37,7 @@ void main() {
       ];
       final double full =
           _msPerFrame((GrayImage g) => const ArucoDetector().detect(g), frames);
-      final FrameAnalyzer an = FrameAnalyzer(intrinsics: f.intrinsics);
+      final FrameAnalyzer an = FrameAnalyzer(intrinsics: f.intrinsics, sizes: tenCmSizes);
       final double tracked =
           _msPerFrame((GrayImage g) => an.analyze(g), frames);
       debugPrint('MD8|perf|$name|full frame ${full.toStringAsFixed(1)} ms'

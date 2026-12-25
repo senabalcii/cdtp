@@ -26,6 +26,9 @@ void main() {
     expect(c.status.isCalibrated, isTrue);
     expect(c.status.hasStation, isTrue);
     expect(c.sizes.robot, 0.098);
+    // One measured side for every marker (all printed at the same size).
+    expect(c.sizes.station, 0.098);
+    expect(c.sizes.box, 0.098);
   });
 
   test('without station point: calibrated, no station', () {

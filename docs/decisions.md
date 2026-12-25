@@ -160,9 +160,17 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
 ## ADR-018 Robot küp: dört yüzde işaretçi
 - **Bağlam:** Sena simülatörde denedi: robot arkasını dönünce tek ön işaretçi görünmüyor. Gerçek robotta da aynısı olur ve G4'te robot dönüyor. Seçenekler ekrana sunuldu; Sena (21.12.2026) **dört yüze işaretçi**yi seçti.
 - **Karar:**
-  - Robotun dört yüzünde 10 cm işaretçi var: ön 0, sağ 3, arka 4, sol 5. Hepsi dik ve aynı yükseklikte.
+  - Robotun dört yüzünde işaretçi var (25.12.2026'dan beri 6 cm, ADR-019): ön 0, sağ 3, arka 4, sol 5. Hepsi dik ve aynı yükseklikte.
   - `RobotBody` (`lib/domain/vision/robot_body.dart`) analizörün çıktısında görünen yüz(ler)i tek bir robot pozuna çevirir. Bu poz ön işaretçinin diliyle yazılır: aynı eksenler, ön yüz merkezi. Yüzün robottaki yeri sabit bir dönüşümle bilinir. Konum, küp merkezi üzerinden ön yüze taşınır; yarım kenar varsayılan olarak 0,10 m (M6).
   - İki yüz birlikte görünürse (yaklaşık 45°), yüzlerin kameraya ne kadar dik baktığına göre ağırlıklı ortalama alınır. Böylece yönde sıçrama olmaz.
   - İzleyici, kalibrasyon ve değerlendirme değişmedi; hepsi `MarkerIds.robot` pozunu kullanıyor. Yalnız ön yüz görünürken sonuçlar eskisiyle aynı.
   - Simülatör robotu küp olarak çiziyor. Yazdırma dosyası `tools/markers/make_pdf.py` ile üretiliyor (6 işaretçi, gerçek boyut).
 - **Sonuç:** Robot her yöne dönerken izleniyor ve dönüş yönü süreklilik bozulmadan hesaplanıyor. Simülatörde OpenCV ile doğrulandı: 0°–180° ve −90°'de her yüz aynı ön noktayı ±1 cm, yönü ±1° buluyor. Kutu işaretçisi tek yüzde; robot dönünce görünmeyebilir. Bu durumda O2 kuralı geçerli (2 s'den uzun görünmezse kullanıcıya sorulur).
+
+## ADR-019 Bütün işaretçiler 6 cm
+- **Bağlam:** Sena (25.12.2026) altı işaretçinin hepsinin 6 cm olmasını istedi; önceden robot ve istasyon 10 cm, kutu 6 cm idi.
+- **Karar:**
+  - `docs/cdtp-isaretciler.pdf` 2 sayfa: robotun dört yüzü, istasyon ve kutu; hepsi 6 cm.
+  - `MarkerSizes` varsayılanı her işaretçi için 0,06 m. Kalibrasyonda girilen kenar uzunluğu bütün işaretçilere uygulanır (`MarkerSizes.uniform`).
+  - Simülatör ve demo da 6 cm çizer. Eski 10 cm test sahneleri `test/support/marker_sizes.dart` ile boyutlarını açıkça verir.
+- **Sonuç:** 6 cm işaretçi 2,5 m'de 720p görüntüde ~24 px olur. Bu, tespit için yeterli (alt sınır 12 px), ama mesafe ±3–5 cm oynar. Telefonun robota 1,5–2 m mesafede durması önerilir. Kayıtlı eski kalibrasyon 10 cm taşıyorsa yeniden kalibre edilmeli.

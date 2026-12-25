@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show debugPrint;
 
 import 'md8_harness.dart';
+import '../support/marker_sizes.dart';
 
 MarkerFace _face(String s) => switch (s) {
       'front' => MarkerFace.front,
@@ -27,7 +28,7 @@ MarkerFace _face(String s) => switch (s) {
 MotionTracker runMove(String name, {int framesEach = 9, int seed = 0}) {
   final Md8Fixture a = Md8Fixture.load('${name}_0');
   final Md8Fixture b = Md8Fixture.load('${name}_1');
-  final FrameAnalyzer analyzer = FrameAnalyzer(intrinsics: a.intrinsics);
+  final FrameAnalyzer analyzer = FrameAnalyzer(intrinsics: a.intrinsics, sizes: tenCmSizes);
   final MotionTracker tracker = MotionTracker(face: _face(a.face));
   int i = 0;
   for (final Md8Fixture f in <Md8Fixture>[a, b]) {
@@ -88,7 +89,7 @@ void main() {
     // differ, only the heading is checked).
     final Md8Fixture a = Md8Fixture.load('acc_side_25_0'); // heading 0°
     final Md8Fixture b = Md8Fixture.load('acc_diag30_0'); // heading 30°
-    final FrameAnalyzer an = FrameAnalyzer(intrinsics: a.intrinsics);
+    final FrameAnalyzer an = FrameAnalyzer(intrinsics: a.intrinsics, sizes: tenCmSizes);
     final MotionTracker t = MotionTracker(face: MarkerFace.right);
     for (int i = 0; i < 6; i++) {
       t.add(Duration(milliseconds: i * 66), an.analyze(a.noisy(i)));

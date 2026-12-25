@@ -10,6 +10,7 @@ import 'package:cdtp_app/domain/vision/robot_body.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/marker_render.dart';
+import '../support/marker_sizes.dart';
 
 const double h = 0.10;
 const RobotBody body = RobotBody(halfSide: h);
@@ -117,7 +118,7 @@ void main() {
     final CameraIntrinsics k = CameraIntrinsics.fromFov(
         width: 1280, height: 720, horizontalFovDeg: 65);
     const Vec3 back = Vec3(0.1, 0, 2.0);
-    final FrameAnalyzer analyzer = FrameAnalyzer(intrinsics: k);
+    final FrameAnalyzer analyzer = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes);
     final FrameObservation obs = analyzer.analyze(renderScene(
         1280, 720, k, <SceneMarker>[const SceneMarker(4, 0.10, back)]));
     final MarkerPose? robot = obs[MarkerIds.robot];

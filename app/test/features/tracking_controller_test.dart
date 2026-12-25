@@ -1,5 +1,4 @@
 import 'package:cdtp_app/data/camera/camera_service.dart';
-import 'package:cdtp_app/domain/vision/frame_analyzer.dart';
 import 'package:cdtp_app/domain/vision/geometry.dart';
 import 'package:cdtp_app/domain/vision/gray_image.dart';
 import 'package:cdtp_app/domain/vision/marker_pose.dart';
@@ -8,6 +7,7 @@ import 'package:cdtp_app/features/test_run/tracking_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/marker_render.dart';
+import '../support/marker_sizes.dart';
 import '../support/sync_analyzers.dart';
 
 void main() {
@@ -25,7 +25,7 @@ void main() {
 
   test('frames are tracked after the analyser has started', () async {
     final SyncAnalyzers s = SyncAnalyzers();
-    final TrackingController c = TrackingController(analyzerFactory: s.create);
+    final TrackingController c = TrackingController(analyzerFactory: s.create, sizes: tenCmSizes);
     c.begin();
     c.onFrame(f(withRobot), Duration.zero); // starts the analyser
     await flush();
@@ -44,7 +44,7 @@ void main() {
   test('marker out of view for more than 1 s is reported, then clears',
       () async {
     final TrackingController c =
-        TrackingController(analyzerFactory: SyncAnalyzers().create);
+        TrackingController(analyzerFactory: SyncAnalyzers().create, sizes: tenCmSizes);
     c.begin();
     c.onFrame(f(withRobot), Duration.zero);
     await flush();
@@ -65,7 +65,7 @@ void main() {
 
   test('never seen: lost only after the first second of the test', () async {
     final TrackingController c =
-        TrackingController(analyzerFactory: SyncAnalyzers().create);
+        TrackingController(analyzerFactory: SyncAnalyzers().create, sizes: tenCmSizes);
     c.begin();
     c.onFrame(f(empty), Duration.zero);
     await flush();
@@ -81,7 +81,7 @@ void main() {
   test('begin() forgets the previous test; frames before begin are ignored',
       () async {
     final TrackingController c =
-        TrackingController(analyzerFactory: SyncAnalyzers().create);
+        TrackingController(analyzerFactory: SyncAnalyzers().create, sizes: tenCmSizes);
     c.onFrame(f(withRobot), Duration.zero);
     await flush();
     expect(c.framesAnalysed, 0);
@@ -101,7 +101,7 @@ void main() {
 
   test('frames without luminance are skipped; a new size restarts', () async {
     final SyncAnalyzers s = SyncAnalyzers();
-    final TrackingController c = TrackingController(analyzerFactory: s.create);
+    final TrackingController c = TrackingController(analyzerFactory: s.create, sizes: tenCmSizes);
     c.begin();
     c.onFrame(f(null), Duration.zero);
     await flush();
@@ -121,10 +121,10 @@ void main() {
       SceneMarker(1, 0.10, Vec3(0.25, 0, 1.3)),
     ]);
     final TrackingController c =
-        TrackingController(analyzerFactory: SyncAnalyzers().create);
+        TrackingController(analyzerFactory: SyncAnalyzers().create, sizes: tenCmSizes);
     c.configure(
       face: MarkerFace.front,
-      sizes: const MarkerSizes(),
+      sizes: tenCmSizes,
       horizontalFovDeg: 60,
       stationMarker: const Vec3(0.25, 0, 1.3),
     );
@@ -137,7 +137,7 @@ void main() {
     c.end();
     c.configure(
       face: MarkerFace.front,
-      sizes: const MarkerSizes(),
+      sizes: tenCmSizes,
       horizontalFovDeg: 60,
       stationMarker: const Vec3(0.05, 0, 1.3),
     );
@@ -152,7 +152,7 @@ void main() {
 
   test('a dead worker is restarted; after a few tries S4 is told', () async {
     final SyncAnalyzers s = SyncAnalyzers();
-    final TrackingController c = TrackingController(analyzerFactory: s.create);
+    final TrackingController c = TrackingController(analyzerFactory: s.create, sizes: tenCmSizes);
     c.begin();
     c.onFrame(f(withRobot), Duration.zero);
     await flush();

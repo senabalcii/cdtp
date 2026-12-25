@@ -6,6 +6,7 @@ import 'package:cdtp_app/domain/vision/motion_tracker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/marker_render.dart';
+import '../support/marker_sizes.dart';
 
 void main() {
   final CameraIntrinsics k =
@@ -15,7 +16,7 @@ void main() {
       renderScene(960, 540, k, ms, supersample: 2);
 
   test('poses for robot, station and box with their own sizes', () {
-    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k);
+    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes);
     final FrameObservation obs = a.analyze(frame(const <SceneMarker>[
       SceneMarker(0, 0.10, Vec3(0, 0.1, 2.0)),
       SceneMarker(1, 0.10, Vec3(0.6, 0.15, 2.2)),
@@ -30,7 +31,7 @@ void main() {
   });
 
   test('unknown markers are ignored', () {
-    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k);
+    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes);
     final FrameObservation obs = a.analyze(frame(const <SceneMarker>[
       SceneMarker(9, 0.10, Vec3(0, 0, 1.5)),
     ]));
@@ -39,18 +40,18 @@ void main() {
   });
 
   test('search window follows the robot and gives the same result', () {
-    final FrameAnalyzer windowed = FrameAnalyzer(intrinsics: k);
+    final FrameAnalyzer windowed = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes);
     windowed.analyze(frame(const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0, 0, 1.8))]));
     expect(windowed.window, isNotNull);
     const SceneMarker moved = SceneMarker(0, 0.10, Vec3(0.05, 0, 1.8));
     final GrayImage img = frame(const <SceneMarker>[moved]);
     final MarkerPose a = windowed.analyze(img)[0]!;
-    final MarkerPose b = FrameAnalyzer(intrinsics: k).analyze(img)[0]!;
+    final MarkerPose b = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes).analyze(img)[0]!;
     expect((a.translation - b.translation).length, lessThan(1e-9));
   });
 
   test('marker jumping outside the window is found in the full frame', () {
-    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k);
+    final FrameAnalyzer a = FrameAnalyzer(intrinsics: k, sizes: tenCmSizes);
     a.analyze(frame(const <SceneMarker>[SceneMarker(0, 0.10, Vec3(-0.6, 0, 1.8))]));
     final FrameObservation obs = a.analyze(
         frame(const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0.6, 0, 1.8))]));

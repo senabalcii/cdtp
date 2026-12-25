@@ -18,7 +18,8 @@ class Calibration {
 
   final DateTime savedAt;
 
-  /// Measured side of the robot marker (ID 0), metres.
+  /// Measured side of the markers, metres. All markers are printed at the
+  /// same size, so this one value is used for every one of them.
   final double robotMarkerSizeM;
 
   /// Robot face that carries the marker (ekip-talepleri M5).
@@ -39,7 +40,7 @@ class Calibration {
 
   bool get hasStation => stationPoint != null;
 
-  MarkerSizes get sizes => MarkerSizes(robot: robotMarkerSizeM);
+  MarkerSizes get sizes => MarkerSizes.uniform(robotMarkerSizeM);
 
   CalibrationStatus get status =>
       CalibrationStatus(calibratedAt: savedAt, hasStation: hasStation);
@@ -104,8 +105,8 @@ abstract final class CalibrationLimits {
   /// Station marker shift after which the calibration is stale, metres.
   static const double stationShiftM = 0.05;
 
-  /// Default robot marker side (ekip-talepleri M1), metres.
-  static const double defaultMarkerSizeM = 0.10;
+  /// Default marker side (ekip-talepleri M1), metres.
+  static const double defaultMarkerSizeM = MarkerSizes.defaultSideM;
 
   /// Accepted marker side range in the size field, metres.
   static const double minMarkerSizeM = 0.03;

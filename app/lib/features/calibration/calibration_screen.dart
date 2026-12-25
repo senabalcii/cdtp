@@ -157,7 +157,8 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
             decoration: InputDecoration(
               labelText: 'Kenar uzunluğu',
               suffixText: 'cm',
-              helperText: 'Etiketin bir kenarını cetvelle ölçün.',
+              helperText: 'Siyah karenin bir kenarını cetvelle ölçün (normalde 6 cm). '
+                  'Bütün işaretçiler için geçerli.',
               errorText: _sizeError,
               border: const OutlineInputBorder(),
             ),

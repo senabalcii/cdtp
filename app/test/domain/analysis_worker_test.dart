@@ -6,6 +6,7 @@ import 'package:cdtp_app/domain/vision/motion_tracker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/marker_render.dart';
+import '../support/marker_sizes.dart';
 
 void main() {
   final CameraIntrinsics k =
@@ -13,7 +14,7 @@ void main() {
 
   test('analyses frames in a background isolate; busy frames are dropped',
       () async {
-    final AnalysisWorker w = await AnalysisWorker.start(intrinsics: k);
+    final AnalysisWorker w = await AnalysisWorker.start(intrinsics: k, sizes: tenCmSizes);
     final GrayImage img = renderScene(640, 360, k,
         const <SceneMarker>[SceneMarker(0, 0.10, Vec3(0.1, 0, 1.4))]);
     final Future<FrameObservation?> first = w.analyze(img)!;
@@ -33,7 +34,7 @@ void main() {
   });
 
   test('a closed worker reports it and refuses frames', () async {
-    final AnalysisWorker w = await AnalysisWorker.start(intrinsics: k);
+    final AnalysisWorker w = await AnalysisWorker.start(intrinsics: k, sizes: tenCmSizes);
     expect(w.isClosed, isFalse);
     await w.close();
     expect(w.isClosed, isTrue);

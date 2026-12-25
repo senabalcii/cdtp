@@ -11,11 +11,21 @@ import 'robot_body.dart';
 /// the user can change the robot marker size during calibration, MD-7).
 class MarkerSizes {
   const MarkerSizes({
-    this.robot = 0.10,
-    this.station = 0.10,
-    this.box = 0.06,
+    this.robot = defaultSideM,
+    this.station = defaultSideM,
+    this.box = defaultSideM,
     this.robotHalfSide = RobotBody.defaultHalfSideM,
   });
+
+  /// Every marker printed with the same [side] (docs/cdtp-isaretciler.pdf).
+  const MarkerSizes.uniform(double side,
+      {this.robotHalfSide = RobotBody.defaultHalfSideM})
+      : robot = side,
+        station = side,
+        box = side;
+
+  /// Printed side of every marker (Sena, 25.12.2026: all 6 cm), metres.
+  static const double defaultSideM = 0.06;
 
   /// Each of the robot's face markers (ids 0, 3, 4, 5).
   final double robot;
