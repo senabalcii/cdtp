@@ -26,6 +26,31 @@ AutoEndReason? at(
     ));
 
 void main() {
+  test('a fall ends every task at once', () {
+    for (final TaskKind task in TaskKind.values) {
+      final EvalInput fell = EvalInput(
+        task: task,
+        direction: ExpectedDirection.forward,
+        end: sec(10),
+        camera: camera(10, origin),
+        telemetry: telemetry(10, tilt: (double t) => t > 6 ? 80 : 0),
+      );
+      expect(checkAutoEnd(fell), AutoEndReason.fallen, reason: '$task');
+    }
+    expect(at(TaskKind.staticBalance, 10, origin), isNull);
+  });
+
+  test('G1: a fall after 30 s only completes the task', () {
+    expect(
+        checkAutoEnd(EvalInput(
+          task: TaskKind.staticBalance,
+          end: sec(31.6),
+          camera: camera(31.6, origin),
+          telemetry: telemetry(31.6, tilt: (double t) => t > 30.6 ? 80 : 0),
+        )),
+        AutoEndReason.completed);
+  });
+
   test('G1 ends at 32 s', () {
     expect(at(TaskKind.staticBalance, 31.9, origin), isNull);
     expect(at(TaskKind.staticBalance, 32, origin), AutoEndReason.completed);

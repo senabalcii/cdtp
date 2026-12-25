@@ -98,6 +98,7 @@ EvalInput buildEvalInput({
           position: s.robotVisible ? s.position : null,
           headingDeg: s.headingDeg,
           heightM: s.height,
+          tiltDeg: s.robotVisible ? s.tiltDeg : null,
           boxSeen: s.boxOffsetM != null,
         ),
     ],

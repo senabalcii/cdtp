@@ -11,6 +11,7 @@ List<CamSample> camera(
   Point2? Function(double t) pos, {
   double Function(double t)? heading,
   double Function(double t)? height,
+  double Function(double t)? tilt,
   bool Function(double t)? box,
 }) {
   final List<CamSample> out = <CamSample>[];
@@ -23,6 +24,7 @@ List<CamSample> camera(
       position: p,
       headingDeg: p == null ? null : (heading?.call(t) ?? 0),
       heightM: p == null ? null : (height?.call(t) ?? 0),
+      tiltDeg: p == null ? null : (tilt?.call(t) ?? 0),
       boxSeen: box?.call(t) ?? true,
     ));
   }

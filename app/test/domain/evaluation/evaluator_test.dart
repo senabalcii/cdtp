@@ -23,12 +23,13 @@ Evaluation g1({
   bool Function(double t)? skip,
   Point2? Function(double t)? pos,
   double Function(double t)? height,
+  double Function(double t)? camTilt,
   Duration? boxFallenAt,
 }) =>
     evaluateTest(EvalInput(
       task: TaskKind.staticBalance,
       end: sec(end),
-      camera: camera(end, pos ?? origin, height: height),
+      camera: camera(end, pos ?? origin, height: height, tilt: camTilt),
       telemetry: telemetry(end, tilt: tilt, fallen: fallen, skip: skip),
       boxFallenAt: boxFallenAt,
     ));
@@ -81,6 +82,47 @@ void main() {
       );
       expect(e.passed, isFalse);
       expect(row(e, 'G1.balance').source, EvalSource.camera);
+    });
+
+    test('camera tilt ≥ 45° fails even while telemetry sends tilt', () {
+      final Evaluation e = g1(camTilt: (double t) => t >= 12 ? 70 : 0);
+      expect(e.passed, isFalse);
+      expect(row(e, 'G1.balance').source, EvalSource.camera);
+      expect(row(e, 'G1.balance').measured, '12,0 s');
+    });
+
+    test('robot tilts ≥ 45° and its marker disappears: fall', () {
+      final Evaluation e = g1(
+        camTilt: (double t) => t >= 12 ? 50 : 0,
+        pos: (double t) => t > 12 ? null : const Point2(0, 0),
+      );
+      expect(e.passed, isFalse);
+      expect(row(e, 'G1.balance').source, EvalSource.camera);
+    });
+
+    test('one noisy camera frame at 50° is no fall', () {
+      final Evaluation e =
+          g1(camTilt: (double t) => (t - 12).abs() < 0.01 ? 50 : 0);
+      expect(e.passed, isTrue);
+    });
+
+    test('marker drops ≥ 0,15 m while telemetry has no tilt (NA): fall', () {
+      final Evaluation e = evaluateTest(EvalInput(
+        task: TaskKind.staticBalance,
+        end: sec(32),
+        camera: camera(32, origin, height: (double t) => t >= 9 ? -0.2 : 0),
+        telemetry: <TelemetrySample>[
+          for (final TelemetrySample s in telemetry(32))
+            TelemetrySample(s.receivedAt, tiltDeg: null, charging: null),
+        ],
+      ));
+      expect(e.passed, isFalse);
+      expect(robotFallAt(EvalInput(
+        task: TaskKind.staticBalance,
+        end: sec(32),
+        camera: camera(32, origin, height: (double t) => t >= 9 ? -0.2 : 0),
+        telemetry: const <TelemetrySample>[],
+      )), sec(9));
     });
 
     test('telemetry gap without camera: unmeasurable → failed', () {
