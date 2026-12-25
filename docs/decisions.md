@@ -174,3 +174,11 @@ Her karar: bağlam, karar, sonuç. Yeni karar en alta eklenir.
   - `MarkerSizes` varsayılanı her işaretçi için 0,06 m. Kalibrasyonda girilen kenar uzunluğu bütün işaretçilere uygulanır (`MarkerSizes.uniform`).
   - Simülatör ve demo da 6 cm çizer. Eski 10 cm test sahneleri `test/support/marker_sizes.dart` ile boyutlarını açıkça verir.
 - **Sonuç:** 6 cm işaretçi 2,5 m'de 720p görüntüde ~24 px olur. Bu, tespit için yeterli (alt sınır 12 px), ama mesafe ±3–5 cm oynar. Telefonun robota 1,5–2 m mesafede durması önerilir. Kayıtlı eski kalibrasyon 10 cm taşıyorsa yeniden kalibre edilmeli.
+
+## ADR-020 Düşme testi hemen bitirir; kamera eğimi
+- **Bağlam:** Sena (25.12.2026): Statik Denge'de düşme tam algılanmıyordu. Düşme yalnız test sonunda değerlendiriliyordu. Kamera yedeği yalnız telemetri boşluğunda ve işaretçi görünürken çalışıyordu; yere yatan robotun işaretçisi görünmediği için düşme kaçıyordu.
+- **Karar:**
+  - Her görevde düşme anında test biter, sonuç KALDI olur; ekranda "Robot düştü – test başarısız" yazar. G1'de 30 s'den sonraki düşme eskisi gibi yalnız bilgidir.
+  - Kamera, robotun eğimini de ölçer (gövdenin yukarı ekseni ile başlangıçtaki yukarı yön arasındaki açı). Eğim ≥ 45° ya da işaretçi ≥ 0,15 m alçalmışsa ve bu art arda iki karede görülürse ya da hemen ardından işaretçi kaybolursa düşme sayılır.
+  - Kamera denetimi telemetri gelirken de çalışır, çünkü ESP eğimi şu an `NA` gönderiyor.
+- **Sonuç:** Tek karelik poz hatası düşme sayılmaz. Gerçek robotta yanlış alarm görülürse kare sayısı artırılabilir.
