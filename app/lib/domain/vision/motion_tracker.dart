@@ -81,6 +81,11 @@ class FloorFrame {
   /// Height above the start position along [up], metres.
   double heightOf(Vec3 p) => (p - origin).dot(up);
 
+  /// Camera-measured tilt of the robot: angle between its up axis and the
+  /// start's up direction, degrees (T10 camera fallback).
+  double tiltDegOf(MarkerPose pose) =>
+      math.acos(pose.yAxis.normalized().dot(up).clamp(-1.0, 1.0)) * 180 / math.pi;
+
   /// Robot heading in degrees relative to the start (counter-clockwise
   /// seen from above = positive = turning left), from its marker pose.
   double? headingDeg(MarkerPose pose, MarkerFace face) {
@@ -105,6 +110,7 @@ class TrackSample {
     this.position,
     this.headingDeg,
     this.height,
+    this.tiltDeg,
     this.boxOffsetM,
   });
 
@@ -119,6 +125,9 @@ class TrackSample {
 
   /// Height change of the robot marker since the start, metres.
   final double? height;
+
+  /// Robot tilt seen by the camera in this frame (unfiltered), degrees.
+  final double? tiltDeg;
 
   /// Box-to-robot distance change since the start (T9), metres.
   final double? boxOffsetM;
@@ -256,6 +265,7 @@ class MotionTracker {
         position: provisional.toFloor(robot.translation),
         headingDeg: provisional.headingDeg(robot, face),
         height: provisional.heightOf(robot.translation),
+        tiltDeg: provisional.tiltDegOf(robot),
       );
     }
     return _process(t, markers);
@@ -353,6 +363,7 @@ class MotionTracker {
       position: pos,
       headingDeg: floor.headingDeg(robot, face),
       height: height,
+      tiltDeg: floor.tiltDegOf(robot),
       boxOffsetM: boxOffset,
     );
     _samples.add(s);

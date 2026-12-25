@@ -10,6 +10,7 @@ class CamSample {
     this.position,
     this.headingDeg,
     this.heightM,
+    this.tiltDeg,
     this.boxSeen = false,
   });
 
@@ -18,6 +19,9 @@ class CamSample {
   final Point2? position;
   final double? headingDeg;
   final double? heightM;
+
+  /// Robot tilt measured by the camera, degrees (T10 camera fallback).
+  final double? tiltDeg;
   final bool boxSeen;
 
   bool get visible => position != null;

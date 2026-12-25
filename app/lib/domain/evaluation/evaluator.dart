@@ -16,6 +16,12 @@ import 'track_view.dart';
 /// S5 answer was given.
 Evaluation evaluateTest(EvalInput input) => _Evaluator(input).run();
 
+/// Time of the first robot fall up to [EvalInput.end] (telemetry or
+/// camera, see [_Evaluator._fall]); null when the robot has not fallen.
+/// Used live to end the test at once (MD-13).
+Duration? robotFallAt(EvalInput input) =>
+    _Evaluator(input)._fall(Duration.zero, input.end + _tiny).$1;
+
 const double _eps = 1e-9;
 const Duration _tiny = Duration(microseconds: 1);
 
@@ -127,10 +133,13 @@ class _Evaluator {
 
   // --- T10 ------------------------------------------------------------------
 
-  /// First fall in [from, to): telemetry |tilt| ≥ 45° or fall state; in
-  /// telemetry gaps (T11) the camera fallback (marker ≥ 0,15 m lower).
-  /// Returns (time, source); (null, source) when no fall; throws nothing.
-  /// The bool is false when a gap could not be covered by the camera.
+  /// First fall in [from, to): telemetry |tilt| ≥ 45° or fall state, or
+  /// the camera (T10): the robot tilted ≥ 45° or its marker ≥ 0,15 m
+  /// lower, in two frames in a row or right before the marker was lost
+  /// (a robot lying down hides its marker). The camera counts even while
+  /// telemetry arrives, because the robot may send no tilt (`NA`).
+  /// Returns (time, source, covered); covered is false when a telemetry gap
+  /// without tilt could not be covered by the camera.
   (Duration?, EvalSource, bool) _fall(Duration from, Duration to) {
     Duration? first;
     EvalSource source = EvalSource.telemetry;
@@ -145,33 +154,44 @@ class _Evaluator {
         break;
       }
     }
+    final Duration? cam = _cameraFall(from, to);
+    if (cam != null && (first == null || cam < first)) {
+      first = cam;
+      source = EvalSource.camera;
+    }
     bool covered = true;
-    // Messages without a tilt value do not tell a fall either: the camera
-    // covers them like a telemetry gap.
     for (final (Duration a, Duration b)
         in _telemetryGaps(from, to, tiltOnly: true)) {
-      final List<CamSample> cam = <CamSample>[
-        for (final CamSample c in track.visible)
-          if (c.t >= a && c.t <= b) c,
-      ];
-      // The camera covers the gap when the marker was seen through it.
-      final bool seen = cam.isNotEmpty &&
+      final bool seen = track.visible.any((CamSample c) => c.t >= a && c.t <= b) &&
           !track.lostDuring(a, b);
       if (!seen) {
         covered = false;
-        continue;
-      }
-      for (final CamSample c in cam) {
-        if ((c.heightM ?? 0) <= -SpecConfig.cameraFallDropM + _eps) {
-          if (first == null || c.t < first) {
-            first = c.t;
-            source = EvalSource.camera;
-          }
-          break;
-        }
       }
     }
     return (first, source, covered);
+  }
+
+  bool _looksFallen(CamSample c) =>
+      (c.tiltDeg != null && c.tiltDeg! >= SpecConfig.fallTiltDeg - _eps) ||
+      (c.heightM != null && c.heightM! <= -SpecConfig.cameraFallDropM + _eps);
+
+  Duration? _cameraFall(Duration from, Duration to) {
+    final List<CamSample> v = track.visible;
+    for (int i = 0; i < v.length; i++) {
+      final CamSample c = v[i];
+      if (c.t < from || c.t >= to || !_looksFallen(c)) {
+        continue;
+      }
+      final CamSample? next = i + 1 < v.length ? v[i + 1] : null;
+      final bool confirmed = next != null && next.t < to
+          ? (_looksFallen(next) ||
+              next.t - c.t > SpecConfig.markerLostAfter)
+          : to - c.t > SpecConfig.markerLostAfter;
+      if (confirmed) {
+        return c.t;
+      }
+    }
+    return null;
   }
 
   /// T11 gaps > 2,00 s between telemetry arrivals inside [from, to]; also

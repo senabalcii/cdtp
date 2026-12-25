@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
+import '../../core/spec_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/camera/camera_service.dart';
@@ -12,6 +14,7 @@ import '../../domain/task/test_task.dart';
 import '../connection/robot_link_controller.dart';
 import '../dashboard/live_panel_state.dart';
 import '../tasks/task_catalog.dart';
+import '../../domain/vision/geometry.dart';
 import '../../domain/vision/motion_state.dart';
 import 'hold_to_finish_button.dart';
 import 'screen_awake.dart';
@@ -216,15 +219,21 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                           key: const Key('autoEndBanner'),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: _autoEnded == AutoEndReason.completed
-                                ? colors.success
-                                : colors.warning,
+                            color: switch (_autoEnded!) {
+                              AutoEndReason.completed => colors.success,
+                              AutoEndReason.timeout => colors.warning,
+                              AutoEndReason.fallen => colors.danger,
+                            },
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            _autoEnded == AutoEndReason.completed
-                                ? 'Görev tamamlandı'
-                                : 'Zaman aşımı – test bitti',
+                            switch (_autoEnded!) {
+                              AutoEndReason.completed => 'Görev tamamlandı',
+                              AutoEndReason.timeout =>
+                                'Zaman aşımı – test bitti',
+                              AutoEndReason.fallen =>
+                                'Robot düştü – test başarısız',
+                            },
                             style: const TextStyle(
                               color: Color(0xFF14171A),
                               fontSize: 22,
@@ -309,6 +318,10 @@ class _LiveTestScreenState extends State<LiveTestScreen> {
                     const SizedBox(height: 8),
                     _MotionBadges(
                         tracking: widget.tracking!, link: link, colors: colors),
+                    if (session.run?.task == TaskKind.guidance) ...<Widget>[
+                      const SizedBox(height: 8),
+                      _DistanceLine(tracking: widget.tracking!, colors: colors),
+                    ],
                   ],
                   const SizedBox(height: 16),
                   ListenableBuilder(
@@ -495,6 +508,59 @@ class _MarkerLostStrip extends StatelessWidget {
                 'stationMovedStrip'),
         ],
       ),
+    );
+  }
+}
+
+/// G2: distance from the start position, measured by the camera on the
+/// same filtered floor positions the evaluation uses (Sena, 25.12.2026).
+class _DistanceLine extends StatelessWidget {
+  const _DistanceLine({required this.tracking, required this.colors});
+
+  final TrackingController tracking;
+  final StatusColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: tracking,
+      builder: (BuildContext context, Widget? _) {
+        final Point2? p = tracking.lastSample?.position;
+        final double? d = p == null ? null : math.sqrt(p.x * p.x + p.y * p.y);
+        final bool inRange = d != null && SpecConfig.isDistanceInRange(d);
+        final String range = '${formatDecimal(SpecConfig.minDistanceM, 2)}–'
+            '${formatMetres(SpecConfig.maxDistanceM)}';
+        return Semantics(
+          container: true,
+          label: 'Gidilen mesafe: ${d == null ? 'ölçülemiyor' : formatMetres(d)}',
+          excludeSemantics: true,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              border: Border.all(color: inRange ? colors.success : colors.muted),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              children: <Widget>[
+                Text('Gidilen mesafe', style: TextStyle(color: colors.muted)),
+                const SizedBox(width: 12),
+                Text(
+                  d == null ? '—' : formatMetres(d),
+                  key: const Key('distanceValue'),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: inRange ? colors.success : null,
+                  ),
+                ),
+                const Spacer(),
+                Text('hedef $range', style: TextStyle(color: colors.muted)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
